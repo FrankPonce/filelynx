@@ -1,0 +1,20 @@
+// filelynx.app on Workers Static Assets (replaces the Pages project "filelynx" once cut over).
+// Why: Pages applies its own Browser Integrity Check that cannot be disabled, which answers
+// default HTTP clients (many AI agents) with error 1010. On Workers, the zone's own settings apply.
+{
+  "name": "filelynx-site",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Production hostname (moved from Pages on 2026-12-07, see docs/MIGRATION-WORKERS.md).
+  "routes": [{ "pattern": "filelynx.app", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // Only these reach the Worker (Markdown negotiation); every other request is a free static hit.
+    "run_worker_first": ["/", "/agents/", "/developers/", "/tools/", "/formats/", "/pricing/", "/about/", "/privacy/"]
+  }
+}

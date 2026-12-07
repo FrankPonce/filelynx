@@ -2588,7 +2588,7 @@ img.output__thumb,
   min-width: 40px;
 }
 .clipplayer__time {
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
   font-size: var(--text-14);
   white-space: nowrap;
 }
@@ -3056,4 +3056,86 @@ input[type='range'].clipplayer__volume {
     animation: none;
     transition: none;
   }
+}
+
+/* ---------------------------------------------------------------- Media in the convert queue */
+.qrow__media {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+  cursor: default;
+}
+.qrow__media--loading {
+  height: 120px;
+  background: linear-gradient(90deg, var(--sunken) 0 40%, var(--surface) 50%, var(--sunken) 60% 100%) 0 0 / 300% 100%;
+  animation: ws-shimmer 1.4s linear infinite;
+}
+.qrow__media .clipplayer__video {
+  max-height: min(52vh, 480px);
+}
+.qrow__trimnote {
+  margin: var(--s-2) 0 0;
+  color: var(--muted);
+  font-size: var(--text-12);
+}
+@media (prefers-reduced-motion: reduce) {
+  .qrow__media--loading {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Result player (audio waveform / video) */
+.viewer {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+.viewer__video {
+  display: block;
+  width: 100%;
+  max-height: min(52vh, 480px);
+  background: #000;
+  border: var(--border-w) solid var(--border);
+}
+.viewer__row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.viewer__wave {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  color: var(--text);
+  --wave-rest: color-mix(in srgb, var(--text) 28%, transparent);
+  cursor: pointer;
+  touch-action: none;
+}
+.viewer--video .viewer__wave {
+  height: 32px;
+}
+.viewer__wave:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.viewer__time {
+  /* Monospace and a fixed width: the changing digits must not push the waveform around. */
+  min-width: 11ch;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Numbers that change while you watch (times, slider values, counts) use fixed-width digits so
+   nothing beside them shifts. The UI font's default digits are proportional. */
+.trim__labels,
+.qrow__trimnote {
+  font-family: var(--font-mono);
+}
+.field__label,
+.field__hint,
+.dock__detail {
+  font-variant-numeric: tabular-nums;
 }

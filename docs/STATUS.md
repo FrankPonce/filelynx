@@ -8,11 +8,12 @@ Test numbers are from real runs on the development machine (Windows 11, Node 22.
 | Check | Result |
 | --- | --- |
 | Unit tests (`pnpm test`) | **281 passed** (2026-12-07), including the conversion-matrix freshness check, queue-limit invariants, the video→GIF clip planner, PDF page numbers and crop on rotated pages,, including GIF rotate/flip/effects/frame-list operations, picture QR codes and barcodes verified by two independent decoders (jsQR, ZXing), GIF engine output checked with libvips, PDF compression with a real libvips recoder, and signature placement on rotated pages |
-| End-to-end (`pnpm test:e2e`, production build) | **186 / 186 passed** (2026-12-07), including PDF rotate (multi-file), page numbers and crop checked with pdf-lib, and axe-core accessibility checks on 11 workspace screens — every published single-file conversion (Chromium) and all 40 audio/video edges plus trim and mute (Google Chrome, outputs checked with ffprobe), plus GIF Studio, text tools, PDF drag-reorder, compress, watermark, metadata, sign, picture QR, barcode generator and barcode reading, downloads checked independently (sharp/libvips, pdf-lib, fflate). Also **170 / 170 against the live deployment** (work.filelynx.app, real CSP) |
+| End-to-end (`pnpm test:e2e`, production build) | **186 / 186 passed** (2026-12-07; plus 4 WebMCP tests added since, all passing), including PDF rotate (multi-file), page numbers and crop checked with pdf-lib, and axe-core accessibility checks on 11 workspace screens — every published single-file conversion (Chromium) and all 40 audio/video edges plus trim and mute (Google Chrome, outputs checked with ffprobe), plus GIF Studio, text tools, PDF drag-reorder, compress, watermark, metadata, sign, picture QR, barcode generator and barcode reading, downloads checked independently (sharp/libvips, pdf-lib, fflate). Also **170 / 170 against the live deployment** (work.filelynx.app, real CSP) |
 | Type check (`pnpm -r typecheck`, `astro check`) | 0 errors |
 | Public site build + dist audit (`check:dist`) | 110 pages (79 conversion guides, 21 tool pages incl. landing pages under /tools/), OK (no inline script/style, no third-party requests, CSP present, unprefixed `backdrop-filter` survives minification) |
 | Release audit (`check:release`) | ❌ fails by design: founder placeholders on privacy, terms, contact, accessibility pages |
 | Lint (`pnpm lint`, typescript-eslint) | Clean |
+| Agent readiness | isitagentready.com: level 1 → **4 (Agent-Integrated)**, 11 checks pass (2026-12-07). Passing: robots, sitemap, Link headers, Markdown negotiation, Search for Agents, AI rules, Content Signals, API catalog, Agent Skills, WebMCP (7 tools, verified executing in Chrome 158), ARD. Deliberately not done: DNS-AID, MCP Server Card, OAuth/auth.md, A2A, Personal Agent Protocol (no real service to describe yet) |
 | CI | `.github/workflows/ci.yml`: install, fixtures, typecheck, lint, unit, build, dist audit, matrix freshness, e2e — repository: github.com/FrankPonce/filelynx (public, PolyForm Noncommercial 1.0.0) |
 
 ## Product surface
@@ -74,7 +75,7 @@ Full list: [CONVERSION_MATRIX.md](CONVERSION_MATRIX.md) (122 published, 15 unpub
 | work.filelynx.app | Pages project `filelynx-work`, custom domain active, HTTPS |
 | DNS | Zone `filelynx.app` on Cloudflare (Free plan); registrar Namecheap with nameservers cheryl/cory.ns.cloudflare.com |
 | Redirects | `www` → apex (301, keeps path and query); HTTP → HTTPS |
-| Deploy command | `pnpm --filter @filelynx/web build` then `wrangler pages deploy apps/web/dist --project-name filelynx --branch main` (same for `apps/workspace/dist` → `filelynx-work`). Run wrangler from the app folder. |
+| Deploy command | **Public site (Workers Static Assets since 2026-12-07):** `pnpm --filter @filelynx/web build`, then `npx wrangler@4 deploy` from `apps/web` (config in `apps/web/wrangler.jsonc`). **Workspace (still Pages):** `npx wrangler@4 pages deploy dist --project-name filelynx-work --branch main` from `apps/workspace`. |
 | Live verification | E2E suite run against https://work.filelynx.app with the production CSP: all routes passed except WOFF2 (now unpublished) |
 | Email | MX/TXT records copied from Namecheap; Namecheap forwarding needs its own DNS, so use Cloudflare Email Routing if @filelynx.app mail is wanted |
 

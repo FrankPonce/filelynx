@@ -28,8 +28,11 @@ const AI_AGENTS = [
 
 export const GET: APIRoute = ({ site }) => {
   const base = site ?? new URL('https://filelynx.app');
-  const lines = ['User-agent: *', 'Allow: /', ''];
-  for (const a of AI_AGENTS) lines.push(`User-agent: ${a}`, 'Allow: /', '');
-  lines.push(`Sitemap: ${new URL('/sitemap.xml', base).href}`, '');
+  // Content Signals (contentsignals.org): public pages may be used for search, as AI input
+  // (retrieval, grounding, answers) and for training. Founder decision, Dec 2026.
+  const signal = 'Content-Signal: ai-train=yes, search=yes, ai-input=yes';
+  const lines = ['User-agent: *', signal, 'Allow: /', ''];
+  for (const a of AI_AGENTS) lines.push(`User-agent: ${a}`, signal, 'Allow: /', '');
+  lines.push(`Sitemap: ${new URL('/sitemap.xml', base).href}`, `Agentmap: ${new URL('/.well-known/ai-catalog.json', base).href}`, '');
   return new Response(lines.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };

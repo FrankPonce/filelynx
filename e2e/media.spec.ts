@@ -81,8 +81,14 @@ for (const edge of cases) {
 test('trim an MP3 to one second', async ({ page }) => {
   const edge = cases.find((e) => e.id === 'media.transform.mp3')!;
   const out = await convert(page, edge, async (p) => {
-    await p.getByTestId('media-start').fill('0.5');
-    await p.getByTestId('media-end').fill('1.5');
+    // Per-file trim: the selected file opens in the player; use its exact-time fields.
+    const media = p.getByTestId('queue-media');
+    await expect(media.getByTestId('clip-player')).toBeAttached({ timeout: 20_000 });
+    await media.getByText('Exact times').click();
+    await media.getByLabel('Start (s)').fill('0.5');
+    await media.getByLabel('Start (s)').press('Enter');
+    await media.getByLabel('End (s)').fill('1.5');
+    await media.getByLabel('End (s)').press('Enter');
   });
   const p = probe(out.bytes, 'mp3');
   expect(Math.abs(Number(p.format.duration) - 1)).toBeLessThan(0.1);

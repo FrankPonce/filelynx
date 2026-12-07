@@ -1,0 +1,61 @@
+---
+import Prose from '../layouts/Prose.astro';
+import { DISCOVERY, WEBMCP_SITE_TOOLS, WEBMCP_WORKSPACE_TOOLS } from '../lib/agents';
+import { siteStats } from '../lib/stats';
+import { WORKSPACE_ORIGIN } from '../lib/site';
+
+const s = siteStats();
+const rel = (u: string) => u.replace('https://filelynx.app', '');
+---
+
+<Prose
+  title="Built for the agentic web"
+  crumb="Agents"
+  description="Free, no sign-up, private. How AI agents find, understand and use FileLynx: Markdown pages, a capability catalogue, an Agent Skill, discovery files and WebMCP tools that run in the browser."
+  lede="AI agents can find FileLynx, understand exactly what it can do, and use it. The work runs in the user’s own browser, so it costs nobody a server and no file is uploaded."
+>
+  <h2>Find</h2>
+  <ul>
+    <li><strong>Open to agents.</strong> <a href="/robots.txt">robots.txt</a> allows every crawler, names the major AI agents explicitly, and declares <code>Content-Signal: ai-train=yes, search=yes, ai-input=yes</code>.</li>
+    <li><strong>Search in plain language.</strong> <a href={rel(DISCOVERY.search)}>/.well-known/search</a> answers questions such as “can FileLynx compress PDFs without uploading?” with passages from this site, in Markdown.</li>
+    <li><strong>Discovery files.</strong> <a href={rel(DISCOVERY.aiCatalog)}>ai-catalog.json</a> lists FileLynx’s agent resources; <a href={rel(DISCOVERY.apiCatalog)}>api-catalog</a> (RFC 9727) lists its read-only HTTP endpoints; the homepage sends <code>Link</code> headers pointing to both.</li>
+  </ul>
+
+  <h2>Understand</h2>
+  <ul>
+    <li><strong>Every page in Markdown.</strong> Add <code>index.md</code> to any page address (for example <a href="/convert/png-to-webp/index.md">/convert/png-to-webp/index.md</a>), or send <code>Accept: text/markdown</code> to the main pages.</li>
+    <li><strong><a href={rel(DISCOVERY.capabilities)}>capabilities.json</a></strong>: all {s.formats} formats, {s.conversions} tested conversions and {s.tools} tools, with what each conversion keeps and loses and the size limits, described by an <a href={rel(DISCOVERY.openapi)}>OpenAPI</a> document.</li>
+    <li><strong><a href={rel(DISCOVERY.llms)}>llms.txt</a></strong> and <a href={rel(DISCOVERY.llmsFull)}>llms-full.txt</a>: an index and the full text of every guide, built from the same source as the pages.</li>
+  </ul>
+
+  <h2>Use</h2>
+  <p>
+    <strong>WebMCP (experimental).</strong> In browsers that support WebMCP, FileLynx registers structured tools that agents call directly instead of clicking through the interface. They run on the user’s device, inside the same strict privacy boundary as everything else.
+  </p>
+  <p>On this site:</p>
+  <ul>
+    {WEBMCP_SITE_TOOLS.map((t) => <li><code>{t.name}</code>: {t.description}</li>)}
+  </ul>
+  <p>In the <a href={`${WORKSPACE_ORIGIN}/`}>workspace</a>:</p>
+  <ul>
+    {WEBMCP_WORKSPACE_TOOLS.map((t) => <li><code>{t.name}</code>: {t.description}</li>)}
+  </ul>
+  <p>
+    Agents only see files the user has added, through opaque IDs. They cannot read the user’s disk, fetch files from the web, or upload anything. Where WebMCP is not available, every control in the workspace has an accessible name, each tool has a direct link (<code>{WORKSPACE_ORIGIN}/?from=png&amp;to=webp</code>), and processing states are announced, so browser agents can use it like a person.
+  </p>
+
+  <h2>Install</h2>
+  <ul>
+    <li>
+      <strong><a href={rel(DISCOVERY.skill)}>FileLynx Agent Skill</a></strong>: teaches an agent when FileLynx helps, how to pick the right tool, how to work with user-added files and how to check results. Listed in the <a href={rel(DISCOVERY.skillsIndex)}>skills index</a> with its SHA-256 digest.
+    </li>
+    <li><strong>In development:</strong> a local MCP server and a command-line tool that run the same converters on your own machine. See <a href="/developers/">developers</a>.</li>
+  </ul>
+
+  <h2>What FileLynx will not do</h2>
+  <ul>
+    <li>Upload files on an agent’s behalf, or quietly fall back to a server.</li>
+    <li>Advertise a capability before it passes automated tests with real files.</li>
+    <li>Hide instructions for agents in its pages. What agents read is what people read.</li>
+  </ul>
+</Prose>

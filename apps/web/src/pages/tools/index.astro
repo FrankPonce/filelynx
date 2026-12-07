@@ -48,7 +48,7 @@ const unplaced = pages.filter((p) => !pageFamily(p));
 if (unplaced.length) throw new Error(`No tools-page family for adapter(s): ${[...new Set(unplaced.map((p) => p.edge.adapter))].join(', ')}`);
 ---
 
-<Base title="All tools" description="Every FileLynx tool and tested conversion: images, GIFs, PDF, documents, spreadsheets, data, fonts, archives, text and QR codes. Each runs in your browser without uploading your files.">
+<Base title="All tools: Free, No Sign-up, Private" description="Free, no sign-up, private. Every FileLynx tool and tested conversion: images, GIFs, PDF, documents, spreadsheets, data, fonts, archives, text and QR codes. Each runs in your browser without uploading your files.">
   <div class="page">
     <Breadcrumbs items={[{ label: 'Tools' }]} />
     <PageHead title="Tools" lede="Each tool below runs entirely in your browser. Only conversions that pass automated tests with real sample files are listed." />

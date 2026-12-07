@@ -24,6 +24,8 @@ const site = Astro.site ?? new URL('https://filelynx.app');
 const canonicalUrl = new URL(canonical ?? Astro.url.pathname, site).href;
 const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
 const ogImage = new URL('/og/default.png', site).href;
+// The Markdown twin written by scripts/markdown.mjs (directory pages only).
+const markdownUrl = !noindex && canonicalUrl.endsWith("/") ? `${new URL(canonicalUrl).pathname}index.md` : null;
 ---
 
 <!doctype html>
@@ -34,6 +36,9 @@ const ogImage = new URL('/og/default.png', site).href;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
+    {markdownUrl ? <link rel="alternate" type="text/markdown" href={markdownUrl} /> : null}
+    <link rel="ai-catalog" type="application/json" href="/.well-known/ai-catalog.json" />
+    <link rel="describedby" type="application/json" href="/capabilities.json" />
     {noindex ? <meta name="robots" content="noindex" /> : null}
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#000000" />
@@ -48,6 +53,7 @@ const ogImage = new URL('/og/default.png', site).href;
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline src="/js/theme-init.js"></script>
+    <script is:inline src="/js/webmcp.js" defer></script>
     <script is:inline src="/js/site.js" defer></script>
     {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d).replace(/</g, '\\u003c')} />)}
   </head>

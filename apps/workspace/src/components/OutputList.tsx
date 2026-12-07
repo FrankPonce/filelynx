@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CornerDownRight, Download, Eye, EyeOff } from 'lucide-react';
-import { formatBytes } from '@filelynx/core';
+import { formatBytes, getFormat } from '@filelynx/core';
+import { MediaViewer } from './MediaViewer';
 import { downloadBlob } from '../lib/download';
 import { useObjectUrl } from '../lib/useObjectUrl';
 import { FormatBadge } from './bits';
@@ -46,6 +47,9 @@ function TextPreview({ blob }: { blob: Blob }) {
 
 export function OutputRow({ out, onReuse }: { out: OutputLike; onReuse?: (o: OutputLike) => void }) {
   const [preview, setPreview] = useState(false);
+  // Audio and video results open in their own player (waveform for audio) right away.
+  const category = getFormat(out.formatId)?.category;
+  const media = category === 'audio' ? 'audio' : category === 'video' ? 'video' : null;
   const meta = [formatBytes(out.blob.size), out.width && out.height ? `${out.width} × ${out.height}` : null, out.pages ? `${out.pages} page${out.pages === 1 ? '' : 's'}` : null]
     .filter((m): m is string => Boolean(m));
   return (
@@ -82,6 +86,7 @@ export function OutputRow({ out, onReuse }: { out: OutputLike; onReuse?: (o: Out
         </div>
       </div>
       {preview ? <TextPreview blob={out.blob} /> : null}
+      {media ? <MediaViewer blob={out.blob} kind={media} label={out.name} /> : null}
     </li>
   );
 }

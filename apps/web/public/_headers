@@ -20,3 +20,26 @@
 
 /og/*
   Cache-Control: public, max-age=86400
+
+# ---- Agent discovery (RFC 8288 Link headers on the homepage; CORS on machine-readable files).
+/
+  Link: </.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc"; type="application/vnd.oai.openapi+json", </agents/>; rel="service-doc"; type="text/html", </capabilities.json>; rel="describedby"; type="application/json", </index.md>; rel="alternate"; type="text/markdown", </.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/json", </.well-known/agent-skills/index.json>; rel="https://agentskills.io/rel/skills"; type="application/json", </llms.txt>; rel="describedby"; type="text/plain"
+
+/.well-known/api-catalog
+  Content-Type: application/linkset+json
+  Link: </.well-known/api-catalog>; rel="api-catalog"
+
+/.well-known/*
+  Access-Control-Allow-Origin: *
+
+/capabilities.json
+  Access-Control-Allow-Origin: *
+
+/openapi.json
+  Access-Control-Allow-Origin: *
+
+/llms.txt
+  Access-Control-Allow-Origin: *
+
+/llms-full.txt
+  Access-Control-Allow-Origin: *

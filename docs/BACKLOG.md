@@ -34,6 +34,20 @@ agent runtime).
       explicitly in the public robots.txt.
 - [x] Homepage performance (mobile Lighthouse ~71 → ~92) without visual changes; legal pages
       completed; About page; security.txt.
+- [x] Audio/video in the convert queue: the selected file opens in FileLynx's player whose
+      progress bar is its trim bar (per-file trim; exact-time fields); others stay compact.
+- [x] Results of audio/video conversions open in their own player (loudness waveform for
+      audio, click/drag to seek); the source preview closes once a file is queued.
+- [x] filelynx.app moved from Cloudflare Pages to Workers Static Assets: Pages' own Browser
+      Integrity Check (cannot be disabled) blocked default HTTP clients with error 1010; now 200.
+- [x] SEO titles/descriptions lead with "Free, no sign-up, private" (lib/seo.ts).
+- [x] Agent readiness: Content Signals (ai-train/search/ai-input = yes), RFC 8288 Link
+      headers, Markdown twin of every page (`index.md`) + `Accept: text/markdown` on key pages
+      (Pages Function scoped by `_routes.json`), llms-full.txt, OpenAPI for the read-only
+      endpoints, RFC 9727 api-catalog, ai-catalog.json (ARD), Agent Skill + skills index with
+      SHA-256, WebMCP tools on the site (discovery) and workspace (user-added files, text
+      conversion), declarative WebMCP on the format picker, Agents page and nav tab. The dist
+      audit validates the discovery files.
 
 ## Next (no decision needed)
 
@@ -43,6 +57,14 @@ agent runtime).
 - [ ] **Favourites**: star a tool; favourites pinned at the top; stored locally.
 - [ ] Split **Video** and **Audio** into separate groups (Astra's proposal).
 - [ ] Keep the command palette prominent; consider showing its shortcut in the empty state.
+
+### Deployment
+- [ ] Automatic deploys: a CI job that deploys both sites after every green push to `main`.
+      Needs a Cloudflare API token (Pages: Edit) stored as a GitHub secret by the founder.
+
+### Hosting
+- [ ] Move work.filelynx.app to Workers Static Assets the same way (it still answers default
+      HTTP clients with 1010). Static only, no Worker code; keep its CSP headers.
 
 ### Workspace ↔ public site
 - [ ] "Learn more" link on every tool and conversion route, generated from the registry,
@@ -80,6 +102,13 @@ agent runtime).
       volume and fades; target-size compression pages.
 - [ ] Landing copy for the 12 media SEO slugs (they have `seoSlug` but no `CONVERT_COPY`).
 
+### Agent readiness (deferred, by design)
+- [ ] MCP Server Card: only once a real remote MCP server exists (none yet; WebMCP is not one).
+- [ ] DNS-AID records (`_index._agents.filelynx.app`): needs DNS changes and DNSSEC on the
+      zone; draft standard. Founder to approve DNS edits.
+- [ ] OAuth discovery / auth.md / A2A card / x402: only with real accounts or paid APIs.
+- [ ] Measure x-markdown-tokens properly (currently ~chars/4 estimate).
+
 ## Needs a founder decision (parked)
 
 - [ ] **Licence for agents and commercial use**: PolyForm Noncommercial forbids the
@@ -95,6 +124,7 @@ agent runtime).
       publisher ID, consent management, ads.txt and a CSP change on the public site only.
 
 ## For the founder to do (outside the code)
+
 
 - [ ] Cloudflare → filelynx.app → **AI Crawl Control**: set ChatGPT-User, OAI-SearchBot,
       GPTBot and others to Allow. **Security → Settings → Bot traffic**: Bot Fight Mode off,

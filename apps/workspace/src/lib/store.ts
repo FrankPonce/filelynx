@@ -53,6 +53,8 @@ export interface QueueItem {
   doneTargetId: string | null;
   /** Target plus the settings that produced the current outputs; a different key means they are stale. */
   doneKey: string | null;
+  /** Audio/video only: the part of this file to keep, chosen on its own trim bar (seconds). */
+  trim: { start: number; end: number; duration: number } | null;
 }
 
 export interface QueueState {
@@ -135,6 +137,7 @@ export async function addFiles(files: Iterable<File>, device: 'desktop' | 'mobil
     elapsedMs: null,
     doneTargetId: null,
     doneKey: null,
+    trim: null,
   }));
   set((s) => ({ ...s, items: [...s.items, ...newItems] }));
   for (const item of newItems) void inspect(item.id);
@@ -203,10 +206,24 @@ export function optionsFor(schemaId: string): Record<string, unknown> {
   return state.options[schemaId] ?? {};
 }
 
-/** Identifies a run: the target and the user's settings for its final step. */
-export function runKey(target: Target): string {
+/** Identifies a run: the target, the user's settings for its final step and this file's trim. */
+export function runKey(target: Target, item?: QueueItem): string {
   const final = target.edges[target.edges.length - 1]!;
-  return `${target.id}|${JSON.stringify(optionsFor(final.optionsSchemaId))}`;
+  const trim = final.optionsSchemaId === 'media' && item?.trim ? `|${item.trim.start}-${item.trim.end}` : '';
+  return `${target.id}|${JSON.stringify(optionsFor(final.optionsSchemaId))}${trim}`;
+}
+
+export function setTrim(id: string, start: number, end: number, duration: number) {
+  patch(id, () => ({ trim: { start, end, duration } }));
+}
+
+/** Media options for one file: the shared settings plus that file's own trim. */
+function withTrim(item: QueueItem, schemaId: string, options: Record<string, unknown>): Record<string, unknown> {
+  if (schemaId !== 'media') return options;
+  const t = item.trim;
+  // No trim chosen, or the whole file: keep everything (0 = from the start / to the end).
+  if (!t) return { ...options, trimStart: 0, trimEnd: 0 };
+  return { ...options, trimStart: t.start > 0.01 ? t.start : 0, trimEnd: t.end < t.duration - 0.05 ? t.end : 0 };
 }
 
 /* ---------------- running ---------------- */
@@ -263,7 +280,7 @@ async function execute(id: string, target: Target) {
   const stepOptions: Record<string, unknown>[] = [];
   for (const [i, edge] of target.edges.entries()) {
     const isFinal = i === target.edges.length - 1;
-    const parsed = parseOptions(edge.optionsSchemaId, isFinal ? optionsFor(edge.optionsSchemaId) : {});
+    const parsed = parseOptions(edge.optionsSchemaId, isFinal ? withTrim(item, edge.optionsSchemaId, optionsFor(edge.optionsSchemaId)) : {});
     if (!parsed.ok) {
       move(id, 'failed', { requested: false, error: { code: 'invalid_options', message: parsed.error, hint: 'Adjust the settings and try again.' } });
       return;
@@ -314,7 +331,7 @@ async function execute(id: string, target: Target) {
       }
     }
     if (state.items.find((i) => i.id === id)?.state === 'processing') move(id, 'validating');
-    move(id, 'completed', { outputs: produced, elapsedMs: Math.round(performance.now() - started), progress: null, doneTargetId: target.id, doneKey: runKey(target) });
+    move(id, 'completed', { outputs: produced, elapsedMs: Math.round(performance.now() - started), progress: null, doneTargetId: target.id, doneKey: runKey(target, item) });
     announce(`${item.name} converted to ${getFormat(target.to)?.label ?? target.to}.`);
   } catch (err) {
     const error = err instanceof JobFailed ? err.error : { code: 'internal' as const, message: 'The conversion failed.', hint: 'Try again.' };

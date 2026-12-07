@@ -16,6 +16,7 @@ export const GET: APIRoute = ({ site }) => {
   const published = EDGES.filter(isPublished);
   const usedFormats = new Set(published.flatMap((e) => [e.from, e.to]).filter((id) => getFormat(id)));
   const body = {
+    schema_version: '1.1',
     name: 'FileLynx',
     publisher: 'Gravital Technologies',
     description: 'File conversion and editing that runs in the browser. Files are processed on the user’s device and never uploaded. Only conversions covered by automated tests are listed.',
@@ -25,6 +26,14 @@ export const GET: APIRoute = ({ site }) => {
       web_app: { status: 'available', url: WORKSPACE_ORIGIN },
       llms_txt: { status: 'available', url: abs('/llms.txt') },
       capabilities_json: { status: 'available', url: abs('/capabilities.json') },
+      markdown: { status: 'available', how: 'Append index.md to any page URL, or send Accept: text/markdown to the main pages.' },
+      llms_full_txt: { status: 'available', url: abs('/llms-full.txt') },
+      site_search: { status: 'available', url: abs('/.well-known/search'), how: 'GET ?q=<question>; returns Markdown (Cloudflare Search for Agents).' },
+      agent_skill: { status: 'available', url: abs('/.well-known/agent-skills/filelynx/SKILL.md'), index: abs('/.well-known/agent-skills/index.json') },
+      webmcp: { status: 'experimental', where: ['https://filelynx.app (discovery tools)', `${WORKSPACE_ORIGIN} (file tools)`], how: 'Registered with document.modelContext.registerTool where the browser supports WebMCP.' },
+      ai_catalog: { status: 'available', url: abs('/.well-known/ai-catalog.json') },
+      api_catalog: { status: 'available', url: abs('/.well-known/api-catalog'), note: 'Read-only discovery endpoints only; there is no remote file-processing API.' },
+      openapi: { status: 'available', url: abs('/openapi.json') },
       local_mcp_server: { status: 'planned' },
       cli: { status: 'planned' },
       http_api: { status: 'planned' },

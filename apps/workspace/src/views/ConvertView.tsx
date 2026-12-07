@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ClipPlayer, TimeField } from '../components/ClipPlayer';
 import { Loader } from '../components/Loader';
 import { ArrowRight, ChevronDown, ChevronUp, FileArchive, Play, RotateCcw, Square, Trash2, X } from 'lucide-react';
 import { EDGES, formatBytes, getFormat } from '@filelynx/core';
@@ -16,6 +17,7 @@ import {
   optionsFor,
   removeItem,
   runKey,
+  setTrim,
   reorder,
   requestRun,
   reuseOutput,
@@ -79,7 +81,7 @@ export function ConvertView({ params }: { params: URLSearchParams }) {
   const focusTarget = focus?.target ?? null;
   const focusEdge = focusTarget?.final ?? null;
   const explained = focusTarget ? explainTarget(focusTarget) : null;
-  const runnable = rows.filter((r) => r.target && (r.item.state === 'ready' || r.item.state === 'failed' || r.item.state === 'cancelled' || (r.item.state === 'completed' && r.item.doneKey !== runKey(r.target))));
+  const runnable = rows.filter((r) => r.target && (r.item.state === 'ready' || r.item.state === 'failed' || r.item.state === 'cancelled' || (r.item.state === 'completed' && r.item.doneKey !== runKey(r.target, r.item))));
   const outputs = items.flatMap((i) => i.outputs);
   const busy = items.some((i) => i.state === 'processing' || i.state === 'validating' || i.requested);
 
@@ -256,7 +258,7 @@ function QueueRow({ item, targets, target, selected, onSelect, first, last }: { 
   const active = item.state === 'processing' || item.state === 'validating';
   const dims = item.detection?.image && item.detection.image.width ? `${item.detection.image.width} × ${item.detection.image.height}` : null;
   // A finished row whose target or settings have since changed is ready to run again; its old results stay visible.
-  const stale = item.state === 'completed' && target !== null && item.doneKey !== runKey(target);
+  const stale = item.state === 'completed' && target !== null && item.doneKey !== runKey(target, item);
   const batchTarget = useQueue((s) => s.batchTarget);
   const incompatible = !target && targets.length > 0 && batchTarget !== null;
   const unsupported = item.state !== 'queued' && item.state !== 'inspecting' && targets.length === 0;
@@ -330,6 +332,14 @@ function QueueRow({ item, targets, target, selected, onSelect, first, last }: { 
         </div>
       </div>
 
+      {/* The source preview is for choosing the clip: it closes once the file is queued or converting,
+          and stays closed while its result (with its own player) is current. */}
+      {selected && target?.final.optionsSchemaId === 'media' && !active && !item.requested && (item.state !== 'completed' || stale) ? <QueueMedia item={item} /> : null}
+      {!selected && item.trim && (item.trim.start > 0.01 || item.trim.end < item.trim.duration - 0.05) ? (
+        <p className="qrow__trimnote">
+          Keeps {item.trim.start.toFixed(1)}–{item.trim.end.toFixed(1)} s of {item.trim.duration.toFixed(1)} s
+        </p>
+      ) : null}
       {active ? (
         <div className="qrow__job">
           <Loader label={item.state === 'validating' ? 'Checking the output' : 'Converting'} size={64} />
@@ -405,4 +415,52 @@ function introFor(preset: string | null, from: string | null, to: string | null)
     drop: 'Drop files here',
     generic: true,
   };
+}
+
+/**
+ * The selected audio/video file, opened in FileLynx's player: its progress bar is the trim
+ * bar for this file only (each file in the queue keeps its own clip).
+ */
+function QueueMedia({ item }: { item: QueueItem }) {
+  const audio = getFormat(item.formatId ?? '')?.category === 'audio';
+  const [duration, setDuration] = useState(item.trim?.duration ?? 0);
+  const [failed, setFailed] = useState(false);
+  const probe = useRef(false);
+  useEffect(() => {
+    if (duration || probe.current) return;
+    probe.current = true;
+    const el = document.createElement(audio ? 'audio' : 'video');
+    const url = URL.createObjectURL(item.file);
+    el.preload = 'metadata';
+    el.onloadedmetadata = () => {
+      const d = Number.isFinite(el.duration) ? el.duration : 0;
+      if (d > 0) {
+        setDuration(d);
+        if (!item.trim) setTrim(item.id, 0, Math.round(d * 100) / 100, d);
+      } else setFailed(true);
+      URL.revokeObjectURL(url);
+    };
+    el.onerror = () => {
+      setFailed(true);
+      URL.revokeObjectURL(url);
+    };
+    el.src = url;
+  }, [audio, duration, item.file, item.id, item.trim]);
+  if (failed) return <p className="qrow__trimnote">This browser cannot preview this file, so it will be converted whole.</p>;
+  if (!duration || !item.trim) return <div className="qrow__media qrow__media--loading" aria-busy="true" />;
+  const { start, end } = item.trim;
+  return (
+    <div className={`qrow__media${audio ? ' qrow__media--audio' : ''}`} data-testid="queue-media" onClick={(e) => e.stopPropagation()}>
+      <ClipPlayer file={item.file} duration={duration} audio={audio} start={start} end={end} onChange={(s, e) => setTrim(item.id, s, e, duration)} />
+      <details className="disclosure">
+        <summary>Exact times</summary>
+        <div className="disclosure__body">
+          <div className="field-row">
+            <TimeField id={`${item.id}-ts`} label="Start (s)" value={start} onCommit={(t) => setTrim(item.id, Math.max(0, Math.min(t, end - 0.1)), end, duration)} />
+            <TimeField id={`${item.id}-te`} label="End (s)" value={end} onCommit={(t) => setTrim(item.id, start, Math.min(duration, Math.max(t, start + 0.1)), duration)} />
+          </div>
+        </div>
+      </details>
+    </div>
+  );
 }

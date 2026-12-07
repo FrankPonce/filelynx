@@ -317,14 +317,7 @@ export function OptionsPanel({ edge, values, onChange, emphasis }: Props) {
         const video = ['mp4', 'mov', 'webm'].includes(edge.to);
         return (
           <>
-            <div className="field-row">
-              <Field label="Start (seconds)" htmlFor={`${id}-ms`}>
-                <input id={`${id}-ms`} className="input" type="number" min={0} step={0.1} inputMode="decimal" value={Number(v.trimStart) || ''} placeholder="0" onChange={(e) => onChange({ trimStart: num(e.target.value) ?? 0 })} data-testid="media-start" />
-              </Field>
-              <Field label="End (seconds)" htmlFor={`${id}-me`}>
-                <input id={`${id}-me`} className="input" type="number" min={0} step={0.1} inputMode="decimal" value={Number(v.trimEnd) || ''} placeholder="End" onChange={(e) => onChange({ trimEnd: num(e.target.value) ?? 0 })} data-testid="media-end" />
-              </Field>
-            </div>
+            <p className="field__hint">Trim each file with the bar under its preview in the queue.</p>
             <Field label="Quality" htmlFor={`${id}-mq`} hint={video ? 'Lower quality makes a smaller file when the video has to be re-encoded.' : 'Lower quality makes a smaller file.'}>
               <select id={`${id}-mq`} className="select" value={v.quality as string} onChange={(e) => onChange({ quality: e.target.value })} data-testid="media-quality">
                 <option value="high">High</option>

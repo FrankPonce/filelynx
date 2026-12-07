@@ -12,20 +12,32 @@ const sources = PICKER_ORDER.filter((f) => routes[f]?.length);
 const targets = TARGET_ORDER.filter((t) => Object.values(routes).some((list) => list.includes(t)));
 const initialFrom = 'png';
 const initialTo = 'webp';
+// Declarative WebMCP: browsers that support it expose this form as an agent tool. The
+// attributes are not in the HTML typings yet, hence the typed spreads.
+const webmcpForm: Record<string, string> = {
+  toolname: 'open_converter',
+  tooldescription: 'Open the FileLynx converter for a source and target format. The user then adds files in the workspace; nothing is uploaded.',
+};
+const webmcpParam = (d: string): Record<string, string> => ({ toolparamdescription: d });
 ---
 
-<form class="picker" action={`${WORKSPACE_ORIGIN}/`} method="get" data-route-picker data-routes={JSON.stringify(routes)} data-pages={JSON.stringify(pageMap())}>
+<form
+  class="picker"
+  action={`${WORKSPACE_ORIGIN}/`}
+  method="get"
+  {...webmcpForm}
+  data-route-picker data-routes={JSON.stringify(routes)} data-pages={JSON.stringify(pageMap())}>
   <div class="picker__row">
     <label class="picker__field">
       <span class="picker__label">From</span>
-      <select name="from" class="picker__select" data-from>
+      <select name="from" class="picker__select" data-from {...webmcpParam("Source format id, e.g. png, heic, pdf, mp4")}>
         {sources.map((f) => <option value={f} selected={f === initialFrom}>{fmtLabel(f)}</option>)}
       </select>
     </label>
     <svg class="picker__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
     <label class="picker__field">
       <span class="picker__label">To</span>
-      <select name="to" class="picker__select" data-to>
+      <select name="to" class="picker__select" data-to {...webmcpParam("Target format id, e.g. webp, jpeg, mp3")}>
         {targets.map((t) => <option value={t} selected={t === initialTo}>{fmtLabel(t)}</option>)}
       </select>
     </label>

@@ -58,6 +58,44 @@ const headers = existsSync(join(dist, '_headers')) ? readFileSync(join(dist, '_h
 if (!headers) problems.push('_headers missing from dist');
 else if (!headers.includes(`form-action 'self' ${workspaceOrigin}`)) problems.push(`_headers form-action does not allow ${workspaceOrigin}`);
 
+// ---- Agent discovery documents: present, well formed, and consistent with each other.
+const readJson = (rel) => {
+  try {
+    return JSON.parse(readFileSync(join(dist, rel), 'utf8'));
+  } catch (e) {
+    problems.push(`${rel}: missing or invalid JSON (${e.message})`);
+    return null;
+  }
+};
+const skillsIndex = readJson('.well-known/agent-skills/index.json');
+if (skillsIndex) {
+  if (skillsIndex.$schema !== 'https://schemas.agentskills.io/discovery/0.2.0/schema.json') problems.push('agent-skills index: unexpected $schema');
+  for (const s of skillsIndex.skills ?? []) {
+    if (!/^[a-z0-9-]+$/.test(s.name ?? '')) problems.push(`agent-skills index: bad name "${s.name}"`);
+    const local = join(dist, new URL(s.url).pathname);
+    if (!existsSync(local)) problems.push(`agent-skills index: ${s.url} is not in the build`);
+    else {
+      const { createHash } = await import('node:crypto');
+      const digest = `sha256:${createHash('sha256').update(readFileSync(local)).digest('hex')}`;
+      if (digest !== s.digest) problems.push(`agent-skills index: digest of ${s.name} does not match the served file`);
+    }
+  }
+}
+const aiCatalog = readJson('.well-known/ai-catalog.json');
+if (aiCatalog) {
+  if (!aiCatalog.specVersion || !aiCatalog.host?.displayName || !Array.isArray(aiCatalog.entries)) problems.push('ai-catalog: missing specVersion, host or entries');
+  for (const e of aiCatalog.entries ?? []) {
+    if (!e.identifier?.startsWith('urn:air:filelynx.app:') || !e.displayName || !e.type || !!e.url === !!e.data) problems.push(`ai-catalog: malformed entry ${e.identifier}`);
+    const q = e.representativeQueries?.length ?? 0;
+    if (q < 2 || q > 5) problems.push(`ai-catalog: ${e.identifier} needs 2–5 representativeQueries`);
+  }
+}
+const apiCatalog = readJson('.well-known/api-catalog');
+if (apiCatalog && (!Array.isArray(apiCatalog.linkset) || apiCatalog.linkset.some((l) => !l.anchor))) problems.push('api-catalog: linkset entries need an anchor');
+readJson('openapi.json');
+if (!existsSync(join(dist, 'index.md')) || !existsSync(join(dist, 'llms-full.txt'))) problems.push('Markdown twins or llms-full.txt missing (scripts/markdown.mjs did not run)');
+if (headers && !/^\/\n\s+Link: .*rel="api-catalog"/m.test(headers)) problems.push('_headers: homepage Link header missing');
+
 console.log(`Checked ${html.length} HTML files.`);
 if (todos.length) console.log(`${release ? 'ERROR' : 'Note'}: founder placeholders remain in ${todos.length} page(s): ${todos.join(', ')}`);
 if (problems.length) {

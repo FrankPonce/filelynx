@@ -8,8 +8,7 @@ import { useActivity } from '../lib/activity';
 import { framesFromImages, framesFromVideo, imageToRgba, openVideo, planClip, type VideoMeta } from '../lib/frames';
 import { GifEditor, NumberField, defaults } from './GifEditor';
 import { Segmented } from '../components/Segmented';
-import { TrimBar } from '../components/TrimBar';
-import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { ClipPlayer, TimeField } from '../components/ClipPlayer';
 import { navigate } from '../lib/router';
 import { useRuntime } from '../lib/runtime';
 
@@ -232,7 +231,7 @@ export function GifStudioView({ params }: { params: URLSearchParams }) {
       {video && stage.kind === 'empty' ? (
         <div className="tool tool--split">
           <div className="tool__col">
-            <ClipPlayer file={video.file} duration={video.meta.duration} start={clip.start} end={clip.end} onChange={(start, end) => setClip((c) => ({ ...c, start, end }))} />
+            <ClipPlayer file={video.file} duration={video.meta.duration} maxLength={60} start={clip.start} end={clip.end} onChange={(start, end) => setClip((c) => ({ ...c, start, end }))} />
             <p className="muted small clipinfo">
               <span className="clipinfo__name" title={video.file.name}>
                 {video.file.name}
@@ -355,143 +354,6 @@ function baseName(name: string): string {
  * progress bar: the playhead moves along it, clicking seeks, and its handles choose the clip.
  * Playback loops the clip with sound, so what you hear and see is what becomes the GIF.
  */
-function ClipPlayer({ file, duration, start, end, onChange }: { file: File; duration: number; start: number; end: number; onChange: (start: number, end: number) => void }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [url] = useState(() => URL.createObjectURL(file));
-  const [current, setCurrent] = useState(start);
-  const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(false);
-  const [volume, setVolume] = useState(1);
-  useEffect(() => () => URL.revokeObjectURL(url), [url]);
-  useEffect(() => {
-    const v = ref.current;
-    if (v && Math.abs(v.currentTime - start) > 0.05) v.currentTime = start;
-  }, [start]);
-  useEffect(() => {
-    const v = ref.current;
-    if (!v) return;
-    // A smooth playhead: follow the video every frame while it plays.
-    let raf = 0;
-    const tick = () => {
-      if (!v.paused && (v.currentTime >= end || v.currentTime < start - 0.25)) v.currentTime = start;
-      setCurrent(v.currentTime);
-      if (!v.paused) raf = requestAnimationFrame(tick);
-    };
-    const onPlay = () => {
-      setPlaying(true);
-      raf = requestAnimationFrame(tick);
-    };
-    const onPause = () => {
-      setPlaying(false);
-      cancelAnimationFrame(raf);
-    };
-    // timeupdate keeps the playhead and the loop right when animation frames are paused
-    // (a background tab); requestAnimationFrame makes it smooth when the tab is visible.
-    const onTime = () => {
-      // Loop inside the clip while playing; when paused (peeking) leave the playhead where it is.
-      if (!v.paused && (v.currentTime >= end || v.currentTime < start - 0.25)) v.currentTime = start;
-      setCurrent(v.currentTime);
-    };
-    v.addEventListener('play', onPlay);
-    v.addEventListener('pause', onPause);
-    v.addEventListener('seeked', onTime);
-    v.addEventListener('timeupdate', onTime);
-    return () => {
-      cancelAnimationFrame(raf);
-      v.removeEventListener('play', onPlay);
-      v.removeEventListener('pause', onPause);
-      v.removeEventListener('seeked', onTime);
-      v.removeEventListener('timeupdate', onTime);
-    };
-  }, [start, end]);
-  useEffect(() => {
-    const v = ref.current;
-    if (!v) return;
-    v.muted = muted;
-    v.volume = volume;
-  }, [muted, volume]);
-  const toggle = () => {
-    const v = ref.current;
-    if (!v) return;
-    if (v.paused) {
-      if (v.currentTime < start || v.currentTime >= end - 0.05) v.currentTime = start;
-      void v.play();
-    } else v.pause();
-  };
-  const fmt = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
-  return (
-    <div
-      className="clipplayer"
-      onKeyDown={(e) => {
-        if (e.key === ' ' && (e.target as HTMLElement).getAttribute('role') !== 'slider') {
-          e.preventDefault();
-          toggle();
-        }
-      }}
-    >
-      <video ref={ref} className="clipplayer__video" src={url} playsInline preload="auto" onClick={toggle} data-testid="clip-player" aria-label="Video preview" />
-      <div className="clipplayer__bar">
-        <button type="button" className="btn btn--sm clipplayer__play" onClick={toggle} aria-label={playing ? 'Pause' : 'Play the clip'} data-testid="clip-play">
-          {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
-        </button>
-        <span className="clipplayer__time">
-          {fmt(current)} / {fmt(duration)}
-        </span>
-        <span className="clipplayer__spacer" />
-        <button type="button" className="btn btn--ghost btn--sm" onClick={() => setMuted((m) => !m)} aria-label={muted || volume === 0 ? 'Unmute' : 'Mute'} aria-pressed={muted}>
-          {muted || volume === 0 ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />}
-        </button>
-        <input className="clipplayer__volume" type="range" min={0} max={1} step={0.05} value={muted ? 0 : volume} aria-label="Volume" onChange={(e) => (setVolume(Number(e.target.value)), setMuted(false))} />
-      </div>
-      <TrimBar
-        duration={duration}
-        start={start}
-        end={end}
-        maxLength={60}
-        current={current}
-        onChange={onChange}
-        onSeek={(t) => {
-          // Peeking: pause, show exactly that moment, and stay paused when released.
-          const v = ref.current;
-          if (!v) return;
-          v.pause();
-          v.currentTime = t;
-          setCurrent(t);
-        }}
-      />
-    </div>
-  );
-}
-
-/** Seconds with two decimals; commits on blur or Enter so typing "1." is not rejected midway. */
-function TimeField({ id, label, value, onCommit }: { id: string; label: string; value: number; onCommit: (t: number) => void }) {
-  const [text, setText] = useState(value.toFixed(2));
-  useEffect(() => setText(value.toFixed(2)), [value]);
-  const commit = () => {
-    const t = Number(text.replace(',', '.'));
-    if (Number.isFinite(t)) onCommit(Math.round(t * 100) / 100);
-    else setText(value.toFixed(2));
-  };
-  return (
-    <div className="field">
-      <label className="field__label" htmlFor={id}>
-        {label}
-      </label>
-      <input
-        id={id}
-        className="input"
-        inputMode="decimal"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') commit();
-        }}
-      />
-    </div>
-  );
-}
-
 function SpritePreview({ file, cols, rows }: { file: File; cols: number; rows: number }) {
   const [url] = useState(() => URL.createObjectURL(file));
   useEffect(() => () => URL.revokeObjectURL(url), [url]);

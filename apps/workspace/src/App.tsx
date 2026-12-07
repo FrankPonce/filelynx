@@ -40,6 +40,7 @@ import { ThemeToggle, useTheme } from './components/ThemeToggle';
 import { mountAnnouncer } from './lib/announce';
 import { navigate, useRoute, type ViewId } from './lib/router';
 import { RuntimeContext } from './lib/runtime';
+import { registerWebMcp } from './lib/webmcp';
 import { conversionCommands, parseIntent } from './lib/intent';
 import { getFormat, type CapabilityId } from '@filelynx/core';
 import { clearAll, useQueue } from './lib/store';
@@ -121,6 +122,11 @@ export function App() {
   useEffect(() => {
     void probeCapabilities().then(setRuntime);
   }, []);
+
+  // WebMCP: browser agents can list and convert the user's queued files (experimental).
+  const runtimeRef = useRef<RuntimeCapabilities | null>(null);
+  runtimeRef.current = runtime;
+  useEffect(() => registerWebMcp(NAV, () => runtimeRef.current), []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

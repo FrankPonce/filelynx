@@ -1,4 +1,5 @@
 ---
+import { converterTitle, seoDescription } from '../../lib/seo';
 import Route from '../../components/Route.astro';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
@@ -20,7 +21,7 @@ const multiIn = edge.inputs === 'multiple';
 const multiOut = edge.outputs === 'multiple';
 const href = workspaceUrl(page.workspacePath);
 const related = page.related.map(resolveLink).filter((l) => l !== null);
-const title = `${fromLabel} to ${toLabel} converter — private, in your browser`;
+const title = converterTitle(fromLabel, toLabel);
 const steps = [
   `Open the converter and add your ${fromLabel} file${multiOut ? '' : 's'} — drop, paste or choose from your device.`,
   page.options.length ? `Check the options: ${page.options.map((o) => o.name.toLowerCase()).slice(0, 3).join(', ')}.` : 'There is nothing to configure.',
@@ -49,7 +50,7 @@ const jsonLd = [
 ];
 ---
 
-<Base title={title} description={page.description} jsonLd={jsonLd}>
+<Base title={title} description={seoDescription(page.description)} jsonLd={jsonLd}>
   <div class="page">
     <Breadcrumbs items={[{ label: 'Tools', href: '/tools/' }, { label: `${fromLabel} to ${toLabel}` }]} />
     <header class="tool-hero">
