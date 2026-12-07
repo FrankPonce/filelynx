@@ -1,6 +1,7 @@
 {
   "name": "filelynx",
   "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
   "description": "FileLynx — the universal file transformation workspace. A Gravital Technologies product.",
   "packageManager": "pnpm@10.34.9",
   "engines": {

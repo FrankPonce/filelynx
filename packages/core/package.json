@@ -2,6 +2,7 @@
   "name": "@filelynx/core",
   "version": "0.1.0",
   "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "description": "Format registry, detection, conversion edges, routing, limits and job model.",
   "exports": {

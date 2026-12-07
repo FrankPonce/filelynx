@@ -81,5 +81,8 @@ Start with [AGENTS.md](AGENTS.md) if you are an AI agent or a new contributor.
 
 ## Licence
 
-Proprietary — © Gravital Technologies. Third-party components and their licences are listed in
+Source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md) — © 2026 Gravital Technologies.
+You may read, run, modify and share the code for any noncommercial purpose. Selling it, or using it
+commercially, needs a separate licence from Gravital Technologies. The licence does not grant rights to
+the FileLynx name or logo. Third-party components and their licences are listed in
 [docs/LICENSES.md](docs/LICENSES.md) and in each app's `/third-party-notices.txt`.

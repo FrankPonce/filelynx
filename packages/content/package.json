@@ -2,6 +2,7 @@
   "name": "@filelynx/content",
   "version": "0.1.0",
   "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "description": "Route-specific public copy for FileLynx. Every page here must map to a published registry entry.",
   "exports": {

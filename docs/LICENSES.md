@@ -1,6 +1,7 @@
 # Licences
 
-FileLynx is proprietary software of Gravital Technologies. It ships open-source components; this file
+FileLynx's own code is source-available under the PolyForm Noncommercial License 1.0.0 (`LICENSE.md`):
+free for noncommercial use, commercial use needs a separate licence. It ships open-source components; this file
 records the policy and the notable cases. The complete, generated list (99 packages at the last run) is
 `apps/web/src/data/licenses.json`, rendered at `/licenses/`, with full texts in each app's
 `/third-party-notices.txt`. Regenerate with `pnpm licenses` after any dependency change.
