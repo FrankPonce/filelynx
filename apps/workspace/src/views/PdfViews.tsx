@@ -9,7 +9,7 @@ import { Callout, ErrorCallout, Progress, Warnings, formatMs } from '../componen
 import { downloadBlob, downloadZip } from '../lib/download';
 import { useJob, type JobView } from '../lib/useJob';
 
-interface PdfFile {
+export interface PdfFile {
   id: string;
   name: string;
   file: Blob;
@@ -17,7 +17,7 @@ interface PdfFile {
   error: string | null;
 }
 
-async function acceptPdfs(files: File[]): Promise<{ ok: PdfFile[]; rejected: string[] }> {
+export async function acceptPdfs(files: File[]): Promise<{ ok: PdfFile[]; rejected: string[] }> {
   const ok: PdfFile[] = [];
   const rejected: string[] = [];
   for (const file of files) {
@@ -31,7 +31,7 @@ async function acceptPdfs(files: File[]): Promise<{ ok: PdfFile[]; rejected: str
   return { ok, rejected };
 }
 
-function JobStatusBlock({ view, onCancel, label }: { view: JobView; onCancel: () => void; label: string }) {
+export function JobStatusBlock({ view, onCancel, label }: { view: JobView; onCancel: () => void; label: string }) {
   if (view.status === 'running' || view.status === 'validating') {
     return (
       <div className="jobstatus" aria-live="polite">
@@ -75,7 +75,7 @@ function PdfListItem({ file, onBroken }: { file: PdfFile; onBroken?: (id: string
   );
 }
 
-function ToolHeader({ eyebrow, title, lede }: { eyebrow: string; title: string; lede: string }) {
+export function ToolHeader({ eyebrow, title, lede }: { eyebrow: string; title: string; lede: string }) {
   return (
     <div className="view__intro">
       <p className="eyebrow">{eyebrow}</p>

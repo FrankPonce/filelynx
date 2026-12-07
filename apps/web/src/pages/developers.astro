@@ -1,0 +1,52 @@
+---
+import Prose from '../layouts/Prose.astro';
+import { getEdge } from '@filelynx/core';
+import { siteStats } from '../lib/stats';
+import { workspaceUrl } from '../lib/site';
+
+const s = siteStats();
+// The example is the real registry entry, rendered exactly as capabilities.json emits it.
+const e = getEdge('convert.png.webp')!;
+const example = JSON.stringify({ id: e.id, from: e.from, to: e.to, loss: e.loss, preserves: e.preserves, discards: e.discards, guide: new URL(`/convert/${e.seoSlug}/`, Astro.site ?? 'https://filelynx.app').href }, null, 2);
+---
+
+<Prose
+  title="FileLynx for AI agents and developers"
+  crumb="Developers"
+  description="Use FileLynx from AI agents and code: a machine-readable catalogue of every tested conversion today, and a local MCP server, CLI and API in development."
+  lede="FileLynx’s converters are being opened up to AI agents and developers, so an agent can convert, compress and inspect files with one tool call instead of writing its own scripts."
+>
+  <h2>Available today</h2>
+  <ul>
+    <li>
+      <strong><a href="/capabilities.json">capabilities.json</a></strong>: a machine-readable catalogue of every format ({s.formats}), tested conversion ({s.conversions}) and tool ({s.tools}), with what each conversion keeps and loses and the in-browser size limits. It is generated from the same registry the converter uses, so it is never out of date.
+    </li>
+    <li>
+      <strong><a href="/llms.txt">llms.txt</a></strong>: a plain-text map of every tool and conversion guide, for language models that read the web.
+    </li>
+    <li>
+      <strong><a href={workspaceUrl('/')}>The workspace</a></strong>: browser-capable agents can already use it like a person would. Files never leave the browser it runs in.
+    </li>
+  </ul>
+
+  <h2>In development</h2>
+  <p>None of these are published yet. This page will link to them, with install instructions, when they are.</p>
+  <ul>
+    <li><strong>Local MCP server.</strong> Add FileLynx to Claude Code or any MCP client and call tools such as convert file, compress image, merge PDFs, extract archive, remove metadata, generate a QR code and inspect file. It runs on your own machine, so it is free and your files stay with you.</li>
+    <li><strong>Command-line tool and SDK.</strong> The same converters for scripts and build pipelines.</li>
+    <li><strong>Hosted API.</strong> For agents that cannot run local software: free discovery (which formats, which routes), paid execution per call with prepaid credits, and machine payments where they are reliable. Inputs and outputs are deleted automatically after the call.</li>
+  </ul>
+
+  <h2>Principles</h2>
+  <ul>
+    <li><strong>Discovery is free.</strong> Reading the catalogue, the documentation or llms.txt never costs anything.</li>
+    <li><strong>Local first.</strong> Anything that can run on the caller’s machine does, at no cost to them or us.</li>
+    <li><strong>Only tested operations.</strong> The catalogue lists exactly what the automated tests cover, the same rule as the website.</li>
+    <li><strong>Honest about loss.</strong> Every conversion says what it keeps and what it drops, so an agent can choose the right route.</li>
+  </ul>
+
+  <h2>Example: what an agent sees</h2>
+  <p>Each conversion in <a href="/capabilities.json">capabilities.json</a> looks like this. This is the real entry for PNG to WebP:</p>
+  <pre class="code"><code>{example}</code></pre>
+  <p class="muted small">Want early access to the MCP server or API? Watch this page or the <a href="https://github.com/FrankPonce/filelynx">source repository</a>.</p>
+</Prose>

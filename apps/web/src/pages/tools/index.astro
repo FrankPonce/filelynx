@@ -1,5 +1,6 @@
 ---
 import Route from '../../components/Route.astro';
+import Stats from '../../components/Stats.astro';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import PageHead from '../../components/PageHead.astro';
@@ -51,6 +52,7 @@ if (unplaced.length) throw new Error(`No tools-page family for adapter(s): ${[..
   <div class="page">
     <Breadcrumbs items={[{ label: 'Tools' }]} />
     <PageHead title="Tools" lede="Each tool below runs entirely in your browser. Only conversions that pass automated tests with real sample files are listed." />
+    <Stats />
     {
       groups.map((g) => {
         const groupTools = allTools.filter((t) => t.category === g.id);

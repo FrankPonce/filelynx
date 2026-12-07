@@ -4,54 +4,100 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import PageHead from '../components/PageHead.astro';
 import Faq from '../components/Faq.astro';
 import { workspaceUrl } from '../lib/site';
+import { siteStats } from '../lib/stats';
+
+const s = siteStats();
 
 const faq = [
-  { q: 'Why is it free?', a: 'Conversions run on your device, so they cost FileLynx almost nothing to provide. The public site may carry clearly labelled, non-intrusive advertising in future; the workspace never will.' },
-  { q: 'Will the free tools become paid?', a: 'The local tools are meant to stay free. Paid plans, if any, would cover things a browser cannot do — such as OCR or office-document conversion on a server — and would always be optional.' },
-  { q: 'Is anything for sale today?', a: 'No. There are no paid plans, credits or licences on sale yet. Prices will be published here before anything can be bought.' },
+  { q: 'Why is it free?', a: 'Conversions run on your device, so they cost FileLynx almost nothing to provide. That is why the local tools are meant to stay free, with no account.' },
+  { q: 'Will the free tools become paid?', a: 'No. Paid plans would only cover things that cost money to run, such as server-side tools, larger temporary file transfers or AI writing, and they would always be optional.' },
+  { q: 'Is anything for sale today?', a: 'No. There are no paid plans, credits or licences on sale yet. The plans below are proposals; prices will be published here before anything can be bought.' },
+  { q: 'Will an account store my files?', a: 'No. An optional account would sync settings such as presets, recipes and pinned tools. Your files and document contents are never stored.' },
 ];
 ---
 
-<Base title="Pricing" description="FileLynx is free: every current tool runs in your browser with no account, limits beyond your device, or watermark. Nothing is for sale yet.">
+<Base title="Pricing" description="FileLynx is free: every current tool runs in your browser with no account and no watermark. Proposed optional plans are listed; nothing is for sale yet.">
   <div class="page">
     <Breadcrumbs items={[{ label: 'Pricing' }]} />
-    <PageHead title="Pricing" lede="Everything FileLynx does today is free, with no account and no watermark." />
-    <div class="plans">
-      <section class="plan plan--current" aria-labelledby="plan-free">
+    <PageHead title="Pricing" lede="No account required. More possibilities if you have one. Everything FileLynx does today is free." />
+    <div class="plans plans--4">
+      <section class="plan plan--current" aria-labelledby="plan-guest">
         <p class="plan__tag">Available now</p>
-        <h2 class="plan__name" id="plan-free">Free</h2>
+        <h2 class="plan__name" id="plan-guest">Guest</h2>
         <p class="plan__price"><span>€0</span></p>
         <ul class="plan__list">
-          <li>All image, PDF, data and QR tools</li>
-          <li>Processing on your device — nothing uploaded</li>
+          <li>All {s.tools} tools and {s.conversions} tested conversions</li>
+          <li>Processing on your device, nothing uploaded</li>
           <li>Batches of up to 20 files</li>
           <li>No account, no watermark, no expiry</li>
         </ul>
-        <a class="btn btn--primary btn--lg" href={workspaceUrl('/')}>Open the workspace</a>
+        <a class="btn btn--primary btn--lg" href={workspaceUrl('/')}>Open FileLynx</a>
       </section>
-      <section class="plan" aria-labelledby="plan-later">
-        <p class="plan__tag">In planning</p>
-        <h2 class="plan__name" id="plan-later">Pro</h2>
-        <p class="plan__price"><span class="plan__tbd">Not on sale</span></p>
+      <section class="plan" aria-labelledby="plan-free">
+        <p class="plan__tag">Proposed</p>
+        <h2 class="plan__name" id="plan-free">Free account</h2>
+        <p class="plan__price"><span>€0</span></p>
         <ul class="plan__list">
-          <li>Optional cloud tools for jobs a browser can’t do, such as OCR</li>
-          <li>Ad-free public pages</li>
-          <li>Saved conversion presets</li>
+          <li>Everything in Guest</li>
+          <li>Saved presets and conversion recipes</li>
+          <li>Pinned tools and a QR code library</li>
+          <li>Brand kit: colours and logo for QR codes and watermarks</li>
+          <li>Sign in with a passkey; no files ever stored</li>
         </ul>
-        <p class="muted small">Scope and prices are not decided. Nothing here can be bought yet.</p>
+        <p class="muted small">Not available yet.</p>
       </section>
-      <section class="plan" aria-labelledby="plan-desktop">
-        <p class="plan__tag">In development</p>
-        <h2 class="plan__name" id="plan-desktop">Desktop</h2>
-        <p class="plan__price"><span class="plan__tbd">Not on sale</span></p>
+      <section class="plan" aria-labelledby="plan-pro">
+        <p class="plan__tag">Proposed</p>
+        <h2 class="plan__name" id="plan-pro">Pro</h2>
+        <p class="plan__price"><span class="plan__tbd">Price not set</span></p>
         <ul class="plan__list">
-          <li>Large files and folder batches</li>
-          <li>Works fully offline</li>
-          <li>Windows first</li>
+          <li>Everything in Free account</li>
+          <li>Larger temporary file transfers</li>
+          <li>More AI writing requests</li>
+          <li>Optional server-side tools for what a browser cannot do</li>
+          <li>No ads anywhere</li>
         </ul>
-        <a class="btn btn--lg" href="/desktop/">About the desktop app</a>
+        <p class="muted small">Scope and price are not decided. Nothing can be bought yet.</p>
+      </section>
+      <section class="plan" aria-labelledby="plan-founding">
+        <p class="plan__tag">Proposed</p>
+        <h2 class="plan__name" id="plan-founding">Founding member</h2>
+        <p class="plan__price"><span class="plan__tbd">First 1,000 members</span></p>
+        <ul class="plan__list">
+          <li>Founding member badge</li>
+          <li>Early access to new tools</li>
+          <li>Extra monochrome themes</li>
+          <li>A lasting discount on Pro</li>
+        </ul>
+        <p class="muted small">Offered when accounts launch.</p>
       </section>
     </div>
+
+    <section class="section" aria-labelledby="more">
+      <h2 class="section__title" id="more">Also planned</h2>
+      <div class="plans">
+        <section class="plan" aria-labelledby="plan-desktop">
+          <p class="plan__tag">In development</p>
+          <h3 class="plan__name" id="plan-desktop">Desktop</h3>
+          <ul class="plan__list">
+            <li>Large files and folder batches</li>
+            <li>Works fully offline</li>
+            <li>Windows first</li>
+          </ul>
+          <a class="btn" href="/desktop/">About the desktop app</a>
+        </section>
+        <section class="plan" aria-labelledby="plan-agents">
+          <p class="plan__tag">In development</p>
+          <h3 class="plan__name" id="plan-agents">Developers and AI agents</h3>
+          <ul class="plan__list">
+            <li>Free machine-readable catalogue, available now</li>
+            <li>Free local MCP server and command-line tool</li>
+            <li>Hosted API with pay-per-use credits</li>
+          </ul>
+          <a class="btn" href="/developers/">For developers</a>
+        </section>
+      </div>
+    </section>
     <Faq items={faq} />
   </div>
 </Base>

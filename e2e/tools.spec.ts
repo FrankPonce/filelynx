@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFName } from 'pdf-lib';
 import { unzipSync } from 'fflate';
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages', 'test-fixtures', 'generated');
@@ -160,4 +160,66 @@ test('PDF organize: drag a page to a new position', async ({ page }) => {
     [612, 792],
     [595, 842],
   ]);
+});
+
+test.describe('PDF editing', () => {
+  const upload = (page: Page, rel: string) => page.locator('input[type=file]').first().setInputFiles(fixture(rel));
+
+  test('compress PDF shrinks the photo and keeps the page', async ({ page }) => {
+    await page.goto('/pdf/compress');
+    await upload(page, 'pdf/photo.pdf');
+    await page.getByRole('button', { name: 'Compress PDF' }).click();
+    await expect(page.getByTestId('compress-result')).toBeVisible({ timeout: 45_000 });
+    const out = await download(page, () => page.getByTestId('download').click());
+    const src = readFileSync(fixture('pdf/photo.pdf'));
+    expect(out.bytes.length).toBeLessThan(src.length * 0.6);
+    const doc = await PDFDocument.load(out.bytes);
+    expect(doc.getPageCount()).toBe(1);
+  });
+
+  test('watermark draws on every page', async ({ page }) => {
+    await page.goto('/pdf/watermark');
+    await upload(page, 'pdf/three-pages.pdf');
+    await page.locator('#wm-text').fill('DRAFT');
+    await page.getByRole('button', { name: 'Apply watermark' }).click();
+    const out = await download(page, () => page.getByTestId('download').click());
+    const doc = await PDFDocument.load(out.bytes);
+    expect(doc.getPageCount()).toBe(3);
+    // Each page gained a transparency graphics state for the watermark.
+    for (const p of doc.getPages()) expect(p.node.Resources()?.lookup(PDFName.of('ExtGState'))).toBeTruthy();
+  });
+
+  test('metadata: edit the title, read back from the new file', async ({ page }) => {
+    await page.goto('/pdf/metadata');
+    await upload(page, 'pdf/three-pages.pdf');
+    await expect(page.locator('#meta-producer')).toHaveValue('FileLynx fixtures');
+    await page.locator('#meta-title').fill('Quarterly report — Å');
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    const out = await download(page, () => page.getByTestId('download').click());
+    const doc = await PDFDocument.load(out.bytes, { updateMetadata: false });
+    expect(doc.getTitle()).toBe('Quarterly report — Å');
+    expect(doc.getProducer()).toBe('FileLynx fixtures');
+  });
+
+  test('sign: draw, place, download', async ({ page }) => {
+    await page.goto('/pdf/sign');
+    await upload(page, 'pdf/three-pages.pdf');
+    const pad = page.getByTestId('sigpad');
+    const box = (await pad.boundingBox())!;
+    await page.mouse.move(box.x + 20, box.y + box.height / 2);
+    await page.mouse.down();
+    for (let i = 1; i <= 12; i++) await page.mouse.move(box.x + 20 + i * 15, box.y + box.height / 2 + (i % 2 ? -14 : 14));
+    await page.mouse.up();
+    const stage = page.getByTestId('sign-stage');
+    await expect(stage.locator('canvas')).toBeVisible({ timeout: 20_000 });
+    const s = (await stage.boundingBox())!;
+    // Element click scrolls the (tall) page preview into view first.
+    await stage.click({ position: { x: s.width * 0.3, y: s.height * 0.6 } });
+    await expect(stage.locator('.signstage__sig')).toBeVisible();
+    await page.getByTestId('apply-sign').click();
+    const out = await download(page, () => page.getByTestId('download').click());
+    const doc = await PDFDocument.load(out.bytes);
+    const xobjects = doc.getPage(0).node.Resources()?.lookup(PDFName.of('XObject'));
+    expect(xobjects).toBeTruthy();
+  });
 });

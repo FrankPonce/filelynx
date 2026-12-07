@@ -37,22 +37,18 @@ random. Each category below lists **Shipped**, **Next** (committed, buildable on
 
 ### 1. Documents: PDF, Office, OCR, signatures
 
-- **Shipped:** merge, split, organise (**drag to reorder**, rotate, extract, delete), images → PDF,
-  PDF → JPG/PNG/TXT, DOCX → HTML/Markdown/TXT.
+- **Shipped:** compress, sign (visual), watermark, metadata viewer/editor, merge, split, organise
+  (**drag to reorder**, rotate, extract, delete), images → PDF, PDF → JPG/PNG/TXT, DOCX → HTML/Markdown/TXT.
 - **Next:**
-  - **Compress PDF:** re-encode embedded images with pdf-lib and the existing codecs.
-  - **Metadata viewer/editor:** Info dictionary and XMP via pdf-lib: title, author, subject, keywords,
-    dates, producer; strip everything with one click.
-  - **Sign:** draw, type or upload a signature, place it on any page as a vector or image stamp.
-    **Digital signatures** (PAdES, cryptographic) with the user's own certificate are feasible on-device
-    with an MIT signing library; that is a separate, later step.
+  - **Digital signatures** (PAdES, cryptographic) with the user's own certificate: feasible on-device
+    with an MIT signing library; the visual signature already ships.
   - **Fill forms:** AcroForm fields via pdf-lib.
   - **Unlock:** remove a password **you know**, and remove owner/permission restrictions (print/copy
     locks) from documents you are entitled to modify, via qpdf compiled to WebAssembly (Apache-2.0). A
     consent checkbox is required. FileLynx never guesses or cracks unknown passwords.
   - **Protect:** add a password (qpdf, AES-256).
   - **OCR → searchable PDF:** Tesseract.js (Apache-2.0), lazily loaded per language.
-  - **Watermark maker:** text or image, tiled or stamped, opacity and angle.
+  - Image watermarks (text watermarks ship).
 - **Later (edit text in a PDF):**
   - **Digital PDFs:** PDF.js gives each text run's position, size and font name. Edits use
     cover-and-replace: the original run is covered and the new text is drawn with the embedded font
@@ -249,8 +245,9 @@ All of these run in the browser and are lazy-loaded only on 3D pages.
   - Tools derived from the registry: `convert_file`, `compress_image`, `merge_pdfs`, `extract_archive`,
     `remove_metadata`, `generate_qr_code`, `inspect_file`, `batch_convert`.
   - It runs on the operator's machine at zero cost to us. It is free, and it is how developers find us.
-- **Developers page:** `/developers` with install instructions, a machine-readable capability
-  manifest, `llms.txt` (exists) and examples. **Not advertised until the package is published.**
+- **Developers page (shipped):** `/developers` and `/capabilities.json` (every format, tested conversion
+  and tool, generated from the registry). The MCP server, CLI and API are listed as planned and are
+  **not advertised as available until published.**
 - **Cloud API + remote MCP (research):**
   - Free discovery tools (`list_formats`, `find_conversion_path`).
   - Paid execution on Cloudflare Workers (gateway) + scale-to-zero Containers (FFmpeg/LibreOffice) +

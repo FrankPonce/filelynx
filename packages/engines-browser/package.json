@@ -8,6 +8,7 @@
     ".": "./src/index.ts",
     "./qr": "./src/qr.ts",
     "./gif": "./src/gif-client.ts",
+    "./pdf-edit": "./src/pdf-edit.ts",
     "./pdfjs": "./src/pdfjs.ts",
     "./bundle": "./src/bundle.ts",
     "./worker": "./src/worker.ts"

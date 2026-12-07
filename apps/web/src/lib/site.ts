@@ -21,7 +21,7 @@ export function workspaceUrl(path = '/'): string {
 export const NAV = [
   { href: '/tools/', label: 'Tools' },
   { href: '/formats/', label: 'Formats' },
-  { href: '/desktop/', label: 'Desktop' },
+  { href: '/developers/', label: 'Developers' },
   { href: '/pricing/', label: 'Pricing' },
 ];
 

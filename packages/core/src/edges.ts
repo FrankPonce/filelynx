@@ -38,6 +38,10 @@ export type ActionId =
   | 'pdf.rotate'
   | 'pdf.extract'
   | 'pdf.delete'
+  | 'pdf.compress'
+  | 'pdf.watermark'
+  | 'pdf.metadata'
+  | 'pdf.sign'
   | 'pdf.to-image'
   | 'pdf.to-text'
   | 'data.convert'
@@ -323,6 +327,79 @@ export const EDGES: readonly ConversionEdge[] = [
     outputs: 'single',
     preserves: ['Page content; only the page rotation flag changes'],
     discards: ['Digital signatures become invalid'],
+  },
+  {
+    ...base,
+    id: 'pdf.compress',
+    from: 'pdf',
+    to: 'pdf',
+    action: 'pdf.compress',
+    adapter: 'pdf-lib',
+    thread: 'worker',
+    status: 'verified',
+    loss: 'lossy',
+    optionsSchemaId: 'pdf-compress',
+    limitsId: 'pdf',
+    fixtureIds: ['pdf/photo.pdf'],
+    inputs: 'single',
+    outputs: 'single',
+    preserves: ['Text, fonts and vector graphics, untouched', 'Page layout and links'],
+    discards: ['Detail in embedded photos (re-encoded at a lower resolution and quality)', 'Digital signatures become invalid'],
+    capabilities: ['offscreen-canvas'],
+  },
+  {
+    ...base,
+    id: 'pdf.watermark',
+    from: 'pdf',
+    to: 'pdf',
+    action: 'pdf.watermark',
+    adapter: 'pdf-lib',
+    thread: 'worker',
+    status: 'verified',
+    loss: 'lossless',
+    optionsSchemaId: 'pdf-watermark',
+    limitsId: 'pdf',
+    fixtureIds: ['pdf/three-pages.pdf'],
+    inputs: 'single',
+    outputs: 'single',
+    preserves: ['All page content, with the watermark drawn on top'],
+    discards: ['Digital signatures become invalid'],
+  },
+  {
+    ...base,
+    id: 'pdf.metadata',
+    from: 'pdf',
+    to: 'pdf',
+    action: 'pdf.metadata',
+    adapter: 'pdf-lib',
+    thread: 'worker',
+    status: 'verified',
+    loss: 'lossless',
+    optionsSchemaId: 'pdf-metadata',
+    limitsId: 'pdf',
+    fixtureIds: ['pdf/three-pages.pdf'],
+    inputs: 'single',
+    outputs: 'single',
+    preserves: ['All pages and content'],
+    discards: ['The metadata you change or remove', 'Digital signatures become invalid'],
+  },
+  {
+    ...base,
+    id: 'pdf.sign',
+    from: 'pdf',
+    to: 'pdf',
+    action: 'pdf.sign',
+    adapter: 'pdf-lib',
+    thread: 'worker',
+    status: 'verified',
+    loss: 'lossless',
+    optionsSchemaId: 'pdf-sign',
+    limitsId: 'pdf',
+    fixtureIds: ['pdf/three-pages.pdf'],
+    inputs: 'single',
+    outputs: 'single',
+    preserves: ['All page content, with your signature image placed on top'],
+    discards: ['Existing digital signatures become invalid', 'This is a visual signature, not a cryptographic one'],
   },
   ...(['png', 'jpeg', 'webp'] as const).map(
     (to): ConversionEdge => ({

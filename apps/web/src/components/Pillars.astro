@@ -1,0 +1,106 @@
+---
+/**
+ * Homepage index: the ten pillars as an exclusive accordion (<details name>), so it
+ * works without JavaScript, by keyboard, and opens one row at a time. Each panel shows
+ * a window illustrating real, shipped operations and links to the live tools.
+ */
+import { PILLARS, resolveLink } from '@filelynx/content';
+import FormatTile from './FormatTile.astro';
+import { workspaceUrl } from '../lib/site';
+
+const pillars = PILLARS.map((p) => ({
+  ...p,
+  resolved: p.links.map((ref) => resolveLink(ref)).filter((l): l is NonNullable<typeof l> => !!l),
+}));
+---
+
+<ol class="pillars">
+  {
+    pillars.map((p, i) => (
+      <li class="pillars__item" data-status={p.status}>
+        <details class="pillar" name="pillars" open={i === 0}>
+          <summary class="pillar__row">
+            <span class="pillar__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <span class="pillar__title">{p.title}</span>
+            <span class="pillar__tiles" aria-hidden="true">
+              {p.tiles.map((t) => (
+                <FormatTile label={t} />
+              ))}
+            </span>
+            <span class="pillar__tag">
+              {p.status === 'planned' ? <span class="pillar__soon">Coming</span> : null}
+              {p.tag}
+            </span>
+            <span class="pillar__toggle" aria-hidden="true" />
+          </summary>
+          <div class="pillar__panel">
+            <div class="pillar__win" aria-hidden={p.demo.length ? undefined : 'true'}>
+              <div class="pillar__bar">
+                <span class="pillar__bar-title">FileLynx · {p.title}</span>
+                <span class="shot__controls">
+                  <i class="shot__min" />
+                  <i class="shot__max" />
+                  <i class="shot__close" />
+                </span>
+              </div>
+              {p.demo.length ? (
+                <ul class="pillar__ops" aria-label={`Examples of what ${p.title} does`}>
+                  {p.demo.map((d) => (
+                    <li class="pillar__op">
+                      <span class="pillar__op-tiles" aria-hidden="true">
+                        <FormatTile label={d.from} />
+                        <span class="pillar__arrow">→</span>
+                        <FormatTile label={d.to} />
+                      </span>
+                      <span class="pillar__op-text">
+                        <span class="pillar__op-name">
+                          {d.input} <span class="sr-only">to</span>
+                          <span aria-hidden="true">→</span> {d.output}
+                        </span>
+                        <span class="pillar__op-note">{d.note}</span>
+                      </span>
+                      <span class="pillar__op-ok">Done</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div class="pillar__empty">
+                  <p class="pillar__empty-title">In development</p>
+                  <p class="pillar__empty-text">Nothing here is live yet. It ships when it passes the same tests as everything else.</p>
+                </div>
+              )}
+            </div>
+            <div class="pillar__side">
+              <p class="pillar__intro">{p.intro}</p>
+              {p.resolved.length ? (
+                <div class="pillar__group">
+                  <p class="pillar__label">Available now</p>
+                  <ul class="pillar__links">
+                    {p.resolved.map((l) => (
+                      <li>
+                        <a href={l.href}>{l.title}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              <div class="pillar__group">
+                <p class="pillar__label">Coming</p>
+                <ul class="pillar__coming">
+                  {p.coming.map((c) => (
+                    <li>{c}</li>
+                  ))}
+                </ul>
+              </div>
+              {p.workspacePath ? (
+                <a class="btn btn--primary" href={workspaceUrl(p.workspacePath)}>
+                  Open {p.title.toLowerCase()}
+                </a>
+              ) : null}
+            </div>
+          </div>
+        </details>
+      </li>
+    ))
+  }
+</ol>

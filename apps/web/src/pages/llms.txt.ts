@@ -19,6 +19,8 @@ export const GET: APIRoute = ({ site }) => {
     ...convertPages().map((p) => `- [${p.fromLabel} to ${p.toLabel}](${abs(`/convert/${p.slug}/`)}): ${p.description}`),
     '',
     '## About',
+    `- [Machine-readable catalogue (JSON)](${abs('/capabilities.json')}): every format, tested conversion and tool, with what each keeps and loses`,
+    `- [For AI agents and developers](${abs('/developers/')})`,
     `- [Supported formats](${abs('/formats/')})`,
     `- [Privacy](${abs('/privacy/')})`,
     `- [Pricing](${abs('/pricing/')})`,

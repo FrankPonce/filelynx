@@ -11,6 +11,9 @@ import {
   FileStack,
   FileText,
   Gauge,
+  Info,
+  Signature,
+  Stamp,
   Hash,
     Images,
   LayoutGrid,
@@ -42,6 +45,10 @@ const PdfSplitView = lazy(() => import('./views/PdfViews').then((m) => ({ defaul
 const PdfOrganizeView = lazy(() => import('./views/PdfViews').then((m) => ({ default: m.PdfOrganizeView })));
 const QrGenerateView = lazy(() => import('./views/QrViews').then((m) => ({ default: m.QrGenerateView })));
 const QrReadView = lazy(() => import('./views/QrViews').then((m) => ({ default: m.QrReadView })));
+const PdfCompressView = lazy(() => import('./views/PdfEditViews').then((m) => ({ default: m.PdfCompressView })));
+const PdfWatermarkView = lazy(() => import('./views/PdfEditViews').then((m) => ({ default: m.PdfWatermarkView })));
+const PdfMetadataView = lazy(() => import('./views/PdfEditViews').then((m) => ({ default: m.PdfMetadataView })));
+const PdfSignView = lazy(() => import('./views/PdfEditViews').then((m) => ({ default: m.PdfSignView })));
 const GifStudioView = lazy(() => import('./views/GifStudioView').then((m) => ({ default: m.GifStudioView })));
 const WordCounterView = lazy(() => import('./views/TextViews').then((m) => ({ default: m.WordCounterView })));
 const FancyTextView = lazy(() => import('./views/TextViews').then((m) => ({ default: m.FancyTextView })));
@@ -65,6 +72,10 @@ const NAV: NavItem[] = [
   { view: 'pdf-merge', href: '/pdf/merge', label: 'Merge PDFs', icon: <FileStack />, group: 'PDF', keywords: ['merge', 'combine', 'join'] },
   { view: 'pdf-split', href: '/pdf/split', label: 'Split PDF', icon: <Scissors />, group: 'PDF', keywords: ['split', 'separate', 'pages'] },
   { view: 'pdf-organize', href: '/pdf/organize', label: 'Organize pages', icon: <LayoutGrid />, group: 'PDF', keywords: ['reorder', 'rearrange', 'move', 'rotate', 'delete', 'extract', 'pages'] },
+  { view: 'pdf-compress', href: '/pdf/compress', label: 'Compress PDF', icon: <Minimize2 />, group: 'PDF', keywords: ['compress pdf', 'reduce pdf size', 'smaller pdf', 'shrink pdf'] },
+  { view: 'pdf-sign', href: '/pdf/sign', label: 'Sign PDF', icon: <Signature />, group: 'PDF', keywords: ['sign', 'signature', 'esign', 'sign document'] },
+  { view: 'pdf-watermark', href: '/pdf/watermark', label: 'Watermark PDF', icon: <Stamp />, group: 'PDF', keywords: ['watermark', 'confidential', 'draft', 'stamp'] },
+  { view: 'pdf-metadata', href: '/pdf/metadata', label: 'PDF metadata', icon: <Info />, group: 'PDF', keywords: ['metadata', 'title', 'author', 'properties', 'remove metadata'] },
   { view: 'convert', href: '/?from=pdf&to=jpeg', label: 'PDF to image', icon: <FileImage />, group: 'PDF', keywords: ['pdf to jpg', 'pdf to png', 'render'] },
   { view: 'convert', href: '/?from=pdf&to=txt', label: 'PDF to text', icon: <FileText />, group: 'PDF', keywords: ['extract text', 'txt'] },
   { view: 'qr-generate', href: '/qr/generate', label: 'Create QR code', icon: <QrCode />, group: 'QR code', keywords: ['qr', 'generator', 'wifi', 'vcard', 'link'] },
@@ -233,6 +244,10 @@ export function App() {
             {view === 'images-to-pdf' ? <ImagesToPdfView /> : null}
             {view === 'qr-generate' ? <QrGenerateView /> : null}
             {view === 'qr-read' ? <QrReadView /> : null}
+            {view === 'pdf-compress' ? <PdfCompressView /> : null}
+            {view === 'pdf-watermark' ? <PdfWatermarkView /> : null}
+            {view === 'pdf-metadata' ? <PdfMetadataView /> : null}
+            {view === 'pdf-sign' ? <PdfSignView /> : null}
             {view === 'gif' ? <GifStudioView key={current} params={params} /> : null}
             {view === 'word-count' ? <WordCounterView focus="words" /> : null}
             {view === 'char-count' ? <WordCounterView focus="characters" /> : null}

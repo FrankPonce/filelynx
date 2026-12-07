@@ -1,0 +1,25 @@
+---
+/** Headline numbers from the registry. Final values are in the HTML; /js/site.js counts up on reveal. */
+import { siteStats } from '../lib/stats';
+
+const s = siteStats();
+const items = [
+  { n: s.conversions, label: 'Tested conversions' },
+  { n: s.formats, label: 'Formats' },
+  { n: s.tools, label: 'Tools' },
+  { n: 0, label: 'Files uploaded' },
+];
+---
+
+<dl class="stats-strip">
+  {
+    items.map((i) => (
+      <div class="stats-strip__item">
+        <dt class="stats-strip__label">{i.label}</dt>
+        <dd class="stats-strip__n" data-count={i.n}>
+          {i.n}
+        </dd>
+      </div>
+    ))
+  }
+</dl>

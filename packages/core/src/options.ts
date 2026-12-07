@@ -43,6 +43,47 @@ export const PdfRotateOptionsSchema = z.object({
   angle: z.union([z.literal(90), z.literal(180), z.literal(270)]).default(90),
   pages: z.string().max(2000).default('all'),
 });
+export const PdfCompressOptionsSchema = z.object({
+  /** balanced ≈ 150 dpi / q 0.75, strong ≈ 110 dpi / q 0.6, extreme ≈ 72 dpi / q 0.45 for embedded photos. */
+  level: z.enum(['balanced', 'strong', 'extreme']).default('balanced'),
+});
+export const PdfWatermarkOptionsSchema = z.object({
+  text: z.string().trim().min(1).max(120),
+  size: z.number().int().min(8).max(200).default(56),
+  opacity: z.number().min(0.05).max(1).default(0.18),
+  angle: z.number().int().min(-90).max(90).default(45),
+  layout: z.enum(['center', 'tile']).default('center'),
+  color: hexColor.default('#000000'),
+  pages: z.string().max(2000).default('all'),
+});
+const metaField = z.string().max(1000);
+export const PdfMetadataOptionsSchema = z.object({
+  /** Remove every document-information field and the XMP metadata stream. Ignores the fields below. */
+  clearAll: z.boolean().default(false),
+  title: metaField.default(''),
+  author: metaField.default(''),
+  subject: metaField.default(''),
+  keywords: metaField.default(''),
+  creator: metaField.default(''),
+  producer: metaField.default(''),
+});
+export const PdfSignPlacementSchema = z.object({
+  /** 1-based page number. */
+  page: z.number().int().min(1),
+  /** Top-left corner of the signature, as a fraction of the page (0–1, from the top-left). */
+  x: z.number().min(0).max(1),
+  y: z.number().min(0).max(1),
+  /** Width as a fraction of the page width. */
+  width: z.number().min(0.02).max(1),
+});
+export const PdfSignOptionsSchema = z.object({
+  /** The signature as a PNG data URL (transparent background), at most ~2 MB. */
+  image: z.string().regex(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/).max(2_800_000),
+  placements: z.array(PdfSignPlacementSchema).min(1).max(200),
+});
+export type PdfWatermarkOptions = z.infer<typeof PdfWatermarkOptionsSchema>;
+export type PdfMetadataOptions = z.infer<typeof PdfMetadataOptionsSchema>;
+export type PdfSignOptions = z.infer<typeof PdfSignOptionsSchema>;
 export const PdfRenderOptionsSchema = z.object({
   dpi: z.number().int().min(36).max(300).default(144),
   pages: z.string().max(2000).default('all'),
@@ -113,6 +154,10 @@ export const OPTION_SCHEMAS = {
   'pdf-split': PdfSplitOptionsSchema,
   'pdf-pages': PdfPagesOptionsSchema,
   'pdf-rotate': PdfRotateOptionsSchema,
+  'pdf-compress': PdfCompressOptionsSchema,
+  'pdf-watermark': PdfWatermarkOptionsSchema,
+  'pdf-metadata': PdfMetadataOptionsSchema,
+  'pdf-sign': PdfSignOptionsSchema,
   'pdf-render': PdfRenderOptionsSchema,
   'pdf-text': PdfTextOptionsSchema,
   'csv-json': CsvJsonOptionsSchema,

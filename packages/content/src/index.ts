@@ -10,6 +10,7 @@ import { TOOL_COPY } from './tools.js';
 import type { CommonError, ConvertCopy, Faq, FormatFacts, OptionDoc, ToolCopy } from './types.js';
 
 export * from './types.js';
+export * from './pillars.js';
 export { CONVERT_COPY, FORMAT_FACTS, OPTION_DOCS, COMMON_ERRORS, TOOL_COPY };
 
 export interface ConvertPage extends ConvertCopy {

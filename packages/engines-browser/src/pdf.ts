@@ -8,6 +8,10 @@ import {
   PdfRotateOptionsSchema,
   PdfPagesOptionsSchema,
   PdfSplitOptionsSchema,
+  PdfCompressOptionsSchema,
+  PdfWatermarkOptionsSchema,
+  PdfMetadataOptionsSchema,
+  PdfSignOptionsSchema,
   getLimits,
   outputName,
   parsePageRanges,
@@ -20,6 +24,7 @@ import {
 import { PDFDocument, degrees, type PDFPage } from 'pdf-lib';
 import { decodeImage, encodeCanvas, render } from './raster.js';
 import type { AdapterFn, EngineContext, EngineInput, EngineOutput } from './types.js';
+import { canvasRecoder, compressImages, placeSignature, setMetadata, watermark } from './pdf-edit.js';
 import { throwIfAborted } from './types.js';
 
 export async function loadPdf(input: EngineInput): Promise<PDFDocument> {
@@ -48,9 +53,12 @@ export async function loadPdf(input: EngineInput): Promise<PDFDocument> {
   return doc;
 }
 
-async function save(doc: PDFDocument, name: string): Promise<EngineOutput> {
-  doc.setProducer('FileLynx');
-  doc.setCreator('FileLynx (filelynx.app)');
+async function save(doc: PDFDocument, name: string, opts: { stamp?: boolean } = {}): Promise<EngineOutput> {
+  // The metadata editor writes exactly what the user chose; every other action stamps the producer.
+  if (opts.stamp !== false) {
+    doc.setProducer('FileLynx');
+    doc.setCreator('FileLynx (filelynx.app)');
+  }
   const bytes = await doc.save({ useObjectStreams: true });
   // Independent re-parse: proves the output loads and reports its real page count.
   const check = await PDFDocument.load(bytes);
@@ -139,6 +147,41 @@ export const pdfLibAdapter: AdapterFn = async (edge, inputs, options, ctx) => {
         page.setRotation(degrees((page.getRotation().angle + o.angle) % 360));
       }
       return [await save(doc, outputName(first.name, 'pdf', '-rotated'))];
+    }
+    case 'pdf.compress': {
+      const o = PdfCompressOptionsSchema.parse(options);
+      const doc = await loadPdf(first);
+      ctx.progress(0, 'Re-encoding photos');
+      const report = await compressImages(doc, o.level, canvasRecoder, (r) => ctx.progress(r * 0.9, 'Re-encoding photos'), ctx.signal);
+      const out = await save(doc, outputName(first.name, 'pdf', '-compressed'));
+      if (out.bytes.length >= first.bytes.length * 0.97) {
+        ctx.warn(
+          report.images === 0
+            ? 'This PDF has no photos to compress; its size comes from text, fonts or vector graphics, which are kept as they are. Your original is unchanged.'
+            : 'This PDF is already compact: re-encoding its images would not make it meaningfully smaller. Your original is unchanged.',
+        );
+        return [{ ...out, bytes: first.bytes, pages: doc.getPageCount() }];
+      }
+      if (report.skipped) ctx.warn(`${report.recoded} of ${report.images} images were re-encoded; the others were already small or use a colour format kept as is.`);
+      return [out];
+    }
+    case 'pdf.watermark': {
+      const o = PdfWatermarkOptionsSchema.parse(options);
+      const doc = await loadPdf(first);
+      await watermark(doc, o, pagesOrThrow(o.pages, doc.getPageCount()));
+      return [await save(doc, outputName(first.name, 'pdf', '-watermarked'))];
+    }
+    case 'pdf.metadata': {
+      const o = PdfMetadataOptionsSchema.parse(options);
+      const doc = await loadPdf(first);
+      for (const w of setMetadata(doc, o)) ctx.warn(w);
+      return [await save(doc, outputName(first.name, 'pdf', o.clearAll ? '-clean' : ''), { stamp: false })];
+    }
+    case 'pdf.sign': {
+      const o = PdfSignOptionsSchema.parse(options);
+      const doc = await loadPdf(first);
+      await placeSignature(doc, o);
+      return [await save(doc, outputName(first.name, 'pdf', '-signed'))];
     }
     default:
       throw new ConversionError('unsupported_format', `Unsupported PDF action ${edge.action}.`);

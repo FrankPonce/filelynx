@@ -105,6 +105,7 @@
     '.split > *',
     '.band__title',
     '.index > li',
+    '.pillars__item',
     '.pick',
     '.faq__item',
     '.page-head > *',
@@ -115,6 +116,7 @@
     '.format',
     '.plan',
     '.cta-band',
+    '.stats-strip__item',
   ].join(',');
 
   function splitWords(el) {
@@ -186,10 +188,41 @@
     window.addEventListener('scroll', sync, { passive: true });
   }
 
+  // Stat numbers count up once when they scroll into view. The HTML already holds the
+  // final value, so without JS or with reduced motion nothing changes.
+  function initCountUp() {
+    var els = Array.prototype.slice.call(document.querySelectorAll('[data-count]'));
+    if (!els.length || !('IntersectionObserver' in window)) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var run = function (el) {
+      var target = Number(el.getAttribute('data-count')) || 0;
+      if (target < 2) return;
+      var start = performance.now();
+      var dur = 1400;
+      var tick = function (now) {
+        var t = Math.min(1, (now - start) / dur);
+        var eased = 1 - Math.pow(1 - t, 4);
+        el.textContent = String(Math.round(target * eased));
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      el.textContent = '0';
+      requestAnimationFrame(tick);
+    };
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        run(e.target);
+      });
+    }, { threshold: 0.6 });
+    els.forEach(function (el) { io.observe(el); });
+  }
+
   initTheme();
   initMenu();
   initPicker();
   initReveal();
   initSkeletons();
   initHeader();
+  initCountUp();
 })();

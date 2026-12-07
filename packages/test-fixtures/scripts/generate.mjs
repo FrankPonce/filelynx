@@ -200,6 +200,34 @@ async function pdfs() {
   });
   await put('pdf/two-pages.pdf', await make('Beta', 2), { pages: 2, text: ['Beta page 1', 'Beta page 2'] });
 
+  // A "brochure": one A4 page with a large, high-quality photo and real text. Compress PDF
+  // must shrink the photo and leave the text extractable.
+  {
+    const w = 2400;
+    const h = 1600;
+    const px = Buffer.alloc(w * h * 3);
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 3;
+        const n = ((x * 7919 + y * 104729) % 97) - 48; // deterministic grain, like a photo sensor
+        px[i] = Math.max(0, Math.min(255, 60 + (x / w) * 150 + n));
+        px[i + 1] = Math.max(0, Math.min(255, 90 + (y / h) * 120 + n));
+        px[i + 2] = Math.max(0, Math.min(255, 170 - (x / w) * 80 + n));
+      }
+    const jpeg = await sharp(px, { raw: { width: w, height: h, channels: 3 } }).jpeg({ quality: 95, chromaSubsampling: '4:4:4' }).toBuffer();
+    const doc = await PDFDocument.create();
+    doc.setProducer('FileLynx fixtures');
+    doc.setCreationDate(new Date('2026-01-01T00:00:00Z'));
+    doc.setModificationDate(new Date('2026-01-01T00:00:00Z'));
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    const page = doc.addPage([595.28, 841.89]);
+    const img = await doc.embedJpg(jpeg);
+    page.drawImage(img, { x: 48, y: 400, width: 499, height: 333 });
+    page.drawText('Photo brochure', { x: 48, y: 780, size: 24, font });
+    page.drawText('This text must survive compression.', { x: 48, y: 360, size: 12, font });
+    await put('pdf/photo.pdf', await doc.save({ useObjectStreams: false }), { pages: 1, text: ['Photo brochure', 'This text must survive compression.'], imagePixels: [w, h] });
+  }
+
   // "Scanned" PDF: a single image-only page, no text layer.
   const scan = await PDFDocument.create();
   const noise = Buffer.alloc(200 * 120 * 3);

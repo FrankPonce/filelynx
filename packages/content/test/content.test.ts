@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EDGES, getEdge, isPublished, isToolPublished, TOOLS } from '@filelynx/core';
-import { CONVERT_COPY, TOOL_COPY, convertPages, resolveLink, toolPages, unpublishedSlugs } from '../src/index.js';
+import { CONVERT_COPY, PILLARS, TOOL_COPY, convertPages, resolveLink, toolPages, unpublishedSlugs } from '../src/index.js';
 
 describe('convert pages', () => {
   const pages = convertPages();
@@ -61,3 +61,27 @@ describe('tool pages', () => {
     expect(EDGES.filter((e) => e.status === 'verified').length).toBeGreaterThan(20);
   });
 });
+
+describe('homepage pillars', () => {
+  it('has the ten pillars with unique ids', () => {
+    expect(PILLARS).toHaveLength(10);
+    expect(new Set(PILLARS.map((p) => p.id)).size).toBe(10);
+  });
+  it('links only to published tools and conversion pages', () => {
+    for (const p of PILLARS) for (const ref of p.links) expect(resolveLink(ref), `${p.id}: ${ref}`).not.toBeNull();
+  });
+  it('planned pillars show no demo, no links and no open button', () => {
+    for (const p of PILLARS.filter((x) => x.status === 'planned')) {
+      expect(p.demo, p.id).toEqual([]);
+      expect(p.links, p.id).toEqual([]);
+      expect(p.workspacePath, p.id).toBeUndefined();
+    }
+  });
+  it('live pillars have a demo and at least one link', () => {
+    for (const p of PILLARS.filter((x) => x.status !== 'planned')) {
+      expect(p.demo.length, p.id).toBeGreaterThan(0);
+      expect(p.links.length, p.id).toBeGreaterThan(0);
+    }
+  });
+});
+
