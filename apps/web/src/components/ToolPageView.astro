@@ -1,0 +1,111 @@
+---
+import Route from './Route.astro';
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import Faq from './Faq.astro';
+import AdSlot from './AdSlot.astro';
+import { resolveLink, type ToolPage } from '@filelynx/content';
+import { getEdge } from '@filelynx/core';
+import { workspaceUrl } from '../lib/site';
+
+interface Props {
+  page: ToolPage;
+}
+const { page } = Astro.props;
+const { tool } = page;
+const href = workspaceUrl(tool.workspacePath);
+const related = page.related.map(resolveLink).filter((l) => l !== null);
+const edges = tool.edgeIds.map((id) => getEdge(id)).filter((e) => e !== undefined);
+const keeps = [...new Set(edges.flatMap((e) => e.preserves))];
+const loses = [...new Set(edges.flatMap((e) => e.discards))];
+const title = `${page.heading} — free, private, in your browser`;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Tools', item: new URL('/tools/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: tool.title },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: `FileLynx ${tool.title}`,
+    url: href,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any modern web browser',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  },
+];
+---
+
+<Base title={title} description={page.description} jsonLd={jsonLd}>
+  <div class="page">
+    <Breadcrumbs items={[{ label: 'Tools', href: '/tools/' }, { label: tool.title }]} />
+    <header class="tool-hero tool-hero--single">
+      <div class="tool-hero__copy">
+        <h1 class="tool-hero__title">{page.heading}</h1>
+        <p class="tool-hero__lede">{page.intent}</p>
+        <div class="tool-hero__actions">
+          <a class="btn btn--primary btn--lg" href={href}>{tool.verb}</a>
+          <span class="tool-hero__meta">Free, and your files are never uploaded.</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="article">
+      <section class="section" aria-labelledby="how">
+        <h2 class="section__title" id="how">How it works</h2>
+        <ol class="steps">{page.steps.map((s) => <li>{s}</li>)}</ol>
+      </section>
+
+      <section class="section" aria-labelledby="expect">
+        <h2 class="section__title" id="expect">What to expect</h2>
+        <ul class="bullets">{page.notes.map((n) => <li>{n}</li>)}</ul>
+      </section>
+
+      {
+        keeps.length ? (
+          <section class="section" aria-labelledby="keeps">
+            <h2 class="section__title" id="keeps">What carries over</h2>
+            <div class="keeps">
+              <div class="keeps__col keeps__col--keep">
+                <h3>Kept</h3>
+                <ul>{keeps.map((p) => <li>{p}</li>)}</ul>
+              </div>
+              <div class="keeps__col keeps__col--lose">
+                <h3>Changed or removed</h3>
+                <ul>{loses.map((p) => <li>{p}</li>)}</ul>
+              </div>
+            </div>
+          </section>
+        ) : null
+      }
+
+      <Faq items={page.faq} />
+      <AdSlot placement="inline" />
+
+      {
+        related.length ? (
+          <section class="section" aria-labelledby="related">
+            <h2 class="section__title" id="related">Related</h2>
+            <ul class="pills">
+              {related.map((l) => (
+                <li>
+                  <a href={l.href}>{l.route ? <Route from={l.route.from} to={l.route.to} /> : l.title}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null
+      }
+
+      <aside class="cta-band">
+        <p class="cta-band__title">Ready when you are.</p>
+        <a class="btn btn--primary btn--lg" href={href}>{tool.verb}</a>
+      </aside>
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,17 @@
+---
+import Prose from '../layouts/Prose.astro';
+import { workspaceUrl } from '../lib/site';
+---
+
+<Prose title="FileLynx Desktop" crumb="Desktop" description="FileLynx Desktop is in development: large files, folder batches and offline conversion on Windows first. Not yet available to download." lede="A native app for the jobs a browser tab is not built for. It is in development and not available yet.">
+  <h2>What it is for</h2>
+  <ul>
+    <li><strong>Large files.</strong> Browser tabs have tight memory limits. A native app can stream files far beyond the 25–50 MB in-browser limits.</li>
+    <li><strong>Folders and batches.</strong> Convert whole folders into an output folder you choose, with a clear policy for name clashes.</li>
+    <li><strong>Offline.</strong> Everything runs on your computer with no connection needed.</li>
+  </ul>
+  <h2>How it will work</h2>
+  <p>The desktop app shares the converter core with the web workspace, so the same tested conversions behave the same way. It will contain no advertising and no tracking. Windows comes first; macOS and Linux follow once packaging and signing are verified.</p>
+  <h2>Until then</h2>
+  <p>The <a href={workspaceUrl('/')}>web workspace</a> already runs locally in your browser and handles most everyday files.</p>
+</Prose>

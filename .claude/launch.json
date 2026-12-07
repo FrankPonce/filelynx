@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "workspace",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@filelynx/workspace", "dev"],
+      "port": 5173
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@filelynx/web", "dev"],
+      "port": 4321
+    }
+  ]
+}

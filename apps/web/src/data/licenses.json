@@ -1,0 +1,695 @@
+[
+  {
+    "name": "@fontsource-variable/figtree",
+    "version": "5.3.1",
+    "license": "OFL-1.1",
+    "homepage": "https://fontsource.org/fonts/figtree",
+    "author": "Google Inc."
+  },
+  {
+    "name": "@fontsource-variable/geist",
+    "version": "5.3.0",
+    "license": "OFL-1.1",
+    "homepage": "https://fontsource.org/fonts/geist",
+    "author": "Google Inc."
+  },
+  {
+    "name": "@fontsource-variable/geist-mono",
+    "version": "5.3.0",
+    "license": "OFL-1.1",
+    "homepage": "https://fontsource.org/fonts/geist-mono",
+    "author": "Google Inc."
+  },
+  {
+    "name": "@joplin/turndown-plugin-gfm",
+    "version": "1.0.71",
+    "license": "MIT",
+    "homepage": "https://github.com/laurent22/joplin#readme",
+    "author": "Dom Christie"
+  },
+  {
+    "name": "@jsquash/avif",
+    "version": "2.1.1",
+    "license": "Apache-2.0",
+    "homepage": "https://github.com/jamsinclair/jSquash#readme",
+    "author": "Jamie Sinclair"
+  },
+  {
+    "name": "@jsquash/webp",
+    "version": "1.5.0",
+    "license": "Apache-2.0",
+    "homepage": "https://github.com/jamsinclair/jSquash#readme",
+    "author": "Jamie Sinclair"
+  },
+  {
+    "name": "@mixmark-io/domino",
+    "version": "2.2.0",
+    "license": "BSD-2-Clause",
+    "homepage": "https://github.com/mixmark-io/domino#readme",
+    "author": "Felix Gnass"
+  },
+  {
+    "name": "@napi-rs/canvas",
+    "version": "1.2.1",
+    "license": "MIT",
+    "homepage": "https://github.com/Brooooooklyn/canvas#readme",
+    "author": null
+  },
+  {
+    "name": "@napi-rs/canvas-win32-x64-msvc",
+    "version": "1.2.1",
+    "license": "MIT",
+    "homepage": "https://github.com/Brooooooklyn/canvas#readme",
+    "author": null
+  },
+  {
+    "name": "@nodable/entities",
+    "version": "3.1.0",
+    "license": "MIT",
+    "homepage": "https://github.com/nodable/val-parsers#readme",
+    "author": "Amit Gupta"
+  },
+  {
+    "name": "@pdf-lib/standard-fonts",
+    "version": "1.0.0",
+    "license": "MIT",
+    "homepage": "https://github.com/Hopding/standard-fonts",
+    "author": "Andrew Dillon"
+  },
+  {
+    "name": "@pdf-lib/upng",
+    "version": "1.0.1",
+    "license": "MIT",
+    "homepage": "https://github.com/Hopding/upng#readme",
+    "author": "photopea"
+  },
+  {
+    "name": "@types/react",
+    "version": "19.3.3",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react",
+    "author": null
+  },
+  {
+    "name": "@xmldom/xmldom",
+    "version": "0.8.15",
+    "license": "MIT",
+    "homepage": "https://github.com/xmldom/xmldom",
+    "author": null
+  },
+  {
+    "name": "ansi-regex",
+    "version": "5.0.1",
+    "license": "MIT",
+    "homepage": "https://github.com/chalk/ansi-regex#readme",
+    "author": "Sindre Sorhus"
+  },
+  {
+    "name": "ansi-styles",
+    "version": "4.3.0",
+    "license": "MIT",
+    "homepage": "https://github.com/chalk/ansi-styles#readme",
+    "author": "Sindre Sorhus"
+  },
+  {
+    "name": "anynum",
+    "version": "1.0.1",
+    "license": "MIT",
+    "homepage": "https://github.com/NaturalIntelligence/anynum#readme",
+    "author": "Amit Gupta"
+  },
+  {
+    "name": "argparse",
+    "version": "3.0.4",
+    "license": "PSF-2.0",
+    "homepage": "https://github.com/nodeca/argparse#readme",
+    "author": null
+  },
+  {
+    "name": "base64-js",
+    "version": "1.5.1",
+    "license": "MIT",
+    "homepage": "https://github.com/beatgammit/base64-js",
+    "author": "T. Jameson Little"
+  },
+  {
+    "name": "camelcase",
+    "version": "5.3.1",
+    "license": "MIT",
+    "homepage": "https://github.com/sindresorhus/camelcase#readme",
+    "author": "Sindre Sorhus"
+  },
+  {
+    "name": "cliui",
+    "version": "6.0.0",
+    "license": "ISC",
+    "homepage": "https://github.com/yargs/cliui#readme",
+    "author": "Ben Coe"
+  },
+  {
+    "name": "color-convert",
+    "version": "2.0.1",
+    "license": "MIT",
+    "homepage": "https://github.com/Qix-/color-convert#readme",
+    "author": "Heather Arthur"
+  },
+  {
+    "name": "color-name",
+    "version": "1.1.4",
+    "license": "MIT",
+    "homepage": "https://github.com/colorjs/color-name",
+    "author": "DY"
+  },
+  {
+    "name": "core-util-is",
+    "version": "1.0.3",
+    "license": "MIT",
+    "homepage": "https://github.com/isaacs/core-util-is#readme",
+    "author": "Isaac Z. Schlueter"
+  },
+  {
+    "name": "csstype",
+    "version": "3.2.4",
+    "license": "MIT",
+    "homepage": "https://github.com/frenic/csstype#readme",
+    "author": "Fredrik Nicol"
+  },
+  {
+    "name": "decamelize",
+    "version": "1.2.0",
+    "license": "MIT",
+    "homepage": "https://github.com/sindresorhus/decamelize#readme",
+    "author": "Sindre Sorhus"
+  },
+  {
+    "name": "dijkstrajs",
+    "version": "1.0.3",
+    "license": "MIT",
+    "homepage": "https://github.com/tcort/dijkstrajs",
+    "author": null
+  },
+  {
+    "name": "dingbat-to-unicode",
+    "version": "1.0.2",
+    "license": "BSD-2-Clause",
+    "homepage": "https://github.com/mwilliamson/dingbat-to-unicode#readme",
+    "author": "Michael Williamson"
+  },
+  {
+    "name": "duck",
+    "version": "0.1.12",
+    "license": "BSD",
+    "homepage": "https://github.com/mwilliamson/duck.js#readme",
+    "author": "Michael Williamson"
+  },
+  {
+    "name": "emoji-regex",
+    "version": "8.0.0",
+    "license": "MIT",
+    "homepage": "https://mths.be/emoji-regex",
+    "author": "Mathias Bynens"
+  },
+  {
+    "name": "fast-xml-builder",
+    "version": "1.3.2",
+    "license": "MIT",
+    "homepage": "https://github.com/NaturalIntelligence/fast-xml-builder#readme",
+    "author": "Amit Gupta"
+  },
+  {
+    "name": "fast-xml-parser",
+    "version": "5.12.1",
+    "license": "MIT",
+    "homepage": "https://github.com/NaturalIntelligence/fast-xml-parser#readme",
+    "author": "Amit Gupta"
+  },
+  {
+    "name": "fflate",
+    "version": "0.8.3",
+    "license": "MIT",
+    "homepage": "https://101arrowz.github.io/fflate",
+    "author": "Arjun Barrett"
+  },
+  {
+    "name": "find-up",
+    "version": "4.1.0",
+    "license": "MIT",
+    "homepage": "https://github.com/sindresorhus/find-up#readme",
+    "author": "Sindre Sorhus"
+  },
+  {
+    "name": "fonteditor-core",
+    "version": "2.6.3",
+    "license": "MIT",
+    "homepage": "https://github.com/kekee000/fonteditor-core",
+    "author": null
+  },
+  {
+    "name": "get-caller-file",
+    "version": "2.0.5",
+    "license": "ISC",
+    "homepage": "https://github.com/stefanpenner/get-caller-file#readme",
+    "author": "Stefan Penner"
+  },
+  {
+    "name": "gifenc",
+    "version": "1.0.3",
+    "license": "MIT",
+    "homepage": "https://github.com/mattdesl/gifenc",
+    "author": "Matt DesLauriers"
+  },
+  {
+    "name": "immediate",
+    "version": "3.0.6",
+    "license": "MIT",
+    "homepage": "https://github.com/calvinmetcalf/immediate#readme",
+    "author": null
+  },
+  {
+    "name": "inherits",
+    "version": "2.0.4",
+    "license": "ISC",
+    "homepage": "https://github.com/isaacs/inherits#readme",
+    "author": null
+  },
+  {
+    "name": "is-fullwidth-code-point",
+    "version": "3.0.0",
+    "license": "MIT",
+    "homepage": "https://github.com/sindresorhus/is-fullwidth-code-point#readme",
+    "author": "Sindre Sorhus"
+  },
+  {
+    "name": "is-unsafe",
+    "version": "2.0.3",
+    "license": "MIT",
+    "homepage": "https://github.com/NaturalIntelligence/is-unsafe#readme",
+    "author": "Amit Gupta"
+  },
+  {
+    "name": "isarray",
+    "version": "1.0.0",
+    "license": "MIT",
+    "homepage": "https://github.com/juliangruber/isarray",
+    "author": "Julian Gruber"
+  },
+  {
+    "name": "jsqr",
+    "version": "1.4.0",
+    "license": "Apache-2.0",
+    "homepage": "https://github.com/cozmo/jsQR#readme",
+    "author": null
+  },
+  {
+    "name": "jszip",
+    "version": "3.10.2",
+    "license": "(MIT OR GPL-3.0-or-later)",
+    "homepage": "https://github.com/Stuk/jszip#readme",
+    "author": "Stuart Knightley"
+  },
+  {
+    "name": "libarchive-wasm",
+    "version": "1.2.0",
+    "license": "MIT",
+    "homepage": "https://github.com/ofk/libarchive-wasm#readme",
+    "author": "ofk"
+  },
+  {
+    "name": "lie",
+    "version": "3.3.0",
+    "license": "MIT",
+    "homepage": "https://github.com/calvinmetcalf/lie#readme",
+    "author": null
+  },
+  {
+    "name": "locate-path",
+    "version": "5.0.0",
+    "license": "MIT",
+    "homepage": "https://github.com/sindresorhus/locate-path#readme",
+    "author": "Sindre Sorhus"
+  },
+  {
+    "name": "lop",
+    "version": "0.4.2",
+    "license": "BSD-2-Clause",
+    "homepage": "https://github.com/mwilliamson/lop#readme",
+    "author": "Michael Williamson"
+  },
+  {
+    "name": "lucide-react",
+    "version": "1.88.0",
+    "license": "ISC",
+    "homepage": "https://lucide.dev",
+    "author": "Eric Fennis"
+  },
+  {
+    "name": "mammoth",
+    "version": "1.13.1",
+    "license": "BSD-2-Clause",
+    "homepage": "https://github.com/mwilliamson/mammoth.js#readme",
+    "author": "Michael Williamson"
+  },
+  {
+    "name": "marked",
+    "version": "18.4.0",
+    "license": "MIT",
+    "homepage": "https://marked.js.org",
+    "author": "Christopher Jeffrey"
+  },
+  {
+    "name": "option",
+    "version": "0.2.4",
+    "license": "BSD-2-Clause",
+    "homepage": "https://github.com/mwilliamson/node-options#readme",
+    "author": "Michael Williamson"
+  },
+  {
+    "name": "p-limit",
+    "version": "2.3.0",
+    "license": "MIT",
+    "homepage": "https://github.com/sindresorhus/p-limit#readme",
+    "author": "Sindre Sorhus"
+  },
+  {
+    "name": "p-locate",
+    "version": "4.1.0",
+    "license": "MIT",
+    "homepage": "https://github.com/sindresorhus/p-locate#readme",
+    "author": "Sindre Sorhus"
+  },
+  {
+    "name": "p-try",
+    "version": "2.2.0",
+    "license": "MIT",
+    "homepage": "https://github.com/sindresorhus/p-try#readme",
+    "author": "Sindre Sorhus"
+  },
+  {
+    "name": "pako",
+    "version": "1.0.11",
+    "license": "(MIT AND Zlib)",
+    "homepage": "https://github.com/nodeca/pako",
+    "author": null
+  },
+  {
+    "name": "papaparse",
+    "version": "5.5.3",
+    "license": "MIT",
+    "homepage": "https://www.papaparse.com/",
+    "author": "Matthew Holt"
+  },
+  {
+    "name": "path-exists",
+    "version": "4.0.0",
+    "license": "MIT",
+    "homepage": "https://github.com/sindresorhus/path-exists#readme",
+    "author": "Sindre Sorhus"
+  },
+  {
+    "name": "path-expression-matcher",
+    "version": "1.6.2",
+    "license": "MIT",
+    "homepage": "https://github.com/NaturalIntelligence/path-expression-matcher#readme",
+    "author": "Amit Gupta"
+  },
+  {
+    "name": "pdf-lib",
+    "version": "1.17.1",
+    "license": "MIT",
+    "homepage": "https://pdf-lib.js.org",
+    "author": "Andrew Dillon"
+  },
+  {
+    "name": "pdfjs-dist",
+    "version": "6.5.438",
+    "license": "Apache-2.0",
+    "homepage": "https://mozilla.github.io/pdf.js/",
+    "author": null
+  },
+  {
+    "name": "pngjs",
+    "version": "5.0.0",
+    "license": "MIT",
+    "homepage": "https://github.com/lukeapage/pngjs",
+    "author": null
+  },
+  {
+    "name": "process-nextick-args",
+    "version": "2.0.1",
+    "license": "MIT",
+    "homepage": "https://github.com/calvinmetcalf/process-nextick-args",
+    "author": ""
+  },
+  {
+    "name": "qrcode",
+    "version": "1.5.4",
+    "license": "MIT",
+    "homepage": "http://github.com/soldair/node-qrcode",
+    "author": "Ryan Day"
+  },
+  {
+    "name": "react",
+    "version": "19.3.1",
+    "license": "MIT",
+    "homepage": "https://react.dev/",
+    "author": null
+  },
+  {
+    "name": "react-dom",
+    "version": "19.3.1",
+    "license": "MIT",
+    "homepage": "https://react.dev/",
+    "author": null
+  },
+  {
+    "name": "readable-stream",
+    "version": "2.3.8",
+    "license": "MIT",
+    "homepage": "https://github.com/nodejs/readable-stream#readme",
+    "author": null
+  },
+  {
+    "name": "require-directory",
+    "version": "2.1.1",
+    "license": "MIT",
+    "homepage": "https://github.com/troygoode/node-require-directory/",
+    "author": "Troy Goode"
+  },
+  {
+    "name": "require-main-filename",
+    "version": "2.0.0",
+    "license": "ISC",
+    "homepage": "https://github.com/yargs/require-main-filename#readme",
+    "author": "Ben Coe"
+  },
+  {
+    "name": "safe-buffer",
+    "version": "5.1.2",
+    "license": "MIT",
+    "homepage": "https://github.com/feross/safe-buffer",
+    "author": "Feross Aboukhadijeh"
+  },
+  {
+    "name": "scheduler",
+    "version": "0.28.0",
+    "license": "MIT",
+    "homepage": "https://react.dev/",
+    "author": null
+  },
+  {
+    "name": "set-blocking",
+    "version": "2.0.0",
+    "license": "ISC",
+    "homepage": "https://github.com/yargs/set-blocking#readme",
+    "author": "Ben Coe"
+  },
+  {
+    "name": "setimmediate",
+    "version": "1.0.5",
+    "license": "MIT",
+    "homepage": "https://github.com/YuzuJS/setImmediate#readme",
+    "author": "YuzuJS"
+  },
+  {
+    "name": "smol-toml",
+    "version": "1.9.1",
+    "license": "BSD-3-Clause",
+    "homepage": "https://github.com/squirrelchat/smol-toml#readme",
+    "author": "Cynthia Rey"
+  },
+  {
+    "name": "string_decoder",
+    "version": "1.1.1",
+    "license": "MIT",
+    "homepage": "https://github.com/nodejs/string_decoder",
+    "author": null
+  },
+  {
+    "name": "string-width",
+    "version": "4.2.3",
+    "license": "MIT",
+    "homepage": "https://github.com/sindresorhus/string-width#readme",
+    "author": "Sindre Sorhus"
+  },
+  {
+    "name": "strip-ansi",
+    "version": "6.0.1",
+    "license": "MIT",
+    "homepage": "https://github.com/chalk/strip-ansi#readme",
+    "author": "Sindre Sorhus"
+  },
+  {
+    "name": "strnum",
+    "version": "2.5.1",
+    "license": "MIT",
+    "homepage": "https://github.com/NaturalIntelligence/strnum#readme",
+    "author": "Amit Gupta"
+  },
+  {
+    "name": "tslib",
+    "version": "1.14.1",
+    "license": "0BSD",
+    "homepage": "https://www.typescriptlang.org/",
+    "author": "Microsoft Corp."
+  },
+  {
+    "name": "turndown",
+    "version": "7.2.5",
+    "license": "MIT",
+    "homepage": "https://github.com/mixmark-io/turndown#readme",
+    "author": "Dom Christie"
+  },
+  {
+    "name": "underscore",
+    "version": "1.13.8",
+    "license": "MIT",
+    "homepage": "https://underscorejs.org",
+    "author": "Jeremy Ashkenas"
+  },
+  {
+    "name": "utif",
+    "version": "3.1.0",
+    "license": "MIT",
+    "homepage": "https://github.com/photopea/UTIF.js",
+    "author": "photopea"
+  },
+  {
+    "name": "util-deprecate",
+    "version": "1.0.2",
+    "license": "MIT",
+    "homepage": "https://github.com/TooTallNate/util-deprecate",
+    "author": "Nathan Rajlich"
+  },
+  {
+    "name": "vtracer-wasm",
+    "version": "0.1.0",
+    "license": "MIT",
+    "homepage": "https://github.com/jsscheller/vtracer-wasm#readme",
+    "author": null
+  },
+  {
+    "name": "wasm-feature-detect",
+    "version": "1.10.1",
+    "license": "Apache-2.0",
+    "homepage": "https://github.com/GoogleChromeLabs/wasm-feature-detect#readme",
+    "author": "Surma"
+  },
+  {
+    "name": "which-module",
+    "version": "2.0.1",
+    "license": "ISC",
+    "homepage": "https://github.com/nexdrew/which-module#readme",
+    "author": "nexdrew"
+  },
+  {
+    "name": "wrap-ansi",
+    "version": "6.2.0",
+    "license": "MIT",
+    "homepage": "https://github.com/chalk/wrap-ansi#readme",
+    "author": "Sindre Sorhus"
+  },
+  {
+    "name": "xlsx",
+    "version": "0.20.3",
+    "license": "Apache-2.0",
+    "homepage": "https://sheetjs.com/",
+    "author": "sheetjs"
+  },
+  {
+    "name": "xml-naming",
+    "version": "0.3.1",
+    "license": "MIT",
+    "homepage": "https://github.com/NaturalIntelligence/xml-naming#readme",
+    "author": "Amit Gupta"
+  },
+  {
+    "name": "xmlbuilder",
+    "version": "10.1.1",
+    "license": "MIT",
+    "homepage": "http://github.com/oozcitak/xmlbuilder-js",
+    "author": "Ozgur Ozcitak"
+  },
+  {
+    "name": "y18n",
+    "version": "4.0.3",
+    "license": "ISC",
+    "homepage": "https://github.com/yargs/y18n",
+    "author": "Ben Coe"
+  },
+  {
+    "name": "yaml",
+    "version": "2.9.1",
+    "license": "ISC",
+    "homepage": "https://eemeli.org/yaml/",
+    "author": "Eemeli Aro"
+  },
+  {
+    "name": "yargs",
+    "version": "15.4.1",
+    "license": "MIT",
+    "homepage": "https://yargs.js.org/",
+    "author": null
+  },
+  {
+    "name": "yargs-parser",
+    "version": "18.1.3",
+    "license": "ISC",
+    "homepage": "https://github.com/yargs/yargs-parser#readme",
+    "author": "Ben Coe"
+  },
+  {
+    "name": "zod",
+    "version": "4.6.7",
+    "license": "MIT",
+    "homepage": "https://zod.dev",
+    "author": "Colin McDonnell"
+  },
+  {
+    "name": "libwebp (in @jsquash/webp)",
+    "version": "bundled",
+    "license": "BSD-3-Clause",
+    "homepage": "https://chromium.googlesource.com/webm/libwebp",
+    "author": null
+  },
+  {
+    "name": "libavif (in @jsquash/avif)",
+    "version": "bundled",
+    "license": "BSD-2-Clause",
+    "homepage": "https://github.com/AOMediaCodec/libavif",
+    "author": null
+  },
+  {
+    "name": "libaom (in @jsquash/avif)",
+    "version": "bundled",
+    "license": "BSD-2-Clause + AOM Patent License 1.0",
+    "homepage": "https://aomedia.googlesource.com/aom",
+    "author": null
+  },
+  {
+    "name": "dav1d (in @jsquash/avif)",
+    "version": "bundled",
+    "license": "BSD-2-Clause",
+    "homepage": "https://code.videolan.org/videolan/dav1d",
+    "author": null
+  }
+]

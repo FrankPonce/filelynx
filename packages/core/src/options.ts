@@ -1,0 +1,151 @@
+/** Option schemas per edge (`optionsSchemaId`). Defaults are applied by parsing. */
+import { z } from 'zod';
+
+const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a colour like #ffffff');
+
+export const RasterOptionsSchema = z.object({
+  quality: z.number().min(0.05).max(1).default(0.85),
+  background: hexColor.default('#ffffff'),
+  resize: z.enum(['none', 'percent', 'fit']).default('none'),
+  percent: z.number().min(1).max(400).default(100),
+  maxWidth: z.number().int().min(1).max(16384).optional(),
+  maxHeight: z.number().int().min(1).max(16384).optional(),
+  rotate: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]).default(0),
+  flipH: z.boolean().default(false),
+  flipV: z.boolean().default(false),
+  /** Compress to a target size: iterative quality/dimension search, best effort. */
+  targetBytes: z.number().int().min(1024).max(50 * 1024 * 1024).optional(),
+});
+export type RasterOptions = z.infer<typeof RasterOptionsSchema>;
+
+export const SvgRasterOptionsSchema = z.object({
+  width: z.number().int().min(16).max(8192).default(1024),
+  background: z.union([hexColor, z.literal('transparent')]).default('transparent'),
+  quality: z.number().min(0.05).max(1).default(0.9),
+});
+export type SvgRasterOptions = z.infer<typeof SvgRasterOptionsSchema>;
+
+export const ImagePdfOptionsSchema = z.object({
+  pageSize: z.enum(['fit', 'a4', 'letter']).default('a4'),
+  orientation: z.enum(['auto', 'portrait', 'landscape']).default('auto'),
+  marginMm: z.number().min(0).max(50).default(10),
+});
+export type ImagePdfOptions = z.infer<typeof ImagePdfOptionsSchema>;
+
+export const PdfMergeOptionsSchema = z.object({});
+export const PdfSplitOptionsSchema = z.object({
+  mode: z.enum(['every-page', 'ranges']).default('every-page'),
+  ranges: z.string().max(2000).default(''),
+});
+export type PdfSplitOptions = z.infer<typeof PdfSplitOptionsSchema>;
+export const PdfPagesOptionsSchema = z.object({ pages: z.string().max(2000).default('all') });
+export const PdfRotateOptionsSchema = z.object({
+  angle: z.union([z.literal(90), z.literal(180), z.literal(270)]).default(90),
+  pages: z.string().max(2000).default('all'),
+});
+export const PdfRenderOptionsSchema = z.object({
+  dpi: z.number().int().min(36).max(300).default(144),
+  pages: z.string().max(2000).default('all'),
+  background: hexColor.default('#ffffff'),
+  quality: z.number().min(0.05).max(1).default(0.9),
+});
+export type PdfRenderOptions = z.infer<typeof PdfRenderOptionsSchema>;
+export const PdfTextOptionsSchema = z.object({ pageSeparators: z.boolean().default(true) });
+
+export const CsvJsonOptionsSchema = z.object({
+  header: z.boolean().default(true),
+  dynamicTyping: z.boolean().default(false),
+  delimiter: z.enum(['auto', ',', ';', '\t', '|']).default('auto'),
+  pretty: z.boolean().default(true),
+});
+export const JsonCsvOptionsSchema = z.object({
+  safeMode: z.boolean().default(true),
+  bom: z.boolean().default(false),
+});
+export const CsvCsvOptionsSchema = z.object({ safeMode: z.boolean().default(false) });
+export const JsonYamlOptionsSchema = z.object({ indent: z.number().int().min(2).max(8).default(2) });
+export const YamlJsonOptionsSchema = z.object({ indent: z.number().int().min(0).max(8).default(2) });
+export const DataFormatOptionsSchema = z.object({
+  mode: z.enum(['pretty', 'minify']).default('pretty'),
+  indent: z.number().int().min(1).max(8).default(2),
+  sortKeys: z.boolean().default(false),
+});
+export const QrDecodeOptionsSchema = z.object({});
+
+export const XmlJsonOptionsSchema = z.object({
+  attributes: z.boolean().default(true),
+  pretty: z.boolean().default(true),
+});
+export const JsonXmlOptionsSchema = z.object({
+  rootName: z.string().regex(/^[A-Za-z_][\w.-]*$/, 'Use a valid XML element name').max(64).default('root'),
+  pretty: z.boolean().default(true),
+});
+export const TomlJsonOptionsSchema = z.object({ indent: z.number().int().min(0).max(8).default(2) });
+export const JsonTomlOptionsSchema = z.object({});
+
+/** Reading a workbook: which sheet (1-based) and how dates are written. */
+export const SheetReadOptionsSchema = z.object({
+  sheet: z.number().int().min(1).max(1000).default(1),
+  header: z.boolean().default(true),
+  safeMode: z.boolean().default(true),
+});
+export const SheetWriteOptionsSchema = z.object({
+  sheetName: z.string().min(1).max(31).regex(/^[^\\/?*[\]:]+$/, 'Sheet names cannot contain \\ / ? * [ ] :').default('Sheet1'),
+  detectTypes: z.boolean().default(true),
+});
+export const DocxOptionsSchema = z.object({ images: z.enum(['embed', 'drop']).default('embed') });
+export const MdHtmlOptionsSchema = z.object({ fullDocument: z.boolean().default(true) });
+export const HtmlMdOptionsSchema = z.object({ headingStyle: z.enum(['atx', 'setext']).default('atx') });
+export const HtmlTxtOptionsSchema = z.object({});
+export const VectorizeOptionsSchema = z.object({
+  preset: z.enum(['illustration', 'photo', 'logo']).default('illustration'),
+  detail: z.number().int().min(1).max(5).default(3),
+});
+export type VectorizeOptions = z.infer<typeof VectorizeOptionsSchema>;
+export const FontOptionsSchema = z.object({});
+export const ArchiveOptionsSchema = z.object({});
+
+export const OPTION_SCHEMAS = {
+  raster: RasterOptionsSchema,
+  'svg-raster': SvgRasterOptionsSchema,
+  'image-pdf': ImagePdfOptionsSchema,
+  'pdf-merge': PdfMergeOptionsSchema,
+  'pdf-split': PdfSplitOptionsSchema,
+  'pdf-pages': PdfPagesOptionsSchema,
+  'pdf-rotate': PdfRotateOptionsSchema,
+  'pdf-render': PdfRenderOptionsSchema,
+  'pdf-text': PdfTextOptionsSchema,
+  'csv-json': CsvJsonOptionsSchema,
+  'json-csv': JsonCsvOptionsSchema,
+  'csv-csv': CsvCsvOptionsSchema,
+  'json-yaml': JsonYamlOptionsSchema,
+  'yaml-json': YamlJsonOptionsSchema,
+  'data-format': DataFormatOptionsSchema,
+  'qr-decode': QrDecodeOptionsSchema,
+  'xml-json': XmlJsonOptionsSchema,
+  'json-xml': JsonXmlOptionsSchema,
+  'toml-json': TomlJsonOptionsSchema,
+  'json-toml': JsonTomlOptionsSchema,
+  'sheet-read': SheetReadOptionsSchema,
+  'sheet-write': SheetWriteOptionsSchema,
+  docx: DocxOptionsSchema,
+  'md-html': MdHtmlOptionsSchema,
+  'html-md': HtmlMdOptionsSchema,
+  'html-txt': HtmlTxtOptionsSchema,
+  vectorize: VectorizeOptionsSchema,
+  font: FontOptionsSchema,
+  archive: ArchiveOptionsSchema,
+} as const;
+
+export type OptionsSchemaId = keyof typeof OPTION_SCHEMAS;
+
+export function parseOptions(schemaId: string, input: unknown): { ok: true; options: Record<string, unknown> } | { ok: false; error: string } {
+  const schema = (OPTION_SCHEMAS as Record<string, z.ZodType>)[schemaId];
+  if (!schema) return { ok: false, error: `Unknown options schema ${schemaId}` };
+  const result = schema.safeParse(input ?? {});
+  if (!result.success) {
+    const first = result.error.issues[0];
+    return { ok: false, error: first ? `${first.path.join('.') || 'options'}: ${first.message}` : 'Invalid options' };
+  }
+  return { ok: true, options: result.data as Record<string, unknown> };
+}

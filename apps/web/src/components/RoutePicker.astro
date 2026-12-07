@@ -1,0 +1,38 @@
+---
+/**
+ * Hero converter entry. A plain GET form to the private workspace origin: it works
+ * without JavaScript and never touches a file on this (public) origin. site.js only
+ * narrows the target list to real routes and shows a link to the route's page.
+ */
+import { PICKER_ORDER, TARGET_ORDER, fmtLabel, pageMap, routeMap } from '../lib/routes';
+import { WORKSPACE_ORIGIN } from '../lib/site';
+
+const routes = routeMap();
+const sources = PICKER_ORDER.filter((f) => routes[f]?.length);
+const targets = TARGET_ORDER.filter((t) => Object.values(routes).some((list) => list.includes(t)));
+const initialFrom = 'png';
+const initialTo = 'webp';
+---
+
+<form class="picker" action={`${WORKSPACE_ORIGIN}/`} method="get" data-route-picker data-routes={JSON.stringify(routes)} data-pages={JSON.stringify(pageMap())}>
+  <div class="picker__row">
+    <label class="picker__field">
+      <span class="picker__label">From</span>
+      <select name="from" class="picker__select" data-from>
+        {sources.map((f) => <option value={f} selected={f === initialFrom}>{fmtLabel(f)}</option>)}
+      </select>
+    </label>
+    <svg class="picker__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    <label class="picker__field">
+      <span class="picker__label">To</span>
+      <select name="to" class="picker__select" data-to>
+        {targets.map((t) => <option value={t} selected={t === initialTo}>{fmtLabel(t)}</option>)}
+      </select>
+    </label>
+    <button type="submit" class="btn btn--primary btn--lg picker__go">Choose files</button>
+  </div>
+  <p class="picker__foot">
+    <span>Files stay on your device.</span>
+    <a href="/convert/png-to-webp/" class="picker__about" data-page-link>Read the PNG to WebP guide</a>
+  </p>
+</form>

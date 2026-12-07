@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { toolPages } from '@filelynx/content';
+
+const tools = toolPages().slice(0, 6);
+---
+
+<Base title="Page not found" description="This page does not exist on FileLynx." noindex>
+  <div class="page page--narrow notfound">
+    <h1 class="page-head__title">Page not found</h1>
+    <p class="page-head__lede">The link may be old, or the tool it pointed to isn’t offered. FileLynx only lists conversions it has tested.</p>
+    <p><a class="btn btn--primary" href="/tools/">See all tools</a></p>
+    <ul class="pills">
+      {
+        tools.map((t) => (
+          <li>
+            <a href={t.tool.publicPath}>{t.tool.title}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>

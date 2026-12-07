@@ -1,0 +1,32 @@
+---
+import Prose from '../layouts/Prose.astro';
+import licenses from '../data/licenses.json';
+
+const rows = licenses as Array<{ name: string; version: string; license: string; homepage: string | null }>;
+const counts = Object.entries(rows.reduce<Record<string, number>>((acc, r) => ((acc[r.license] = (acc[r.license] ?? 0) + 1), acc), {})).sort((a, b) => b[1] - a[1]);
+---
+
+<Prose title="Open-source licenses" crumb="Licenses" description="The open-source software FileLynx ships to your browser, with versions and licenses, and the full third-party notices file.">
+  <p>FileLynx is built on open-source software. This list is generated from the installed dependency tree of the code delivered to your browser; it errs on the side of listing too much rather than too little.</p>
+  <p>Full license texts: <a href="/third-party-notices.txt">third-party-notices.txt</a>.</p>
+  <p class="muted small">{rows.length} components: {counts.map(([l, n]) => `${l} (${n})`).join(', ')}</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Licenses, scrollable">
+    <table class="table">
+      <thead>
+        <tr><th scope="col">Component</th><th scope="col">Version</th><th scope="col">License</th></tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((r) => (
+            <tr>
+              <td>{r.homepage ? <a href={r.homepage} rel="noopener noreferrer">{r.name}</a> : r.name}</td>
+              <td class="mono">{r.version}</td>
+              <td>{r.license}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p>Fonts: Geist and Geist Mono by Vercel, under the SIL Open Font License 1.1, served from this site.</p>
+</Prose>

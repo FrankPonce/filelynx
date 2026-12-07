@@ -1,0 +1,24 @@
+---
+import Prose from '../layouts/Prose.astro';
+import Todo from '../components/Todo.astro';
+---
+
+<Prose title="Accessibility" crumb="Accessibility" description="FileLynx aims to meet WCAG 2.2 AA. What we test, what we know still falls short, and how to report a barrier.">
+  <p>FileLynx aims to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA, on this site and in the workspace. This is a goal we test against, not a certification.</p>
+  <h2>What we do</h2>
+  <ul>
+    <li>Every control can be reached and used with a keyboard, with a visible focus indicator. Ctrl/⌘ K opens a command palette for all tools.</li>
+    <li>File queue changes, progress and errors are announced to screen readers through a live region.</li>
+    <li>Light and dark themes are designed for contrast; the theme follows your system unless you choose one.</li>
+    <li>Animations are short and functional, and are reduced when your system asks for reduced motion.</li>
+    <li>Automated checks with axe-core run on key pages and workspace states in our test suite.</li>
+  </ul>
+  <h2>Known limitations</h2>
+  <ul>
+    <li>Reordering files and PDF pages by dragging has keyboard alternatives (move up/down buttons), but page selection in the PDF organizer is easier with a mouse.</li>
+    <li>Image previews have no text alternatives beyond the file name, because their content is unknown.</li>
+    <li>Testing with real assistive technology users has not been carried out yet.</li>
+  </ul>
+  <h2>Report a barrier</h2>
+  <p>Tell us what you were trying to do and what got in the way: <Todo label="Accessibility contact email" />.</p>
+</Prose>

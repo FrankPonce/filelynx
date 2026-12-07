@@ -1,0 +1,50 @@
+{
+  "name": "filelynx",
+  "private": true,
+  "description": "FileLynx — the universal file transformation workspace. A Gravital Technologies product.",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @filelynx/web --filter @filelynx/workspace dev",
+    "dev:web": "pnpm --filter @filelynx/web dev",
+    "dev:workspace": "pnpm --filter @filelynx/workspace dev",
+    "build": "pnpm -r --filter ./apps/* build",
+    "preview": "pnpm --parallel --filter @filelynx/web --filter @filelynx/workspace preview",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "fixtures": "pnpm --filter @filelynx/test-fixtures generate",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e",
+    "licenses": "node scripts/licenses.mjs",
+    "og": "node scripts/og-image.mjs",
+    "docs:matrix": "tsx scripts/conversion-matrix.ts",
+    "brand": "node scripts/trace-brand.mjs && node --experimental-strip-types scripts/brand-files.mts",
+    "shots": "node scripts/shots.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "^22.20.7",
+    "@types/papaparse": "^5.5.2",
+    "eslint": "10.16.0",
+    "fast-xml-parser": "5.12.1",
+    "fflate": "0.8.3",
+    "globals": "^17.15.0",
+    "opentype.js": "2.0.0",
+    "papaparse": "5.5.3",
+    "pdf-lib": "1.17.1",
+    "prettier": "3.10.2",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "4.1.0"
+  }
+}

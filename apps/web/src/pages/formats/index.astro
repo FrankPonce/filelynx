@@ -1,0 +1,77 @@
+---
+import Route from '../../components/Route.astro';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PageHead from '../../components/PageHead.astro';
+import { FORMAT_FACTS, convertPages } from '@filelynx/content';
+import { EDGES, getFormat } from '@filelynx/core';
+import { PICKER_ORDER, fmtLabel, routeMap } from '../../lib/routes';
+
+const routes = routeMap();
+const pages = convertPages();
+const order = [...PICKER_ORDER, 'txt'];
+const targetsOf = (id: string) => routes[id] ?? [];
+const sourcesOf = (id: string) => Object.entries(routes).filter(([, t]) => t.includes(id)).map(([s]) => s);
+
+const heic = EDGES.find((e) => e.from === 'heic');
+const pagesFor = (id: string) => pages.filter((p) => (p.edge.from === id || (p.edge.from === 'image' && id === 'jpeg')) );
+---
+
+<Base title="Supported formats" description="Which file formats FileLynx reads and writes, what each is good for, and the exact conversions tested for each. Updated from the live registry.">
+  <div class="page">
+    <Breadcrumbs items={[{ label: 'Formats' }]} />
+    <PageHead title="Supported formats" lede="This page is generated from the same registry the converter uses. If a format is listed as readable here, there is an automated test proving it." />
+    <div class="format-list">
+      {
+        order.map((id) => {
+          const f = getFormat(id);
+          const facts = FORMAT_FACTS[id];
+          if (!f || !facts) return null;
+          const to = targetsOf(id);
+          const from = sourcesOf(id);
+          return (
+            <section class="format" id={id} aria-labelledby={`f-${id}`}>
+              <div class="format__head">
+                <span class="fmt fmt--lg">{f.label}</span>
+                <h2 class="format__name" id={`f-${id}`}>
+                  {f.name}
+                </h2>
+                <span class="format__ext">.{f.extensions.join(' .')}</span>
+              </div>
+              <p class="format__summary">{facts.summary}</p>
+              <dl class="format__io">
+                <div>
+                  <dt>Converts to</dt>
+                  <dd>{to.length ? to.map((t) => <span class="fmt">{fmtLabel(t)}</span>) : <span class="muted">Output only</span>}</dd>
+                </div>
+                <div>
+                  <dt>Created from</dt>
+                  <dd>{from.length ? from.map((t) => <span class="fmt">{fmtLabel(t)}</span>) : <span class="muted">Input only</span>}</dd>
+                </div>
+              </dl>
+              {pagesFor(id).length ? (
+                <ul class="pills">
+                  {pagesFor(id).map((p) => (
+                    <li>
+                      <a href={`/convert/${p.slug}/`}>
+                        <Route from={p.fromLabel} to={p.toLabel} />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </section>
+          );
+        })
+      }
+      <section class="format format--pending" id="heic" aria-labelledby="f-heic">
+        <div class="format__head">
+          <span class="fmt fmt--lg fmt--muted">HEIC</span>
+          <h2 class="format__name" id="f-heic">High Efficiency Image (HEIC/HEIF)</h2>
+          <span class="chip chip--warning">Experimental</span>
+        </div>
+        <p class="format__summary">iPhone photos are often HEIC. FileLynx converts them only in browsers that can open HEIC themselves, currently Safari. {heic?.blocker ? 'A bundled decoder that works everywhere is pending a licensing review.' : ''}</p>
+      </section>
+    </div>
+  </div>
+</Base>

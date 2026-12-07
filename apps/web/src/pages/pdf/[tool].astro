@@ -1,0 +1,16 @@
+---
+import ToolPageView from '../../components/ToolPageView.astro';
+import { toolPages, type ToolPage } from '@filelynx/content';
+
+export function getStaticPaths() {
+  return toolPages()
+    .filter((p) => p.tool.publicPath.startsWith('/pdf/'))
+    .map((page) => ({ params: { tool: page.tool.publicPath.split('/')[2]! }, props: { page } }));
+}
+
+interface Props {
+  page: ToolPage;
+}
+---
+
+<ToolPageView page={Astro.props.page} />

@@ -1,0 +1,91 @@
+---
+import Route from '../../components/Route.astro';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PageHead from '../../components/PageHead.astro';
+import { convertPages, toolPages } from '@filelynx/content';
+import { TOOLS, isToolPublished } from '@filelynx/core';
+
+const tools = toolPages();
+const pages = convertPages();
+// Tools whose public page is a converter page (images to PDF, PDF to image/text) still belong in the directory.
+const allTools = TOOLS.filter(isToolPublished);
+
+const groups = [
+  { id: 'image', title: 'Images', text: 'Convert, compress and resize photos and graphics.' },
+  { id: 'pdf', title: 'PDF', text: 'Combine, split and rearrange documents, or turn pages into images and text.' },
+  { id: 'document', title: 'Documents', text: 'Word, Markdown, HTML and plain text.' },
+  { id: 'sheet', title: 'Spreadsheets', text: 'Excel and LibreOffice workbooks to and from CSV and JSON.' },
+  { id: 'data', title: 'Data', text: 'Move tables and configuration between formats.' },
+  { id: 'font', title: 'Fonts', text: 'Repackage desktop and web fonts without touching the outlines.' },
+  { id: 'archive', title: 'Archives', text: 'Open ZIP, TAR, 7Z and RAR files and repack them.' },
+  { id: 'qr', title: 'QR codes', text: 'Create static codes and read codes from images.' },
+] as const;
+type Family = (typeof groups)[number]['id'];
+
+// Families follow the engine, so a new adapter can never silently land in the wrong section.
+const FAMILY: Record<string, Family> = {
+  raster: 'image',
+  'svg-raster': 'image',
+  vectorize: 'image',
+  'image-pdf': 'pdf',
+  'pdf-render': 'pdf',
+  'pdf-text': 'pdf',
+  'pdf-lib': 'pdf',
+  docx: 'document',
+  markup: 'document',
+  sheet: 'sheet',
+  data: 'data',
+  font: 'font',
+  archive: 'archive',
+  'qr-decode': 'qr',
+};
+const pageFamily = (p: (typeof pages)[number]): Family | undefined => FAMILY[p.edge.adapter];
+const unplaced = pages.filter((p) => !pageFamily(p));
+if (unplaced.length) throw new Error(`No tools-page family for adapter(s): ${[...new Set(unplaced.map((p) => p.edge.adapter))].join(', ')}`);
+---
+
+<Base title="All tools" description="Every FileLynx tool and tested conversion: images, PDF, documents, spreadsheets, data, fonts, archives and QR codes. Each runs in your browser without uploading your files.">
+  <div class="page">
+    <Breadcrumbs items={[{ label: 'Tools' }]} />
+    <PageHead title="Tools" lede="Each tool below runs entirely in your browser. Only conversions that pass automated tests with real sample files are listed." />
+    {
+      groups.map((g) => {
+        const groupTools = allTools.filter((t) => t.category === g.id);
+        const groupPages = pages.filter((p) => pageFamily(p) === g.id);
+        return (
+          <section class="section" aria-labelledby={`g-${g.id}`}>
+            <div class="section__head">
+              <h2 class="section__title" id={`g-${g.id}`}>
+                {g.title}
+              </h2>
+              <p class="section__aside">{g.text}</p>
+            </div>
+            <ul class="cards">
+              {groupTools.map((t) => (
+                <li>
+                  <a class="card" href={t.publicPath}>
+                    <span class="card__title">{t.title}</span>
+                    <span class="card__text">{t.summary}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            {groupPages.length ? (
+              <ul class="pills pills--spaced" aria-label={`${g.title} conversions`}>
+                {groupPages.map((p) => (
+                  <li>
+                    <a href={`/convert/${p.slug}/`}>
+                      <Route from={p.fromLabel} to={p.toLabel} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
+        );
+      })
+    }
+    <p class="muted small">{tools.length} tool pages and {pages.length} conversion guides. Something missing? FileLynx adds a format only after it can be tested end to end.</p>
+  </div>
+</Base>

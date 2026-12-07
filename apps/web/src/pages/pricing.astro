@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import PageHead from '../components/PageHead.astro';
+import Faq from '../components/Faq.astro';
+import { workspaceUrl } from '../lib/site';
+
+const faq = [
+  { q: 'Why is it free?', a: 'Conversions run on your device, so they cost FileLynx almost nothing to provide. The public site may carry clearly labelled, non-intrusive advertising in future; the workspace never will.' },
+  { q: 'Will the free tools become paid?', a: 'The local tools are meant to stay free. Paid plans, if any, would cover things a browser cannot do — such as OCR or office-document conversion on a server — and would always be optional.' },
+  { q: 'Is anything for sale today?', a: 'No. There are no paid plans, credits or licences on sale yet. Prices will be published here before anything can be bought.' },
+];
+---
+
+<Base title="Pricing" description="FileLynx is free: every current tool runs in your browser with no account, limits beyond your device, or watermark. Nothing is for sale yet.">
+  <div class="page">
+    <Breadcrumbs items={[{ label: 'Pricing' }]} />
+    <PageHead title="Pricing" lede="Everything FileLynx does today is free, with no account and no watermark." />
+    <div class="plans">
+      <section class="plan plan--current" aria-labelledby="plan-free">
+        <p class="plan__tag">Available now</p>
+        <h2 class="plan__name" id="plan-free">Free</h2>
+        <p class="plan__price"><span>€0</span></p>
+        <ul class="plan__list">
+          <li>All image, PDF, data and QR tools</li>
+          <li>Processing on your device — nothing uploaded</li>
+          <li>Batches of up to 20 files</li>
+          <li>No account, no watermark, no expiry</li>
+        </ul>
+        <a class="btn btn--primary btn--lg" href={workspaceUrl('/')}>Open the workspace</a>
+      </section>
+      <section class="plan" aria-labelledby="plan-later">
+        <p class="plan__tag">In planning</p>
+        <h2 class="plan__name" id="plan-later">Pro</h2>
+        <p class="plan__price"><span class="plan__tbd">Not on sale</span></p>
+        <ul class="plan__list">
+          <li>Optional cloud tools for jobs a browser can’t do, such as OCR</li>
+          <li>Ad-free public pages</li>
+          <li>Saved conversion presets</li>
+        </ul>
+        <p class="muted small">Scope and prices are not decided. Nothing here can be bought yet.</p>
+      </section>
+      <section class="plan" aria-labelledby="plan-desktop">
+        <p class="plan__tag">In development</p>
+        <h2 class="plan__name" id="plan-desktop">Desktop</h2>
+        <p class="plan__price"><span class="plan__tbd">Not on sale</span></p>
+        <ul class="plan__list">
+          <li>Large files and folder batches</li>
+          <li>Works fully offline</li>
+          <li>Windows first</li>
+        </ul>
+        <a class="btn btn--lg" href="/desktop/">About the desktop app</a>
+      </section>
+    </div>
+    <Faq items={faq} />
+  </div>
+</Base>

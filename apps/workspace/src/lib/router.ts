@@ -1,0 +1,42 @@
+/** Minimal History-API router — the workspace has a handful of fixed views. */
+import { useSyncExternalStore } from 'react';
+
+export type ViewId = 'convert' | 'pdf-merge' | 'pdf-split' | 'pdf-organize' | 'images-to-pdf' | 'qr-generate' | 'qr-read';
+
+export const ROUTES: Record<ViewId, string> = {
+  convert: '/',
+  'pdf-merge': '/pdf/merge',
+  'pdf-split': '/pdf/split',
+  'pdf-organize': '/pdf/organize',
+  'images-to-pdf': '/images-to-pdf',
+  'qr-generate': '/qr/generate',
+  'qr-read': '/qr/read',
+};
+
+function viewFromPath(path: string): ViewId {
+  const clean = path.replace(/\/+$/, '') || '/';
+  const hit = (Object.entries(ROUTES) as Array<[ViewId, string]>).find(([, p]) => p === clean);
+  return hit ? hit[0] : 'convert';
+}
+
+const listeners = new Set<() => void>();
+window.addEventListener('popstate', () => listeners.forEach((l) => l()));
+
+export function navigate(to: string) {
+  if (to === location.pathname + location.search) return;
+  history.pushState(null, '', to);
+  listeners.forEach((l) => l());
+  window.scrollTo({ top: 0 });
+}
+
+export function useRoute(): { view: ViewId; params: URLSearchParams } {
+  const key = useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => location.pathname + location.search,
+  );
+  const url = new URL(key, location.origin);
+  return { view: viewFromPath(url.pathname), params: url.searchParams };
+}

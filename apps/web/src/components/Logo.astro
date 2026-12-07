@@ -1,0 +1,16 @@
+---
+import { LOCKUP_ASPECT, LOCKUP_VIEWBOX, MARK_ASPECT, MARK_D, MARK_VIEWBOX, WORDMARK_D, WORDMARK_OFFSET_X } from '@filelynx/ui';
+
+interface Props {
+  variant?: 'lockup' | 'mark';
+  height?: number;
+  class?: string;
+}
+const { variant = 'lockup', height = 30, class: className } = Astro.props;
+const width = Math.round(height * (variant === 'lockup' ? LOCKUP_ASPECT : MARK_ASPECT));
+---
+
+<svg class={className} viewBox={variant === 'lockup' ? LOCKUP_VIEWBOX : MARK_VIEWBOX} width={width} height={height} aria-hidden="true" focusable="false">
+  <path d={MARK_D} fill="currentColor" fill-rule="evenodd"></path>
+  {variant === 'lockup' ? <path transform={`translate(${WORDMARK_OFFSET_X} 0)`} d={WORDMARK_D} fill="currentColor" fill-rule="evenodd" /> : null}
+</svg>

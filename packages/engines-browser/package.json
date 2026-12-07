@@ -1,0 +1,52 @@
+{
+  "name": "@filelynx/engines-browser",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./qr": "./src/qr.ts",
+    "./pdfjs": "./src/pdfjs.ts",
+    "./bundle": "./src/bundle.ts",
+    "./worker": "./src/worker.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@filelynx/core": "workspace:*",
+    "@joplin/turndown-plugin-gfm": "1.0.71",
+    "@jsquash/avif": "2.1.1",
+    "@jsquash/webp": "1.5.0",
+    "fast-xml-parser": "5.12.1",
+    "fflate": "0.8.3",
+    "fonteditor-core": "2.6.3",
+    "gifenc": "1.0.3",
+    "jsqr": "1.4.0",
+    "libarchive-wasm": "1.2.0",
+    "mammoth": "1.13.1",
+    "marked": "18.4.0",
+    "papaparse": "5.5.3",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "qrcode": "1.5.4",
+    "smol-toml": "1.9.1",
+    "turndown": "7.2.5",
+    "utif": "3.1.0",
+    "vtracer-wasm": "0.1.0",
+    "xlsx": "file:../../vendor/xlsx-0.20.3.tgz",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@filelynx/test-fixtures": "workspace:*",
+    "@types/papaparse": "^5.5.2",
+    "@types/pngjs": "^6.0.5",
+    "@types/qrcode": "^1.5.6",
+    "@types/turndown": "^5.0.6",
+    "jpeg-js": "^0.4.4",
+    "linkedom": "0.18.15",
+    "opentype.js": "2.0.0",
+    "pngjs": "^7.0.0",
+    "wawoff2": "2.0.1"
+  }
+}

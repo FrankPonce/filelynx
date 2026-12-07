@@ -1,0 +1,9 @@
+---
+import ToolPageView from '../components/ToolPageView.astro';
+import { getToolPage } from '@filelynx/content';
+
+const page = getToolPage('qr-reader');
+if (!page) throw new Error('qr-reader is not published');
+---
+
+<ToolPageView page={page} />

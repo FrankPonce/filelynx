@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import RoutePicker from '../components/RoutePicker.astro';
+import Faq from '../components/Faq.astro';
+import FormatTile from '../components/FormatTile.astro';
+import { HOME_FAQ } from '@filelynx/content';
+import { PICKER_ORDER, routeMap } from '../lib/routes';
+import { WORKSPACE_ORIGIN, workspaceUrl } from '../lib/site';
+
+const routes = routeMap();
+const routeCount = PICKER_ORDER.reduce((n, s) => n + (routes[s]?.length ?? 0), 0);
+const wsHost = new URL(WORKSPACE_ORIGIN).host;
+
+// The index list: one row per family, linking to its section of the tools page.
+const families = [
+  { title: 'Images', tag: 'Convert, shrink, resize', href: '/tools/#g-image', formats: ['PNG', 'JPG', 'WEBP', 'AVIF'] },
+  { title: 'PDF', tag: 'Merge, split, reorder', href: '/tools/#g-pdf', formats: ['PDF'] },
+  { title: 'Documents', tag: 'Word, Markdown, HTML', href: '/tools/#g-document', formats: ['DOCX', 'MD', 'HTML'] },
+  { title: 'Spreadsheets', tag: 'Workbooks to CSV and JSON', href: '/tools/#g-sheet', formats: ['XLSX', 'ODS', 'CSV'] },
+  { title: 'Data', tag: 'Tables and config files', href: '/tools/#g-data', formats: ['JSON', 'YAML', 'XML'] },
+  { title: 'Fonts', tag: 'Desktop and web fonts', href: '/tools/#g-font', formats: ['TTF', 'OTF', 'WOFF'] },
+  { title: 'Archives', tag: 'Open and repack', href: '/tools/#g-archive', formats: ['ZIP', '7Z', 'RAR'] },
+  { title: 'QR codes', tag: 'Make one, read one', href: '/tools/#g-qr', formats: ['QR'] },
+];
+
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'FileLynx', url: Astro.site?.href },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'FileLynx',
+    url: workspaceUrl('/'),
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any modern web browser',
+    browserRequirements: 'Requires JavaScript and WebAssembly',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    publisher: { '@type': 'Organization', name: 'Gravital Technologies' },
+  },
+];
+---
+
+<Base
+  title="FileLynx — convert anything, privately, in your browser"
+  description="Convert images, documents, spreadsheets, fonts and data in your browser. Files are processed on your device, never uploaded. Free, no account."
+  jsonLd={jsonLd}
+>
+  <section class="hero">
+    <h1 class="hero__title" data-split>Convert. Anything.</h1>
+    <p class="hero__lede">Images, documents, spreadsheets, fonts and data, converted right in your browser. Nothing is uploaded. No account.</p>
+    <div class="hero__actions">
+      <a class="btn btn--primary btn--xl" href={workspaceUrl('/')}>Open FileLynx</a>
+      <a class="btn btn--quiet btn--xl" href="/tools/">See what it converts</a>
+    </div>
+    <figure class="shot">
+      <div class="shot__bar" aria-hidden="true">
+        <span class="shot__title">FileLynx</span>
+        <span class="shot__controls"><i class="shot__min"></i><i class="shot__max"></i><i class="shot__close"></i></span>
+      </div>
+      <div class="shot__view">
+        <div class="skeleton" data-skeleton aria-hidden="true"></div>
+        <img class="shot__img shot__img--dark" src="/shots/workspace-dark.webp" width="1440" height="900" alt="The FileLynx workspace converting two photos to WebP, a PDF to text and a CSV file to JSON, each result verified and ready to download." fetchpriority="high" />
+        <img class="shot__img shot__img--light" src="/shots/workspace-light.webp" width="1440" height="900" alt="" loading="lazy" />
+      </div>
+    </figure>
+  </section>
+
+  <section class="band" aria-labelledby="local">
+    <div class="split">
+      <h2 class="split__title" id="local">Your files stay on your computer.</h2>
+      <div class="split__body">
+        <p>FileLynx does the work inside your browser tab. Nothing is sent to a server, so there is nothing to store, leak or delete afterwards.</p>
+        <p>The converter runs on its own address, <strong>{wsHost}</strong>, with no ads, analytics or outside scripts, and it is blocked from connecting anywhere else.</p>
+        <ul class="ticks">
+          <li>No upload</li>
+          <li>No account</li>
+          <li>No watermark</li>
+          <li>{routeCount} conversions, each tested with real files</li>
+        </ul>
+        <p><a class="link" href="/privacy/">How privacy works</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="tools">
+    <h2 class="band__title" id="tools">What it does</h2>
+    <ol class="index">
+      {
+        families.map((f, i) => (
+          <li>
+            <a class="index__row" href={f.href}>
+              <span class="index__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="index__title">{f.title}</span>
+              <span class="index__tiles" aria-hidden="true">
+                {f.formats.map((x) => (
+                  <FormatTile label={x} />
+                ))}
+              </span>
+              <span class="index__tag">{f.tag}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="band" aria-labelledby="pick">
+    <div class="pick">
+      <div class="pick__copy">
+        <h2 class="band__title" id="pick">Know what you need?</h2>
+        <p class="band__lede">Pick the formats and FileLynx opens ready to go.</p>
+      </div>
+      <RoutePicker />
+    </div>
+  </section>
+
+  <div class="band">
+    <Faq items={HOME_FAQ} heading="Questions" />
+  </div>
+</Base>

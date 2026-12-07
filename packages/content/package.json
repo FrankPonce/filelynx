@@ -1,0 +1,16 @@
+{
+  "name": "@filelynx/content",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Route-specific public copy for FileLynx. Every page here must map to a published registry entry.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@filelynx/core": "workspace:*"
+  }
+}

@@ -1,0 +1,28 @@
+---
+/**
+ * Ad placement abstraction for public pages only (never the workspace).
+ * - off (default): renders nothing — no reserved space, no requests.
+ * - house: a labelled FileLynx promotion with fixed dimensions (no layout shift).
+ * Third-party networks are rejected at build time in lib/site.ts until approved.
+ */
+import { AD_PROVIDER } from '../lib/site';
+
+interface Props {
+  placement: 'inline' | 'sidebar';
+  /** Internal promotion to show in house mode. */
+  house?: { title: string; text: string; href: string };
+}
+const { placement, house = { title: 'QR code generator', text: 'Static QR codes for links, Wi-Fi and contacts. Free, no expiry, checked by an independent decoder.', href: '/qr-code-generator/' } } = Astro.props;
+---
+
+{
+  AD_PROVIDER === 'house' ? (
+    <aside class={`adslot adslot--${placement}`} aria-label="Promotion">
+      <p class="adslot__label">From FileLynx</p>
+      <a class="adslot__body" href={house.href}>
+        <span class="adslot__title">{house.title}</span>
+        <span class="adslot__text">{house.text}</span>
+      </a>
+    </aside>
+  ) : null
+}

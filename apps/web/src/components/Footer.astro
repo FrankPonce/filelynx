@@ -1,0 +1,56 @@
+---
+import Logo from './Logo.astro';
+import { toolPages } from '@filelynx/content';
+import { workspaceUrl } from '../lib/site';
+
+const tools = toolPages();
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <Logo height={28} />
+      <p>Private file conversion that runs in your browser.</p>
+      <a class="site-footer__ws" href={workspaceUrl('/')}>Open FileLynx</a>
+    </div>
+    <nav class="site-footer__cols" aria-label="Footer">
+      <div>
+        <p class="site-footer__h">Tools</p>
+        <ul>
+          {
+            tools.slice(0, 7).map((t) => (
+              <li>
+                <a href={t.tool.publicPath}>{t.tool.title}</a>
+              </li>
+            ))
+          }
+          <li><a href="/tools/">All tools</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="site-footer__h">Product</p>
+        <ul>
+          <li><a href="/formats/">Supported formats</a></li>
+          <li><a href="/desktop/">Desktop app</a></li>
+          <li><a href="/pricing/">Pricing</a></li>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="site-footer__h">Trust</p>
+        <ul>
+          <li><a href="/privacy/">Privacy</a></li>
+          <li><a href="/terms/">Terms</a></li>
+          <li><a href="/accessibility/">Accessibility</a></li>
+          <li><a href="/licenses/">Open-source licenses</a></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+  <div class="site-footer__base">
+    <p>A Gravital Technologies product.</p>
+    <p>© {year} FileLynx</p>
+  </div>
+</footer>

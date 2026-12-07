@@ -1,0 +1,24 @@
+---
+import type { Faq } from '@filelynx/content';
+
+interface Props {
+  items: Faq[];
+  heading?: string;
+  id?: string;
+}
+const { items, heading = 'Questions', id = 'faq' } = Astro.props;
+---
+
+<section class="section" aria-labelledby={id}>
+  <h2 class="section__title" id={id}>{heading}</h2>
+  <div class="faq">
+    {
+      items.map((f) => (
+        <details class="faq__item">
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))
+    }
+  </div>
+</section>

@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.astro/
+coverage/
+playwright-report/
+test-results/
+.wrangler/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+packages/test-fixtures/generated/
+**/public/vendor/
+
+# Local tool state
+.claude/settings.local.json
+.impeccable/

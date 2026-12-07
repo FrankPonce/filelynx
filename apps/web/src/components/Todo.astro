@@ -1,0 +1,13 @@
+---
+/**
+ * A detail only the founder can supply (legal entity, address, contact, pricing…).
+ * Rendered visibly so it cannot be missed; `pnpm --filter @filelynx/web check:release`
+ * fails while any remain in the built site.
+ */
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<mark class="todo" data-founder-todo>[{label}]</mark>

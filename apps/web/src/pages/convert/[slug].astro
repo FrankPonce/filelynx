@@ -1,0 +1,185 @@
+---
+import Route from '../../components/Route.astro';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Faq from '../../components/Faq.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { convertPages, resolveLink, type ConvertPage } from '@filelynx/content';
+import { LOSS_TEXT, engineFor, workspaceUrl } from '../../lib/site';
+
+export function getStaticPaths() {
+  return convertPages().map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+
+interface Props {
+  page: ConvertPage;
+}
+const { page } = Astro.props;
+const { edge, fromLabel, toLabel } = page;
+const multiIn = edge.inputs === 'multiple';
+const multiOut = edge.outputs === 'multiple';
+const href = workspaceUrl(page.workspacePath);
+const related = page.related.map(resolveLink).filter((l) => l !== null);
+const title = `${fromLabel} to ${toLabel} converter — private, in your browser`;
+const steps = [
+  `Open the converter and add your ${fromLabel} file${multiOut ? '' : 's'} — drop, paste or choose from your device.`,
+  page.options.length ? `Check the options: ${page.options.map((o) => o.name.toLowerCase()).slice(0, 3).join(', ')}.` : 'There is nothing to configure.',
+  multiOut ? `Convert, then download each ${toLabel} file or all of them as a ZIP.` : `Convert and download the ${toLabel} file. It is checked before it is offered.`,
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Tools', item: new URL('/tools/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: `${fromLabel} to ${toLabel}` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: `FileLynx ${fromLabel} to ${toLabel} converter`,
+    url: href,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any modern web browser',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  },
+];
+---
+
+<Base title={title} description={page.description} jsonLd={jsonLd}>
+  <div class="page">
+    <Breadcrumbs items={[{ label: 'Tools', href: '/tools/' }, { label: `${fromLabel} to ${toLabel}` }]} />
+    <header class="tool-hero">
+      <div class="tool-hero__copy">
+        <p class="tool-hero__route" aria-hidden="true"><span class="fmt fmt--lg">{fromLabel}</span><span class="tool-hero__arrow">→</span><span class="fmt fmt--lg">{toLabel}</span></p>
+        <h1 class="tool-hero__title">{fromLabel} to {toLabel}</h1>
+        <p class="tool-hero__lede">{page.intent}</p>
+        <div class="tool-hero__actions">
+          <a class="btn btn--primary btn--lg" href={href}>Convert {fromLabel} to {toLabel}</a>
+          <span class="tool-hero__meta">Free, and your files are never uploaded.</span>
+        </div>
+      </div>
+      <dl class="facts">
+        <div><dt>Processing</dt><dd>{edge.thread === 'worker' ? 'In your browser, in a background worker' : 'In your browser tab'}</dd></div>
+        <div><dt>Engine</dt><dd>{engineFor(edge)}</dd></div>
+        <div><dt>Quality</dt><dd>{LOSS_TEXT[edge.loss]}</dd></div>
+        <div><dt>Batch</dt><dd>{multiIn ? 'Many images into one PDF' : multiOut ? 'One image per page' : 'Up to 20 files at once'}</dd></div>
+        <div><dt>Status</dt><dd><span class="chip chip--success">Tested with sample files</span></dd></div>
+      </dl>
+    </header>
+
+    <div class="article">
+      <section class="section" aria-labelledby="how">
+        <h2 class="section__title" id="how">How to convert {fromLabel} to {toLabel}</h2>
+        <ol class="steps">{steps.map((s) => <li>{s}</li>)}</ol>
+      </section>
+
+      <section class="section" aria-labelledby="expect">
+        <h2 class="section__title" id="expect">What to expect</h2>
+        <ul class="bullets">{page.notes.map((n) => <li>{n}</li>)}</ul>
+      </section>
+
+      <section class="section" aria-labelledby="keeps">
+        <h2 class="section__title" id="keeps">What carries over</h2>
+        <div class="keeps">
+          <div class="keeps__col keeps__col--keep">
+            <h3>Kept</h3>
+            <ul>{edge.preserves.map((p) => <li>{p}</li>)}</ul>
+          </div>
+          <div class="keeps__col keeps__col--lose">
+            <h3>Changed or removed</h3>
+            <ul>{edge.discards.map((p) => <li>{p}</li>)}</ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="options">
+        <h2 class="section__title" id="options">Options</h2>
+        <dl class="defs">
+          {
+            page.options.map((o) => (
+              <div>
+                <dt>{o.name}</dt>
+                <dd>{o.detail}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section class="section" aria-labelledby="limits">
+        <h2 class="section__title" id="limits">Limits</h2>
+        <ul class="bullets">{page.limits.map((l) => <li>{l}</li>)}</ul>
+        <p class="muted small">Limits protect your device’s memory. They are conservative engineering defaults, not guarantees for every device.</p>
+      </section>
+
+      <section class="section" aria-labelledby="problems">
+        <h2 class="section__title" id="problems">Common problems</h2>
+        <dl class="defs">
+          {
+            page.errors.map((e) => (
+              <div>
+                <dt>{e.problem}</dt>
+                <dd>{e.fix}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      {
+        page.fromFacts && page.toFacts ? (
+          <section class="section" aria-labelledby="formats">
+            <h2 class="section__title" id="formats">About the formats</h2>
+            <div class="about-formats">
+              {[
+                [fromLabel, page.fromFacts],
+                [toLabel, page.toFacts],
+              ].map(([label, f]) =>
+                typeof f === 'object' ? (
+                  <div class="about-format">
+                    <h3>{label as string}</h3>
+                    <p>{f.summary}</p>
+                    <p class="muted small">
+                      <strong>Good for:</strong> {f.goodFor}
+                    </p>
+                    <p class="muted small">
+                      <strong>Watch out:</strong> {f.watchOut}
+                    </p>
+                  </div>
+                ) : null,
+              )}
+            </div>
+          </section>
+        ) : null
+      }
+
+      <Faq items={page.faq} />
+
+      <AdSlot placement="inline" />
+
+      {
+        related.length ? (
+          <section class="section" aria-labelledby="related">
+            <h2 class="section__title" id="related">Related</h2>
+            <ul class="pills">
+              {related.map((l) => (
+                <li>
+                  <a href={l.href}>{l.route ? <Route from={l.route.from} to={l.route.to} /> : l.title}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null
+      }
+
+      <aside class="cta-band">
+        <p class="cta-band__title">Ready when you are.</p>
+        <a class="btn btn--primary btn--lg" href={href}>Open the {fromLabel} to {toLabel} converter</a>
+      </aside>
+    </div>
+  </div>
+</Base>

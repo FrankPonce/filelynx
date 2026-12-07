@@ -1,0 +1,10 @@
+---
+/** "PNG → JPG" in link lists. The arrow is decorative; screen readers hear "PNG to JPG". */
+interface Props {
+  from: string;
+  to: string;
+}
+const { from, to } = Astro.props;
+---
+
+<span class="route">{from}<span class="route__arrow" aria-hidden="true">→</span><span class="sr-only"> to </span>{to}</span>
