@@ -21,7 +21,7 @@ records what is shipped and verified; this file records intent.
 
 | Surface | Audience | Who pays for compute | State |
 | --- | --- | --- | --- |
-| **Web** (filelynx.app + work.filelynx.app) | People and browser agents | The user's device | Live |
+| **Web** (filelynx.app + work.filelynx.app) | People and browser agents (WebMCP tools, experimental) | The user's device | Live (Workers Static Assets) |
 | **Desktop** | Power users: big files, folders, offline | The user's device | Planned |
 | **Local CLI + MCP** (`@filelynx/mcp`, stdio) | Claude Code and other local agents, developers | The agent operator's machine | Planned |
 | **Cloud API + remote MCP** | Remote/autonomous agents | FileLynx, metered (credits or x402) | Research |
@@ -38,7 +38,8 @@ random. Each category below lists **Shipped**, **Next** (committed, buildable on
 ### 1. Documents: PDF, Office, OCR, signatures
 
 - **Shipped:** compress, sign (visual), watermark, metadata viewer/editor, merge, split, organise
-  (**drag to reorder**, rotate, extract, delete), images → PDF, PDF → JPG/PNG/TXT, DOCX → HTML/Markdown/TXT.
+  (**drag to reorder**, rotate, extract, delete), **rotate (many PDFs at once)**, **page numbers**,
+  **crop**, images → PDF, PDF → JPG/PNG/TXT, DOCX → HTML/Markdown/TXT.
 - **Next:**
   - **Digital signatures** (PAdES, cryptographic) with the user's own certificate: feasible on-device
     with an MIT signing library; the visual signature already ships.
@@ -107,7 +108,11 @@ random. Each category below lists **Shipped**, **Next** (committed, buildable on
 
 ### 3. Video and audio: convert, record, trim, extract
 
-- **Shipped:** video → GIF (browser decoder, exact-timestamp seeking).
+- **Shipped:**
+  - Video: MP4 ⇄ MOV ⇄ WebM, compress, resize, trim, remove audio; video → GIF.
+  - Audio: MP3, WAV, OGG, M4A (AAC where the browser can encode it); extract audio from video; trim.
+  - FileLynx's own player: the selected file's progress bar is its trim bar; results open in a
+    player with a loudness waveform.
 - **Next (Mediabunny + WebCodecs):**
   - Remux / stream copy first: MKV/MOV → MP4, extract audio, remove audio, trim.
   - Then re-encode to MP4, WebM and MOV; audio to MP3 (LAME as a separate LGPL module), WAV, FLAC,
@@ -117,7 +122,8 @@ random. Each category below lists **Shipped**, **Next** (committed, buildable on
     waveform preview.
   - Subtitle editor and converter: SRT, VTT, ASS.
   - FFmpeg.wasm only as an LGPL-only build, if ever needed.
-- **Background jobs** (shared by all long tasks):
+- **Background jobs** (shared by all long tasks). **Shipped:** busy tools keep running when you switch
+  tools, with a dock listing running and finished work. Still to do:
   - progress in the tab title (GIF Studio already does this);
   - a warning before closing during a job (GIF Studio already does this);
   - optional completion notifications;
@@ -229,9 +235,9 @@ The bar is "everything they do that is relevant, on-device, in a calmer UI". ✅
 | Tool | Status | How (or why not) |
 | --- | --- | --- |
 | Merge, Split, Organize (reorder/delete/rotate), Compress, Sign, Watermark (text), JPG→PDF, PDF→JPG/PNG | ✅ | pdf-lib, PDF.js |
-| Rotate PDF (dedicated page, many PDFs at once) | ⏭ | Exists inside Organize; add a batch tool and landing page |
-| Page numbers | ⏭ | pdf-lib: position, start number, format "1 / 12", font size |
-| Crop PDF | ⏭ | Set CropBox per page or for all, with a draggable box on the preview |
+| Rotate PDF (dedicated page, many PDFs at once) | ✅ | Batch tool with turning thumbnails |
+| Page numbers | ✅ | Six positions, four styles, skip cover, live preview |
+| Crop PDF | ✅ | CropBox, draggable edges on the preview, rotation-aware |
 | Protect PDF / Unlock PDF | ⏭ | qpdf compiled to WebAssembly (Apache-2.0), if it runs under the strict CSP; unlock needs the password you know |
 | Redact PDF | ⏭ | True redaction: rasterise the chosen regions (text underneath is gone), then re-save |
 | OCR PDF, Scan to PDF | ⏭ | Tesseract.js (Apache-2.0) with self-hosted language files; camera capture with edge detection |
@@ -295,9 +301,12 @@ The bar is "everything they do that is relevant, on-device, in a calmer UI". ✅
   - Tools derived from the registry: `convert_file`, `compress_image`, `merge_pdfs`, `extract_archive`,
     `remove_metadata`, `generate_qr_code`, `inspect_file`, `batch_convert`.
   - It runs on the operator's machine at zero cost to us. It is free, and it is how developers find us.
-- **Developers page (shipped):** `/developers` and `/capabilities.json` (every format, tested conversion
-  and tool, generated from the registry). The MCP server, CLI and API are listed as planned and are
-  **not advertised as available until published.**
+- **Shipped for agents (2026-12-07, isitagentready.com level 4):** `/agents` and `/developers` pages;
+  `/capabilities.json`; Markdown twin of every page and `Accept: text/markdown`; `llms.txt` and
+  `llms-full.txt`; Content Signals; Link headers; OpenAPI, api-catalog, ai-catalog; an Agent Skill;
+  Cloudflare Search for Agents; **WebMCP** tools on both sites. Hosting moved to Workers so default
+  HTTP clients are no longer blocked (error 1010). The MCP server, CLI and API are listed as planned
+  and are **not advertised as available until published.**
 - **Cloud API + remote MCP (research):**
   - Free discovery tools (`list_formats`, `find_conversion_path`).
   - Paid execution on Cloudflare Workers (gateway) + scale-to-zero Containers (FFmpeg/LibreOffice) +
@@ -371,7 +380,9 @@ unless it passes the principles above and, where noted, a founder decision.
 
 ## Monetisation (decisions pending)
 
-- **Ads:** a workspace banner is wanted. Plan:
+- **Ads.** Current direction (Dec 2026): **public site only** (e.g. beside the FAQ, editorial pages),
+  styled dark, clearly labelled; the workspace stays ad-free unless the founder decides otherwise.
+  AdSense (plus Perch for direct sponsors) preferred; Adsterra rejected. The earlier workspace plan:
   - a sandboxed, cross-origin iframe on its own subdomain;
   - workspace CSP `frame-src` for that origin only, with `connect-src 'self'` unchanged;
   - house ads first;

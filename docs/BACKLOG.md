@@ -41,6 +41,9 @@ agent runtime).
 - [x] filelynx.app moved from Cloudflare Pages to Workers Static Assets: Pages' own Browser
       Integrity Check (cannot be disabled) blocked default HTTP clients with error 1010; now 200.
       work.filelynx.app moved the same way (assets-only Worker).
+- [x] DNS-AID: SVCB `_index._agents.filelynx.app` (→ filelynx.app, h2/h3, 443) and TXT
+      `_catalog._agents.filelynx.app` (ai-catalog URL); DNSSEC signing enabled in Cloudflare,
+      DS at the registrar pending (founder).
 - [x] SEO titles/descriptions lead with "Free, no sign-up, private" (lib/seo.ts).
 - [x] Agent readiness: Content Signals (ai-train/search/ai-input = yes), RFC 8288 Link
       headers, Markdown twin of every page (`index.md`) + `Accept: text/markdown` on key pages
@@ -101,8 +104,6 @@ agent runtime).
 
 ### Agent readiness (deferred, by design)
 - [ ] MCP Server Card: only once a real remote MCP server exists (none yet; WebMCP is not one).
-- [ ] DNS-AID records (`_index._agents.filelynx.app`): needs DNS changes and DNSSEC on the
-      zone; draft standard. Founder to approve DNS edits.
 - [ ] OAuth discovery / auth.md / A2A card / x402: only with real accounts or paid APIs.
 - [ ] Measure x-markdown-tokens properly (currently ~chars/4 estimate).
 
@@ -121,6 +122,11 @@ agent runtime).
       publisher ID, consent management, ads.txt and a CSP change on the public site only.
 
 ## For the founder to do (outside the code)
+
+- [ ] **DNSSEC at Namecheap** (finishes DNS-AID): Domain List → filelynx.app → Manage →
+      Advanced DNS → DNSSEC → add DS: Key Tag `2371`, Algorithm `13`, Digest Type `2`, Digest
+      `FB2EC50FDF8D4778C0CDB1DB86A177523E6DD1AF406213DC845BC8BCF0A00E1A`. Cloudflare signing is
+      already on (pending); the SVCB `_index._agents` and TXT `_catalog._agents` records are live.
 
 
 - [ ] Cloudflare → filelynx.app → **AI Crawl Control**: set ChatGPT-User, OAI-SearchBot,
