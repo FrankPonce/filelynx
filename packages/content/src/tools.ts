@@ -94,25 +94,27 @@ export const TOOL_COPY: Record<string, ToolCopy> = {
   'qr-generator': {
     toolId: 'qr-generator',
     heading: 'QR code generator',
-    description: 'Create static QR codes for links, text, Wi-Fi, contacts, email, phone and SMS. Free, no account and no expiry. Export PNG, SVG or PDF.',
+    description: 'Create static QR codes for links, text, Wi-Fi, contacts, email, phone and SMS, classic or with your own picture showing through. Free, no account and no expiry.',
     intent: 'For posters, menus, business cards, Wi-Fi sharing and packaging.',
     steps: ['Choose what the code should contain and fill in the fields.', 'Adjust colours, quiet zone and error correction, or add a logo.', 'Download as PNG, SVG or PDF once the scan check passes.'],
     notes: [
       'Static means the content is stored in the code itself. There is no FileLynx redirect in between, so the code keeps working forever and nobody tracks the scans.',
       'Every design is decoded by an independent QR reader before you download it. Low-contrast colours, light-on-dark codes and too-small quiet zones are flagged.',
       'Adding a logo requires error correction Q or H, so the code still scans with part of it covered.',
+      'Picture codes let a photo or illustration show through: every data module becomes a small dot at its centre, where scanners read. FileLynx checks each picture code with two separate decoders and enlarges the dots until both read it.',
     ],
     faq: [
       { q: 'Do these QR codes expire?', a: 'No. A static QR code contains the data directly, so it works as long as the link or content inside it is valid.' },
       { q: 'Can I change the link later?', a: 'Not with a static code. You would need to print a new code. Editable (dynamic) codes need a server and are not offered.' },
-      { q: 'Which file format should I use for print?', a: 'SVG or PDF: both are vector and stay sharp at any size.' },
+      { q: 'Which file format should I use for print?', a: 'SVG or PDF: both are vector and stay sharp at any size. Picture codes are PNG only; export them at a large size for print.' },
+      { q: 'Will a picture QR code scan as well as a normal one?', a: 'It scans reliably when it passes the check, but busy pictures, small print sizes and poor light are harder than for a plain code. For critical uses (tickets, payments), keep the classic style.' },
     ],
-    related: ['qr-reader'],
+    related: ['qr-reader', 'barcode-generator'],
   },
   'qr-reader': {
     toolId: 'qr-reader',
-    heading: 'QR code reader',
-    description: 'Read a QR code from a photo or screenshot in your browser. The content is shown as text; links never open automatically.',
+    heading: 'QR code and barcode reader',
+    description: 'Read a QR code or barcode (EAN, UPC, Code 128, Code 39, Data Matrix and more) from a photo or screenshot in your browser. The content is shown as text; links never open automatically.',
     intent: 'For checking what a QR code contains before you act on it, or reading a code from a screenshot without a phone.',
     steps: ['Open the reader and add an image containing a QR code.', 'Read the decoded content and its type (link, Wi-Fi, contact, text).', 'Copy it, or open a link only after checking the address.'],
     notes: [
@@ -120,8 +122,11 @@ export const TOOL_COPY: Record<string, ToolCopy> = {
       'Codes are found anywhere in the image, including dark-on-light and light-on-dark codes.',
       'Only web links (http and https) can be opened from the reader.',
     ],
-    faq: [{ q: 'Why was no code found?', a: 'The code may be too small, blurry or cut off. Crop the image so the code fills more of it, with its white border visible.' }],
-    related: ['qr-generator'],
+    faq: [
+      { q: 'Why was no code found?', a: 'The code may be too small, blurry or cut off. Crop the image so the code fills more of it, with its white border visible.' },
+      { q: 'Which barcodes can it read?', a: 'EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, Code 93, ITF, Codabar, Data Matrix, PDF417 and Aztec, using the open-source ZXing decoder.' },
+    ],
+    related: ['qr-generator', 'barcode-generator'],
   },
   'data-convert': {
     toolId: 'data-convert',

@@ -191,9 +191,8 @@ All of these run in the browser and are lazy-loaded only on 3D pages.
 - **Shipped:** QR generator (links, text, Wi-Fi, contact, email, phone, SMS; colours, error
   correction, logo; PNG/SVG/PDF; independent scan check before download) and QR reader.
 - **Next:**
-  - **Picture QR codes:** halftone, with the image under the module dots; verified by an independent
-    decoder, enlarging the dots until it scans.
-  - Barcode generator (EAN, UPC, Code 128, ITF); barcode scanning (ZXing, Apache-2.0); camera scanning.
+  - ✅ Picture QR codes and the barcode generator (Code 128, EAN-13, UPC-A, EAN-8) and barcode reading
+    shipped. Next: camera scanning, ITF/Code 39 generation, data-matrix codes.
   - Signature maker (draw/type → transparent PNG/SVG, reused by PDF Sign).
   - Invoice and receipt generator → PDF (templates saved locally; synced with an account later).
   - Résumé builder → PDF/DOCX.

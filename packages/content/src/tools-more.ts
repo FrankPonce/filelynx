@@ -211,4 +211,21 @@ export const MORE_TOOL_COPY: Record<string, ToolCopy> = {
     faq: [{ q: 'Does removing metadata remove everything private?', a: 'It removes the document information fields and XMP. Content on the pages, comments, form fields and embedded files are not changed; check those separately.' }],
     related: ['pdf-watermark', 'pdf-compress', 'pdf-sign'],
   },
+  'barcode-generator': {
+    toolId: 'barcode-generator',
+    heading: 'Barcode generator',
+    description: 'Create Code 128, EAN-13, UPC-A and EAN-8 barcodes in your browser and download them as SVG, PNG or PDF. Each barcode is decoded by an independent scanner before you can download it.',
+    intent: 'For product labels, inventory, shipping labels, library and asset tags, and test data.',
+    steps: ['Choose the barcode type.', 'Enter the text or digits; check digits are added for you.', 'Adjust the height and bar width, then download SVG, PNG or PDF.'],
+    notes: [
+      'EAN-13, UPC-A and EAN-8 check digits are calculated for you. If you type the full number, FileLynx checks that its last digit is correct.',
+      'Code 128 switches to its compact digit mode for long numbers automatically, which keeps the barcode narrower.',
+      'Retail barcodes (EAN/UPC) must use numbers assigned to your company by GS1 to be valid in shops; FileLynx draws the barcode, it does not issue numbers.',
+    ],
+    faq: [
+      { q: 'Which format should I use?', a: 'Code 128 for your own labels (any text). EAN-13 or UPC-A only for retail products with GS1-assigned numbers. EAN-8 for very small packages.' },
+      { q: 'Which file type is best for printing?', a: 'SVG or PDF. They are vector, so bars stay sharp at any size. Keep the white space on both sides; scanners need it.' },
+    ],
+    related: ['qr-generator', 'qr-reader'],
+  },
 };

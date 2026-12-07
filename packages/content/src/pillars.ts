@@ -137,16 +137,18 @@ export const PILLARS: Pillar[] = [
   {
     id: 'create',
     title: 'Create',
-    tag: 'QR codes, fonts',
+    tag: 'QR codes, barcodes, fonts',
     tiles: ['QR', 'WOFF'],
     status: 'live',
-    intro: 'Make QR codes that are checked by an independent reader before download, read codes from images, and package fonts for the web.',
+    intro: 'Make QR codes (classic or with your picture) and barcodes, each checked by an independent decoder before download, read codes from images, and package fonts for the web.',
     demo: [
       { from: 'QR', to: 'SVG', input: 'Wi-Fi details', output: 'wifi-qr.svg', note: 'Scan-checked before download' },
+      { from: 'QR', to: 'PNG', input: 'menu link + photo', output: 'menu-qr.png', note: 'Picture QR, two decoders agree' },
+      { from: 'TXT', to: 'SVG', input: '590123412345', output: 'ean-13.svg', note: 'Check digit added, scan-checked' },
       { from: 'TTF', to: 'WOFF', input: 'brand.ttf', output: 'brand.woff', note: 'Lossless web font' },
     ],
-    links: ['qr-generator', 'qr-reader', 'ttf-to-woff', 'sprite-to-gif'],
-    coming: ['Picture QR codes', 'Barcode generator', 'Signature maker', 'Invoice generator', 'Résumé builder'],
+    links: ['qr-generator', 'barcode-generator', 'qr-reader', 'ttf-to-woff', 'sprite-to-gif'],
+    coming: ['Camera scanning', 'Signature maker', 'Invoice generator', 'Résumé builder', 'Logo studio'],
     workspacePath: '/qr/generate',
   },
   {

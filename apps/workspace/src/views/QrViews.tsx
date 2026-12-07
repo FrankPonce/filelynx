@@ -16,6 +16,7 @@ import {
   type QrKind,
 } from '@filelynx/core';
 import { checkDesign, createMatrix, renderCanvas, renderPdf, renderSvg, validateRender, type ErrorCorrection } from '@filelynx/engines-browser/qr';
+import { pictureQrThatScans, type Rgba } from '@filelynx/engines-browser/qr-art';
 import { DropZone } from '../components/DropZone';
 import { Callout, ErrorCallout, Progress } from '../components/bits';
 import { downloadBlob } from '../lib/download';
@@ -88,23 +89,57 @@ export function QrGenerateView() {
   const [size, setSize] = useState(1024);
   const [logo, setLogo] = useState<{ bitmap: ImageBitmap; dataUrl: string } | null>(null);
   const [logoScale, setLogoScale] = useState(0.2);
+  const [style, setStyle] = useState<'classic' | 'picture'>('classic');
+  const [picture, setPicture] = useState<{ rgba: Rgba; url: string } | null>(null);
+  const [dot, setDot] = useState(0.4);
+  const [shape, setShape] = useState<'square' | 'round'>('square');
+  const [tone, setTone] = useState(0.5);
   const preview = useRef<HTMLCanvasElement>(null);
   const set = (k: string, v: string | boolean) => setForm((f) => ({ ...f, [k]: v }));
 
   const content = useMemo(() => payload(kind, form), [kind, form]);
-  const problems = useMemo(() => checkDesign({ foreground: fg, background: bg, margin, ecc, hasLogo: Boolean(logo), logoScale }), [fg, bg, margin, ecc, logo, logoScale]);
+  const pictureMode = style === 'picture';
+  const problems = useMemo(
+    () => checkDesign({ foreground: fg, background: bg, margin, ecc: pictureMode ? 'H' : ecc, hasLogo: !pictureMode && Boolean(logo), logoScale }),
+    [fg, bg, margin, ecc, logo, logoScale, pictureMode],
+  );
 
   const result = useMemo(() => {
     if (!content.ok || problems.length) return null;
+    if (pictureMode) {
+      if (!picture) return { matrix: null, canvas: null, scans: false, dotUsed: dot, raised: false, error: 'Add a picture to place behind the code.' as string | null };
+      try {
+        // Picture codes always use error correction H. The preview renders at a moderate
+        // size for speed; the PNG download is rendered and checked again at full size.
+        const matrix = createMatrix(content.text, 'H');
+        const dim = matrix.size + margin * 2;
+        const unit = Math.max(4, Math.min(12, Math.round(size / dim)));
+        const out = pictureQrThatScans(matrix, picture.rgba, { dot, margin, unit, dark: rgbOf(fg), light: rgbOf(bg), shape, tone }, content.text);
+        if (!out) return { matrix, canvas: null, scans: false, dotUsed: dot, raised: false, error: 'This picture is too busy to scan even with large dots. Try a calmer picture or more contrast.' as string | null };
+        return { matrix, canvas: toCanvas(out.image), scans: true, dotUsed: out.dot, raised: out.raised, error: null as string | null };
+      } catch (e) {
+        return { matrix: null, canvas: null, scans: false, dotUsed: dot, raised: false, error: e instanceof Error ? e.message : 'Could not create the code.' };
+      }
+    }
     try {
       const matrix = createMatrix(content.text, ecc);
       const canvas = renderCanvas(matrix, { text: content.text, ecc, margin, foreground: fg, background: bg, size, logo: logo?.bitmap ?? null, logoScale });
       const scans = validateRender(canvas, content.text);
-      return { matrix, canvas, scans, error: null as string | null };
+      return { matrix, canvas, scans, dotUsed: 1, raised: false, error: null as string | null };
     } catch (e) {
-      return { matrix: null, canvas: null, scans: false, error: e instanceof Error ? e.message : 'Could not create the code.' };
+      return { matrix: null, canvas: null, scans: false, dotUsed: 1, raised: false, error: e instanceof Error ? e.message : 'Could not create the code.' };
     }
-  }, [content, ecc, margin, fg, bg, size, logo, logoScale, problems]);
+  }, [content, ecc, margin, fg, bg, size, logo, logoScale, problems, pictureMode, picture, dot, shape, tone]);
+
+  /** Picture PNG at full size, verified again; falls back to the preview render if it cannot be. */
+  const downloadPicturePng = () => {
+    if (!content.ok || !picture || !result?.matrix) return;
+    const dim = result.matrix.size + margin * 2;
+    const unit = Math.max(4, Math.round(size / dim));
+    const full = pictureQrThatScans(result.matrix, picture.rgba, { dot: result.dotUsed, margin, unit, dark: rgbOf(fg), light: rgbOf(bg), shape, tone }, content.text);
+    const canvas = full ? toCanvas(full.image) : result.canvas;
+    void canvas?.convertToBlob({ type: 'image/png' }).then((b) => downloadBlob(b, `${fileStem}-picture.png`));
+  };
 
   useEffect(() => {
     const el = preview.current;
@@ -197,6 +232,76 @@ export function QrGenerateView() {
           <details className="disclosure" open>
             <summary>Design</summary>
             <div className="disclosure__body">
+              <div className="tabs" role="tablist" aria-label="Style">
+                {(
+                  [
+                    ['classic', 'Classic'],
+                    ['picture', 'Picture'],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button key={id} type="button" role="tab" aria-selected={style === id} className={`tabs__tab${style === id ? ' is-on' : ''}`} onClick={() => setStyle(id)} data-testid={`qr-style-${id}`}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {pictureMode ? (
+                <div className="qr__picture">
+                  <div className="field">
+                    <span className="field__label">Picture</span>
+                    <div className="logo-row">
+                      {picture ? <img src={picture.url} alt="Selected picture" className="logo-row__img" /> : null}
+                      <label className="btn btn--sm file-btn">
+                        <ImagePlus aria-hidden />
+                        {picture ? 'Change picture' : 'Add picture'}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="sr-only"
+                          data-testid="qr-picture"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = '';
+                            if (!file || file.size > 20 * 1024 * 1024) return;
+                            const bmp = await createImageBitmap(file);
+                            // Keep a modest working copy: the code samples it per module anyway.
+                            const s = Math.min(1, 800 / Math.max(bmp.width, bmp.height));
+                            const c = new OffscreenCanvas(Math.max(1, Math.round(bmp.width * s)), Math.max(1, Math.round(bmp.height * s)));
+                            const cx = c.getContext('2d')!;
+                            cx.drawImage(bmp, 0, 0, c.width, c.height);
+                            bmp.close();
+                            const id = cx.getImageData(0, 0, c.width, c.height);
+                            setPicture({ rgba: { data: id.data, width: c.width, height: c.height }, url: URL.createObjectURL(await c.convertToBlob({ type: 'image/png' })) });
+                          }}
+                        />
+                      </label>
+                    </div>
+                  </div>
+                  <div className="field">
+                    <label className="field__label" htmlFor="qr-dot">
+                      Dot size: {Math.round(dot * 100)}%
+                    </label>
+                    <input id="qr-dot" type="range" min={0.3} max={1} step={0.02} value={dot} onChange={(e) => setDot(Number(e.target.value))} />
+                    <p className="field__hint">Smaller dots show more of the picture. FileLynx enlarges them automatically if the code would not scan.</p>
+                  </div>
+                  <div className="field-row">
+                    <div className="field">
+                      <label className="field__label" htmlFor="qr-shape">
+                        Dot shape
+                      </label>
+                      <select id="qr-shape" className="select" value={shape} onChange={(e) => setShape(e.target.value as 'square' | 'round')}>
+                        <option value="square">Square</option>
+                        <option value="round">Round</option>
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label className="field__label" htmlFor="qr-tone">
+                        Contrast boost: {Math.round(tone * 100)}%
+                      </label>
+                      <input id="qr-tone" type="range" min={0} max={1} step={0.05} value={tone} onChange={(e) => setTone(Number(e.target.value))} />
+                    </div>
+                  </div>
+                </div>
+              ) : null}
               <div className="field-row">
                 <div className="field">
                   <label className="field__label" htmlFor="qr-fg">
@@ -222,7 +327,7 @@ export function QrGenerateView() {
                   <label className="field__label" htmlFor="qr-ecc">
                     Error correction
                   </label>
-                  <select id="qr-ecc" className="select" value={ecc} onChange={(e) => setEcc(e.target.value as ErrorCorrection)}>
+                  <select id="qr-ecc" className="select" value={pictureMode ? 'H' : ecc} disabled={pictureMode} onChange={(e) => setEcc(e.target.value as ErrorCorrection)}>
                     <option value="L">L — 7% (smallest)</option>
                     <option value="M">M — 15% (default)</option>
                     <option value="Q">Q — 25%</option>
@@ -242,6 +347,7 @@ export function QrGenerateView() {
                 </label>
                 <input id="qr-size" type="range" min={256} max={4096} step={128} value={size} onChange={(e) => setSize(Number(e.target.value))} />
               </div>
+              {pictureMode ? null : (
               <div className="field">
                 <span className="field__label">Logo (optional)</span>
                 {logo ? (
@@ -281,6 +387,7 @@ export function QrGenerateView() {
                   </label>
                 )}
               </div>
+              )}
             </div>
           </details>
         </div>
@@ -294,6 +401,7 @@ export function QrGenerateView() {
             result.scans ? (
               <p className="scan-ok" data-testid="scan-check">
                 <ShieldCheck aria-hidden /> Scan check passed — decoded independently and matched exactly.
+                {pictureMode ? ` Checked with two separate decoders${result.raised ? `; dots enlarged to ${Math.round(result.dotUsed * 100)}% so it scans reliably` : ''}.` : null}
               </p>
             ) : (
               <p className="scan-bad" data-testid="scan-check">
@@ -311,14 +419,21 @@ export function QrGenerateView() {
             </Callout>
           ) : null}
           <div className="qr__downloads">
-            <button type="button" className="btn btn--primary" disabled={!ready} data-testid="qr-png" onClick={() => result?.canvas && void result.canvas.convertToBlob({ type: 'image/png' }).then((b) => downloadBlob(b, `${fileStem}.png`))}>
+            <button
+              type="button"
+              className="btn btn--primary"
+              disabled={!ready}
+              data-testid="qr-png"
+              onClick={() => (pictureMode ? downloadPicturePng() : result?.canvas && void result.canvas.convertToBlob({ type: 'image/png' }).then((b) => downloadBlob(b, `${fileStem}.png`)))}
+            >
               <Download aria-hidden />
               PNG
             </button>
             <button
               type="button"
               className="btn"
-              disabled={!ready}
+              disabled={!ready || pictureMode}
+              title={pictureMode ? 'Picture QR codes are PNG only' : undefined}
               data-testid="qr-svg"
               onClick={() => content.ok && result?.matrix && downloadBlob(new Blob([renderSvg(result.matrix, { margin, foreground: fg, background: bg }, logo?.dataUrl, logoScale)], { type: 'image/svg+xml' }), `${fileStem}.svg`)}
             >
@@ -328,8 +443,8 @@ export function QrGenerateView() {
             <button
               type="button"
               className="btn"
-              disabled={!ready || Boolean(logo)}
-              title={logo ? 'PDF export does not include logos yet' : undefined}
+              disabled={!ready || Boolean(logo) || pictureMode}
+              title={pictureMode ? 'Picture QR codes are PNG only' : logo ? 'PDF export does not include logos yet' : undefined}
               onClick={() => result?.matrix && void renderPdf(result.matrix, { margin, foreground: fg, background: bg }).then((b) => downloadBlob(new Blob([b.slice().buffer as ArrayBuffer], { type: 'application/pdf' }), `${fileStem}.pdf`))}
             >
               <Download aria-hidden />
@@ -348,9 +463,36 @@ export function QrGenerateView() {
   );
 }
 
+function rgbOf(hex: string): [number, number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function toCanvas(img: Rgba): OffscreenCanvas {
+  const c = new OffscreenCanvas(img.width, img.height);
+  c.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), 0, 0);
+  return c;
+}
+
 /* ---------------------------------- Read ---------------------------------- */
 
+const SYMBOLOGY: Record<string, string> = {
+  'ean-13': 'EAN-13',
+  'ean-8': 'EAN-8',
+  'upc-a': 'UPC-A',
+  'upc-e': 'UPC-E',
+  'code-128': 'Code 128',
+  'code-39': 'Code 39',
+  'code-93': 'Code 93',
+  itf: 'ITF',
+  codabar: 'Codabar',
+  'data-matrix': 'Data Matrix',
+  'pdf-417': 'PDF417',
+  aztec: 'Aztec',
+};
+
 export function QrReadView() {
+  const [symbology, setSymbology] = useState('qr');
   const job = useJob();
   const [text, setText] = useState<string | null>(null);
   const [name, setName] = useState<string | null>(null);
@@ -372,28 +514,34 @@ export function QrReadView() {
     setRejected(null);
     setName(clean);
     const out = await job.run(getEdge('qr.decode')!, [{ id: 'qr', name: clean, formatId: d.formatId, blob: file }], {});
-    if (out?.[0]) setText(await out[0].blob.text());
+    if (out?.[0]) {
+      // The engine names the symbology in the file name suffix (-qr, -ean-13, -code-128…).
+      const known = ['qr-code', 'qr', ...Object.keys(SYMBOLOGY)].sort((a, b) => b.length - a.length);
+      setSymbology(known.find((k) => out[0]!.name.endsWith(`-${k}.txt`)) ?? 'qr');
+      setText(await out[0].blob.text());
+    }
   };
 
-  const info = text !== null ? classifyQrContent(text) : null;
+  const isQr = symbology === 'qr' || symbology === 'qr-code';
+  const info = text !== null ? (isQr ? classifyQrContent(text) : { kind: 'text' as const, summary: SYMBOLOGY[symbology] ?? symbology.toUpperCase() }) : null;
   const safeUrl = info?.kind === 'url' && text ? normalizeUrl(text) : null;
 
   return (
     <div className="view">
       <div className="view__intro">
         <p className="eyebrow">QR code</p>
-        <h1 className="view__title">Read a QR code</h1>
-        <p className="view__lede">Decode a QR code from a photo or screenshot. The content is shown as text first — nothing is opened automatically.</p>
+        <h1 className="view__title">Read a QR code or barcode</h1>
+        <p className="view__lede">Decode a QR code or a product barcode (EAN, UPC, Code 128 and more) from a photo or screenshot. The content is shown as text first; nothing opens automatically.</p>
       </div>
-      <DropZone onFiles={(f) => void add(f)} accept="image/*" multiple={false} title={name ? 'Drop another image' : 'Drop an image with a QR code'} compact={Boolean(name)} />
+      <DropZone onFiles={(f) => void add(f)} accept="image/*" multiple={false} title={name ? 'Drop another image' : 'Drop an image with a QR code or barcode'} compact={Boolean(name)} />
       {rejected ? <Callout tone="warning">{rejected}</Callout> : null}
-      {job.busy ? <Progress ratio={null} label="Looking for a QR code" /> : null}
+      {job.busy ? <Progress ratio={null} label="Looking for a code" /> : null}
       {job.view.error ? <ErrorCallout error={job.view.error} /> : null}
       {text !== null && info ? (
         <div className="decoded" data-testid="qr-result">
           <div className="decoded__head">
             <span className="chip chip--accent">{info.summary}</span>
-            <span className="muted small">from {name}</span>
+            <span className="muted small">{isQr ? 'QR code' : 'Barcode'} from {name}</span>
           </div>
           <pre className="decoded__text">{text}</pre>
           <div className="decoded__actions">

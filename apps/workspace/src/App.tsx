@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   ArrowLeftRight,
+  Barcode,
   Braces,
   CaseSensitive,
   Command as CommandIcon,
@@ -49,6 +50,7 @@ const PdfCompressView = lazy(() => import('./views/PdfEditViews').then((m) => ({
 const PdfWatermarkView = lazy(() => import('./views/PdfEditViews').then((m) => ({ default: m.PdfWatermarkView })));
 const PdfMetadataView = lazy(() => import('./views/PdfEditViews').then((m) => ({ default: m.PdfMetadataView })));
 const PdfSignView = lazy(() => import('./views/PdfEditViews').then((m) => ({ default: m.PdfSignView })));
+const BarcodeView = lazy(() => import('./views/BarcodeViews').then((m) => ({ default: m.BarcodeView })));
 const GifStudioView = lazy(() => import('./views/GifStudioView').then((m) => ({ default: m.GifStudioView })));
 const WordCounterView = lazy(() => import('./views/TextViews').then((m) => ({ default: m.WordCounterView })));
 const FancyTextView = lazy(() => import('./views/TextViews').then((m) => ({ default: m.FancyTextView })));
@@ -78,8 +80,9 @@ const NAV: NavItem[] = [
   { view: 'pdf-metadata', href: '/pdf/metadata', label: 'PDF metadata', icon: <Info />, group: 'PDF', keywords: ['metadata', 'title', 'author', 'properties', 'remove metadata'] },
   { view: 'convert', href: '/?from=pdf&to=jpeg', label: 'PDF to image', icon: <FileImage />, group: 'PDF', keywords: ['pdf to jpg', 'pdf to png', 'render'] },
   { view: 'convert', href: '/?from=pdf&to=txt', label: 'PDF to text', icon: <FileText />, group: 'PDF', keywords: ['extract text', 'txt'] },
-  { view: 'qr-generate', href: '/qr/generate', label: 'Create QR code', icon: <QrCode />, group: 'QR code', keywords: ['qr', 'generator', 'wifi', 'vcard', 'link'] },
-  { view: 'qr-read', href: '/qr/read', label: 'Read QR code', icon: <ScanLine />, group: 'QR code', keywords: ['scan', 'decode', 'reader'] },
+  { view: 'qr-generate', href: '/qr/generate', label: 'Create QR code', icon: <QrCode />, group: 'QR & barcodes', keywords: ['qr', 'generator', 'wifi', 'vcard', 'link', 'picture qr', 'custom qr', 'qr with image'] },
+  { view: 'barcode', href: '/barcode', label: 'Create barcode', icon: <Barcode />, group: 'QR & barcodes', keywords: ['barcode', 'ean', 'upc', 'code 128', 'ean-13', 'product barcode', 'label'] },
+  { view: 'qr-read', href: '/qr/read', label: 'Read QR or barcode', icon: <ScanLine />, group: 'QR & barcodes', keywords: ['scan', 'decode', 'reader', 'barcode reader', 'scan barcode', 'ean'] },
   { view: 'gif', href: '/gif?mode=images', label: 'GIF maker', icon: <Film />, group: 'GIF Studio', keywords: ['gif', 'animation', 'animated', 'make gif', 'images to gif'] },
   { view: 'gif', href: '/gif?mode=video', label: 'Video to GIF', icon: <Clapperboard />, group: 'GIF Studio', keywords: ['mp4 to gif', 'webm to gif', 'clip', 'video'] },
   { view: 'gif', href: '/gif?mode=edit', label: 'Edit a GIF', icon: <Repeat />, group: 'GIF Studio', keywords: ['reverse gif', 'gif speed', 'crop gif', 'resize gif', 'caption', 'split gif', 'gif frames'] },
@@ -141,8 +144,8 @@ export function App() {
       const intent = parseIntent(q);
       if (!intent) return [];
       const top = { boost: 100, keywords: [q.toLowerCase()] };
-      if (intent.kind === 'qr-make') return [{ id: 'intent:qr-make', title: 'Create a QR code', group: 'QR code', icon: <QrCode />, run: () => navigate('/qr/generate'), ...top }];
-      if (intent.kind === 'qr-read') return [{ id: 'intent:qr-read', title: 'Read a QR code from an image', group: 'QR code', icon: <ScanLine />, run: () => navigate('/qr/read'), ...top }];
+      if (intent.kind === 'qr-make') return [{ id: 'intent:qr-make', title: 'Create a QR code', group: 'QR & barcodes', icon: <QrCode />, run: () => navigate('/qr/generate'), ...top }];
+      if (intent.kind === 'qr-read') return [{ id: 'intent:qr-read', title: 'Read a QR code from an image', group: 'QR & barcodes', icon: <ScanLine />, run: () => navigate('/qr/read'), ...top }];
       if (intent.kind === 'gif') {
         const nav = NAV.find((n) => n.href === `/gif?mode=${intent.mode}`)!;
         return [{ id: `intent:gif:${intent.mode}`, title: nav.label, group: 'GIF Studio', icon: nav.icon, run: () => navigate(nav.href), ...top }];
@@ -248,6 +251,7 @@ export function App() {
             {view === 'pdf-watermark' ? <PdfWatermarkView /> : null}
             {view === 'pdf-metadata' ? <PdfMetadataView /> : null}
             {view === 'pdf-sign' ? <PdfSignView /> : null}
+            {view === 'barcode' ? <BarcodeView /> : null}
             {view === 'gif' ? <GifStudioView key={current} params={params} /> : null}
             {view === 'word-count' ? <WordCounterView focus="words" /> : null}
             {view === 'char-count' ? <WordCounterView focus="characters" /> : null}

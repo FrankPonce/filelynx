@@ -1955,3 +1955,136 @@ input[type='range'] {
   align-items: center;
   justify-content: space-between;
 }
+
+.barcode__preview {
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  padding: var(--s-5);
+  background: #fff;
+  border: var(--border-w) solid var(--border);
+}
+.barcode__preview img {
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.barcode__preview.is-empty {
+  background: var(--sunken);
+}
+.qr__picture {
+  display: grid;
+  gap: var(--s-3);
+}
+
+/* ---------------------------------------------------------------- Motion
+   One restrained system: things arrive, they do not bounce. Sections of a tool view rise
+   in with a short stagger when the view mounts; rows slide in as they are added; pictures
+   wait on a shimmering placeholder of their final size and fade in. All of it runs once,
+   on mount, and nothing here runs with reduced motion. */
+@keyframes ws-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes ws-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ws-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+@keyframes ws-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+.view > * {
+  animation: ws-rise 0.55s var(--ease-out) both;
+}
+.view > :nth-child(2) {
+  animation-delay: 0.05s;
+}
+.view > :nth-child(3) {
+  animation-delay: 0.1s;
+}
+.view > :nth-child(4) {
+  animation-delay: 0.15s;
+}
+.view > :nth-child(n + 5) {
+  animation-delay: 0.2s;
+}
+/* Inside a tool, the side panel follows the main column. */
+.tool--split > .tool__col--side {
+  animation: ws-rise 0.6s var(--ease-out) 0.12s both;
+}
+.qrow,
+.output,
+.olist li,
+.pagegrid__item,
+.fancy__row {
+  animation: ws-slide 0.4s var(--ease-out) both;
+}
+.pagegrid__item:nth-child(2) { animation-delay: 0.03s; }
+.pagegrid__item:nth-child(3) { animation-delay: 0.06s; }
+.pagegrid__item:nth-child(4) { animation-delay: 0.09s; }
+.pagegrid__item:nth-child(5) { animation-delay: 0.12s; }
+.pagegrid__item:nth-child(n + 6) { animation-delay: 0.15s; }
+.fancy__row:nth-child(2) { animation-delay: 0.02s; }
+.fancy__row:nth-child(3) { animation-delay: 0.04s; }
+.fancy__row:nth-child(4) { animation-delay: 0.06s; }
+.fancy__row:nth-child(n + 5) { animation-delay: 0.08s; }
+/* Placeholders keep the final size, so nothing jumps when the picture arrives. */
+.pdfthumb:empty,
+span.output__thumb {
+  background: linear-gradient(90deg, var(--sunken) 0 40%, var(--surface) 50%, var(--sunken) 60% 100%) 0 0 / 300% 100%;
+  animation: ws-shimmer 1.4s linear infinite;
+}
+.pdfthumb__canvas,
+img.output__thumb,
+.olist__img,
+.gif__out,
+.gif__frame,
+.signstage__sig,
+.barcode__preview img,
+.qr__preview canvas {
+  animation: ws-fade 0.45s var(--ease-out) both;
+}
+/* First load: the tool rail settles in group by group. */
+.rail__group {
+  animation: ws-slide 0.45s var(--ease-out) both;
+}
+.rail__group:nth-child(2) { animation-delay: 0.04s; }
+.rail__group:nth-child(3) { animation-delay: 0.08s; }
+.rail__group:nth-child(4) { animation-delay: 0.12s; }
+.rail__group:nth-child(n + 5) { animation-delay: 0.16s; }
+@media (prefers-reduced-motion: reduce) {
+  .view > *,
+  .tool--split > .tool__col--side,
+  .qrow,
+  .output,
+  .olist li,
+  .pagegrid__item,
+  .fancy__row,
+  .pdfthumb__canvas,
+  img.output__thumb,
+  .olist__img,
+  .gif__out,
+  .gif__frame,
+  .signstage__sig,
+  .barcode__preview img,
+  .qr__preview canvas,
+  .rail__group,
+  .pdfthumb:empty,
+  span.output__thumb {
+    animation: none;
+  }
+}

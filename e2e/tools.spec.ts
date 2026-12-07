@@ -223,3 +223,44 @@ test.describe('PDF editing', () => {
     expect(xobjects).toBeTruthy();
   });
 });
+
+test.describe('QR and barcodes', () => {
+  const rgbaOf = async (png: Buffer) => {
+    const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    return { data: new Uint8ClampedArray(data), width: info.width, height: info.height };
+  };
+
+  test('picture QR code: downloads a PNG that two decoders read', async ({ page }) => {
+    const { scansBoth } = await import('../packages/engines-browser/src/qr-art.ts');
+    await page.goto('/qr/generate');
+    await page.locator('input[type=url]').fill('https://filelynx.app/');
+    await page.getByTestId('qr-style-picture').click();
+    await page.getByTestId('qr-picture').setInputFiles(fixture('image/alpha-gradient.png'));
+    await expect(page.getByTestId('scan-check')).toContainText('two separate decoders', { timeout: 20_000 });
+    const out = await download(page, () => page.getByTestId('qr-png').click());
+    expect(out.name).toMatch(/picture\.png$/);
+    expect(scansBoth(await rgbaOf(out.bytes), 'https://filelynx.app/')).toBe(true);
+  });
+
+  test('barcode generator: EAN-13 with the check digit, read back by ZXing', async ({ page }) => {
+    const { zxingDecode } = await import('../packages/engines-browser/src/qr-art.ts');
+    await page.goto('/barcode');
+    await page.getByTestId('bc-ean13').click();
+    await page.locator('#bc-value').fill('590123412345');
+    await expect(page.getByTestId('bc-check')).toContainText('5901234123457');
+    const out = await download(page, () => page.getByTestId('bc-png').click());
+    expect(zxingDecode(await rgbaOf(out.bytes))?.text).toBe('5901234123457');
+    const svg = await download(page, () => page.getByTestId('bc-svg').click());
+    expect(svg.bytes.toString('utf8')).toContain('<svg');
+  });
+
+  test('reader identifies a barcode and its digits', async ({ page }) => {
+    const { encodeBarcode, barcodeRaster } = await import('../packages/engines-browser/src/barcode.ts');
+    const r = barcodeRaster(encodeBarcode('ean13', '400638133393'), 4, 120);
+    const png = await sharp(Buffer.from(r.data), { raw: { width: r.width, height: r.height, channels: 4 } }).png().toBuffer();
+    await page.goto('/qr/read');
+    await page.locator('input[type=file]').setInputFiles({ name: 'product.png', mimeType: 'image/png', buffer: png });
+    await expect(page.getByTestId('qr-result')).toContainText('EAN-13', { timeout: 20_000 });
+    await expect(page.getByTestId('qr-result')).toContainText('4006381333931');
+  });
+});

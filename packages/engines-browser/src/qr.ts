@@ -28,6 +28,8 @@ export interface QrDesign {
 export interface QrMatrix {
   size: number;
   get(x: number, y: number): boolean;
+  /** Finder, separator, timing, alignment and format/version modules: these must stay solid. */
+  isFunction(x: number, y: number): boolean;
 }
 
 export function createMatrix(text: string, ecc: ErrorCorrection): QrMatrix {
@@ -44,7 +46,8 @@ export function createMatrix(text: string, ecc: ErrorCorrection): QrMatrix {
     );
   }
   const { size, data } = qr.modules;
-  return { size, get: (x, y) => data[y * size + x] === 1 };
+  const reserved = (qr.modules as unknown as { reservedBit: Uint8Array }).reservedBit;
+  return { size, get: (x, y) => data[y * size + x] === 1, isFunction: (x, y) => reserved[y * size + x] === 1 };
 }
 
 /* ---------------- colour checks ---------------- */
@@ -229,11 +232,24 @@ export const qrDecodeAdapter: AdapterFn = async (_edge, inputs, options, ctx) =>
       c.fillStyle = '#ffffff';
       c.fillRect(0, 0, w, h);
       c.drawImage(decoded.source, 0, 0, w, h);
-      const text = decodeImageData(c.getImageData(0, 0, w, h).data, w, h);
+      const pixels = c.getImageData(0, 0, w, h).data;
+      let text = decodeImageData(pixels, w, h);
+      let format = 'qr';
+      if (text === null) {
+        // Not a QR code jsQR can find: try ZXing, which also reads EAN, UPC, Code 128,
+        // Code 39, ITF, Data Matrix, PDF417, Aztec… Loaded only when needed.
+        const { zxingDecode } = await import('./qr-art.js');
+        const z = zxingDecode({ data: pixels, width: w, height: h });
+        if (z) {
+          text = z.text;
+          format = z.format.toLowerCase().replace(/_/g, '-');
+        }
+      }
       if (text !== null) {
         return [
           {
-            name: outputName(input.name, canonicalExtension('txt'), '-qr'),
+            // The suffix names the symbology, e.g. -qr or -ean-13; the reader shows it.
+            name: outputName(input.name, canonicalExtension('txt'), `-${format}`),
             formatId: 'txt',
             mime: 'text/plain',
             bytes: new TextEncoder().encode(text),
@@ -245,5 +261,5 @@ export const qrDecodeAdapter: AdapterFn = async (_edge, inputs, options, ctx) =>
   } finally {
     decoded.close();
   }
-  throw new ConversionError('no_qr_found', 'No QR code was found in this image.');
+  throw new ConversionError('no_qr_found', 'No QR code or barcode was found in this image.');
 };
