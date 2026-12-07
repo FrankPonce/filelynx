@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowLeftRight,
   Barcode,
@@ -7,6 +7,12 @@ import {
   Command as CommandIcon,
   Film,
   Clapperboard,
+  AudioLines,
+  Music,
+  Video,
+  Crop,
+  ListOrdered,
+  RotateCw,
   Repeat,
   FileImage,
   FileStack,
@@ -36,7 +42,9 @@ import { navigate, useRoute, type ViewId } from './lib/router';
 import { RuntimeContext } from './lib/runtime';
 import { conversionCommands, parseIntent } from './lib/intent';
 import { getFormat, type CapabilityId } from '@filelynx/core';
-import { clearAll } from './lib/store';
+import { clearAll, useQueue } from './lib/store';
+import { ActivityDock, type DockExtra } from './components/ActivityDock';
+import { SlotContext, clearFinished, useActivities, type Slot } from './lib/activity';
 import { ConvertView } from './views/ConvertView';
 
 // Tool views load on demand so the converter's first paint doesn't carry PDF.js or QR code.
@@ -50,6 +58,9 @@ const PdfCompressView = lazy(() => import('./views/PdfEditViews').then((m) => ({
 const PdfWatermarkView = lazy(() => import('./views/PdfEditViews').then((m) => ({ default: m.PdfWatermarkView })));
 const PdfMetadataView = lazy(() => import('./views/PdfEditViews').then((m) => ({ default: m.PdfMetadataView })));
 const PdfSignView = lazy(() => import('./views/PdfEditViews').then((m) => ({ default: m.PdfSignView })));
+const PdfRotateView = lazy(() => import('./views/PdfPageViews').then((m) => ({ default: m.PdfRotateView })));
+const PdfPageNumbersView = lazy(() => import('./views/PdfPageViews').then((m) => ({ default: m.PdfPageNumbersView })));
+const PdfCropView = lazy(() => import('./views/PdfPageViews').then((m) => ({ default: m.PdfCropView })));
 const BarcodeView = lazy(() => import('./views/BarcodeViews').then((m) => ({ default: m.BarcodeView })));
 const GifStudioView = lazy(() => import('./views/GifStudioView').then((m) => ({ default: m.GifStudioView })));
 const WordCounterView = lazy(() => import('./views/TextViews').then((m) => ({ default: m.WordCounterView })));
@@ -70,10 +81,17 @@ const NAV: NavItem[] = [
   { view: 'convert', href: '/', label: 'Convert anything', icon: <ArrowLeftRight />, group: 'General', keywords: ['convert', 'png', 'jpg', 'webp', 'avif', 'csv', 'json', 'yaml', 'svg', 'tiff', 'heic'] },
   { view: 'convert', href: '/?preset=compress', label: 'Compress images', icon: <Minimize2 />, group: 'Images', keywords: ['compress', 'smaller', 'kb', 'optimize'] },
   { view: 'convert', href: '/?preset=resize', label: 'Resize images', icon: <Scaling />, group: 'Images', keywords: ['resize', 'scale', 'dimensions'] },
+  { view: 'convert', href: '/?from=mov&to=mp4', label: 'Video converter', icon: <Video />, group: 'Video & audio', keywords: ['mov to mp4', 'webm to mp4', 'mp4 to webm', 'convert video'] },
+  { view: 'convert', href: '/?from=mp4&to=mp4', label: 'Compress video', icon: <Minimize2 />, group: 'Video & audio', keywords: ['compress video', 'smaller video', 'trim video', 'resize video', 'mute video', 'remove audio'] },
+  { view: 'convert', href: '/?from=mp4&to=mp3', label: 'Video to MP3', icon: <Music />, group: 'Video & audio', keywords: ['extract audio', 'mp4 to mp3', 'video to audio', 'rip audio'] },
+  { view: 'convert', href: '/?from=wav&to=mp3', label: 'Audio converter', icon: <AudioLines />, group: 'Video & audio', keywords: ['wav to mp3', 'mp3 to wav', 'ogg', 'm4a', 'convert audio'] },
   { view: 'images-to-pdf', href: '/images-to-pdf', label: 'Images to PDF', icon: <Images />, group: 'PDF', keywords: ['jpg to pdf', 'png to pdf', 'photos'] },
   { view: 'pdf-merge', href: '/pdf/merge', label: 'Merge PDFs', icon: <FileStack />, group: 'PDF', keywords: ['merge', 'combine', 'join'] },
   { view: 'pdf-split', href: '/pdf/split', label: 'Split PDF', icon: <Scissors />, group: 'PDF', keywords: ['split', 'separate', 'pages'] },
   { view: 'pdf-organize', href: '/pdf/organize', label: 'Organize pages', icon: <LayoutGrid />, group: 'PDF', keywords: ['reorder', 'rearrange', 'move', 'rotate', 'delete', 'extract', 'pages'] },
+  { view: 'pdf-rotate', href: '/pdf/rotate', label: 'Rotate PDF', icon: <RotateCw />, group: 'PDF', keywords: ['rotate pdf', 'turn pages', 'sideways', 'upside down', 'landscape'] },
+  { view: 'pdf-page-numbers', href: '/pdf/page-numbers', label: 'Add page numbers', icon: <ListOrdered />, group: 'PDF', keywords: ['page numbers', 'number pages', 'pagination', 'page x of y'] },
+  { view: 'pdf-crop', href: '/pdf/crop', label: 'Crop PDF', icon: <Crop />, group: 'PDF', keywords: ['crop pdf', 'trim margins', 'cut edges', 'white space'] },
   { view: 'pdf-compress', href: '/pdf/compress', label: 'Compress PDF', icon: <Minimize2 />, group: 'PDF', keywords: ['compress pdf', 'reduce pdf size', 'smaller pdf', 'shrink pdf'] },
   { view: 'pdf-sign', href: '/pdf/sign', label: 'Sign PDF', icon: <Signature />, group: 'PDF', keywords: ['sign', 'signature', 'esign', 'sign document'] },
   { view: 'pdf-watermark', href: '/pdf/watermark', label: 'Watermark PDF', icon: <Stamp />, group: 'PDF', keywords: ['watermark', 'confidential', 'draft', 'stamp'] },
@@ -94,7 +112,7 @@ const NAV: NavItem[] = [
 ];
 
 export function App() {
-  const { view, params } = useRoute();
+  const { view } = useRoute();
   const theme = useTheme();
   const [palette, setPalette] = useState(false);
   const [runtime, setRuntime] = useState<RuntimeCapabilities | null>(null);
@@ -116,6 +134,28 @@ export function App() {
   }, []);
 
   const current = location.pathname + location.search;
+  // Tools that are busy (or finished but unseen) stay mounted, hidden, when the user moves on,
+  // so their work continues; the dock lists them. Convert and GIF Studio get one slot per
+  // address (their settings live in the URL); other tools one slot each.
+  const slotKey = view === 'convert' || view === 'gif' ? current : view;
+  // Stable identity: tools read it through context, so a new object every render would re-run their effects.
+  const currentSlot = useMemo<Slot>(() => ({ key: slotKey, href: current, view }), [slotKey, current, view]);
+  const activities = useActivities();
+  useEffect(() => clearFinished(currentSlot.key), [currentSlot.key]);
+  const slots = useMemo(() => {
+    const out: Slot[] = [];
+    for (const a of activities) if (a.slot.key !== currentSlot.key && !out.some((x) => x.key === a.slot.key)) out.push(a.slot);
+    return [...out, currentSlot];
+  }, [activities, currentSlot]);
+  const labelFor = useCallback((slot: Slot) => NAV.find((n) => n.href === slot.href)?.label ?? NAV.find((n) => n.view === slot.view)?.label ?? 'Tool', []);
+  const queueItems = useQueue((q) => q.items);
+  const queueExtra = useMemo<DockExtra[]>(() => {
+    if (view === 'convert') return [];
+    const busy = queueItems.filter((i) => i.state === 'processing' || i.state === 'validating' || i.requested);
+    if (!busy.length) return [];
+    const ratio = busy.length === 1 ? (busy[0]!.progress?.ratio ?? null) : null;
+    return [{ id: 'convert-queue', href: '/', label: 'Convert', detail: `${busy.length} file${busy.length === 1 ? '' : 's'} converting`, ratio, running: true }];
+  }, [queueItems, view]);
   const activeHref = NAV.find((n) => n.href === current)?.href ?? NAV.find((n) => n.view === view)?.href;
 
   const commands: Command[] = useMemo(() => {
@@ -186,7 +226,7 @@ export function App() {
             <span className="topbar__divider" aria-hidden />
             <span className="topbar__product">Workspace</span>
           </div>
-          <button type="button" className="topbar__search" onClick={() => setPalette(true)} aria-label="Search tools (Ctrl+K)">
+          <button type="button" className="topbar__search" onClick={() => setPalette(true)} aria-keyshortcuts="Control+K Meta+K">
             <CommandIcon aria-hidden />
             <span>Search tools…</span>
             <kbd className="kbd">{isMac ? '⌘' : 'Ctrl'} K</kbd>
@@ -239,30 +279,86 @@ export function App() {
         </nav>
 
         <main id="main" className="main" tabIndex={-1}>
-          {view === 'convert' ? <ConvertView key={current} params={params} /> : null}
-          <Suspense fallback={<ViewSkeleton />}>
-            {view === 'pdf-merge' ? <PdfMergeView /> : null}
-            {view === 'pdf-split' ? <PdfSplitView /> : null}
-            {view === 'pdf-organize' ? <PdfOrganizeView /> : null}
-            {view === 'images-to-pdf' ? <ImagesToPdfView /> : null}
-            {view === 'qr-generate' ? <QrGenerateView /> : null}
-            {view === 'qr-read' ? <QrReadView /> : null}
-            {view === 'pdf-compress' ? <PdfCompressView /> : null}
-            {view === 'pdf-watermark' ? <PdfWatermarkView /> : null}
-            {view === 'pdf-metadata' ? <PdfMetadataView /> : null}
-            {view === 'pdf-sign' ? <PdfSignView /> : null}
-            {view === 'barcode' ? <BarcodeView /> : null}
-            {view === 'gif' ? <GifStudioView key={current} params={params} /> : null}
-            {view === 'word-count' ? <WordCounterView focus="words" /> : null}
-            {view === 'char-count' ? <WordCounterView focus="characters" /> : null}
-            {view === 'fancy-text' ? <FancyTextView /> : null}
-          </Suspense>
+          {slots.map((slot) => (
+            <ViewSlot key={slot.key} slot={slot} hidden={slot.key !== currentSlot.key}>
+              {renderView(slot)}
+            </ViewSlot>
+          ))}
         </main>
       </div>
+      <ActivityDock currentKey={currentSlot.key} labelFor={labelFor} extra={queueExtra} />
       <div className="sr-only" aria-live="polite" aria-atomic="true" ref={mountAnnouncer} />
       <CommandPalette open={palette} onClose={() => setPalette(false)} commands={commands} dynamic={intentCommands} />
     </RuntimeContext.Provider>
   );
+}
+
+/** One tool instance. Hidden slots pause their audio and video so nothing plays out of sight. */
+function ViewSlot({ slot, hidden, children }: { slot: Slot; hidden: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (hidden) ref.current?.querySelectorAll('video, audio').forEach((m) => (m as HTMLMediaElement).pause());
+  }, [hidden]);
+  return (
+    <SlotContext.Provider value={slot}>
+      <div ref={ref} className="viewslot" hidden={hidden}>
+        <Suspense fallback={<ViewSkeleton />}>{children}</Suspense>
+      </div>
+    </SlotContext.Provider>
+  );
+}
+
+// One params object per address, so a tool's "react to the link" effects run once per
+// navigation rather than on every re-render (which would undo the user's own choices).
+const paramsCache = new Map<string, URLSearchParams>();
+function paramsFor(href: string): URLSearchParams {
+  let p = paramsCache.get(href);
+  if (!p) paramsCache.set(href, (p = new URL(href, location.origin).searchParams));
+  return p;
+}
+
+function renderView(slot: Slot): ReactNode {
+  const params = paramsFor(slot.href);
+  switch (slot.view) {
+    case 'convert':
+      return <ConvertView params={params} />;
+    case 'pdf-merge':
+      return <PdfMergeView />;
+    case 'pdf-split':
+      return <PdfSplitView />;
+    case 'pdf-organize':
+      return <PdfOrganizeView />;
+    case 'images-to-pdf':
+      return <ImagesToPdfView />;
+    case 'qr-generate':
+      return <QrGenerateView />;
+    case 'qr-read':
+      return <QrReadView />;
+    case 'pdf-compress':
+      return <PdfCompressView />;
+    case 'pdf-watermark':
+      return <PdfWatermarkView />;
+    case 'pdf-metadata':
+      return <PdfMetadataView />;
+    case 'pdf-rotate':
+      return <PdfRotateView />;
+    case 'pdf-page-numbers':
+      return <PdfPageNumbersView />;
+    case 'pdf-crop':
+      return <PdfCropView />;
+    case 'pdf-sign':
+      return <PdfSignView />;
+    case 'barcode':
+      return <BarcodeView />;
+    case 'gif':
+      return <GifStudioView params={params} />;
+    case 'word-count':
+      return <WordCounterView focus="words" />;
+    case 'char-count':
+      return <WordCounterView focus="characters" />;
+    case 'fancy-text':
+      return <FancyTextView />;
+  }
 }
 
 /** Placeholder while a tool's code loads: the shape of a tool page, no spinner (the lynx loader is for running jobs). */

@@ -2,7 +2,8 @@
 
 Instructions for AI coding agents (and humans) working in this repository. Read this before
 changing anything. The product context is in [README.md](README.md); current state in
-[docs/STATUS.md](docs/STATUS.md).
+[docs/STATUS.md](docs/STATUS.md); the agreed to-do list in [docs/BACKLOG.md](docs/BACKLOG.md) (keep it
+current: tick items only when implemented, tested and deployed).
 
 ## Hard rules
 

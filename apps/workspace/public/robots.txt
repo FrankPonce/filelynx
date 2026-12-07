@@ -1,3 +1,4 @@
-# The workspace is a private processing app. Nothing here should be indexed.
+# Crawlers and AI agents may open the workspace. It is an app, not content, so pages
+# carry `noindex` to keep them out of search results; the public site is filelynx.app.
 User-agent: *
-Disallow: /
+Allow: /

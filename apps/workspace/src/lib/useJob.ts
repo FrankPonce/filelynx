@@ -4,6 +4,7 @@ import { parseOptions, type ConversionEdge, type SerializedError } from '@filely
 import { JobFailed, runJob, type RunInput } from '@filelynx/engines-browser';
 import type { OutputLike } from '../components/OutputList';
 import { announce } from './announce';
+import { useActivity } from './activity';
 
 export type JobStatus = 'idle' | 'running' | 'validating' | 'done' | 'failed' | 'cancelled';
 
@@ -72,5 +73,9 @@ export function useJob() {
   const cancel = useCallback(() => ctrl.current?.abort(), []);
   const reset = useCallback(() => setView(IDLE), []);
 
-  return { view, run, cancel, reset, busy: view.status === 'running' || view.status === 'validating' };
+  const busy = view.status === 'running' || view.status === 'validating';
+  // Keeps the tool alive and listed in the dock while it works, if the user switches tools.
+  useActivity(busy ? 'running' : view.status === 'done' ? 'done' : view.status === 'failed' ? 'failed' : 'idle', view.progress?.ratio ?? null, view.status === 'validating' ? 'Checking the result' : view.progress?.label);
+
+  return { view, run, cancel, reset, busy };
 }

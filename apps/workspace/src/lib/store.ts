@@ -51,6 +51,8 @@ export interface QueueItem {
   elapsedMs: number | null;
   /** Target that produced the current outputs. */
   doneTargetId: string | null;
+  /** Target plus the settings that produced the current outputs; a different key means they are stale. */
+  doneKey: string | null;
 }
 
 export interface QueueState {
@@ -132,6 +134,7 @@ export async function addFiles(files: Iterable<File>, device: 'desktop' | 'mobil
     outputs: [],
     elapsedMs: null,
     doneTargetId: null,
+    doneKey: null,
   }));
   set((s) => ({ ...s, items: [...s.items, ...newItems] }));
   for (const item of newItems) void inspect(item.id);
@@ -200,9 +203,16 @@ export function optionsFor(schemaId: string): Record<string, unknown> {
   return state.options[schemaId] ?? {};
 }
 
+/** Identifies a run: the target and the user's settings for its final step. */
+export function runKey(target: Target): string {
+  const final = target.edges[target.edges.length - 1]!;
+  return `${target.id}|${JSON.stringify(optionsFor(final.optionsSchemaId))}`;
+}
+
 /* ---------------- running ---------------- */
 
-const HEAVY = new Set(['raster', 'svg-raster', 'pdf-render', 'pdf-text', 'image-pdf', 'pdf-lib']);
+// Heavy jobs run one at a time: big decode buffers, WASM codecs, or (media) a whole file in memory plus encoders.
+const HEAVY = new Set(['raster', 'svg-raster', 'pdf-render', 'pdf-text', 'image-pdf', 'pdf-lib', 'media', 'vectorize', 'archive']);
 
 function running(): QueueItem[] {
   return state.items.filter((i) => i.state === 'processing' || i.state === 'validating');
@@ -212,7 +222,7 @@ export function requestRun(id: string, targetId: string) {
   patch(id, () => ({ requested: true, targetOverride: targetId }));
   const item = state.items.find((i) => i.id === id);
   if (item && (item.state === 'completed' || item.state === 'failed' || item.state === 'cancelled')) {
-    move(id, 'ready', { error: null, outputs: [], progress: null, elapsedMs: null, doneTargetId: null });
+    move(id, 'ready', { error: null, outputs: [], progress: null, elapsedMs: null, doneTargetId: null, doneKey: null });
   }
   schedule();
 }
@@ -304,7 +314,7 @@ async function execute(id: string, target: Target) {
       }
     }
     if (state.items.find((i) => i.id === id)?.state === 'processing') move(id, 'validating');
-    move(id, 'completed', { outputs: produced, elapsedMs: Math.round(performance.now() - started), progress: null, doneTargetId: target.id });
+    move(id, 'completed', { outputs: produced, elapsedMs: Math.round(performance.now() - started), progress: null, doneTargetId: target.id, doneKey: runKey(target) });
     announce(`${item.name} converted to ${getFormat(target.to)?.label ?? target.to}.`);
   } catch (err) {
     const error = err instanceof JobFailed ? err.error : { code: 'internal' as const, message: 'The conversion failed.', hint: 'Try again.' };

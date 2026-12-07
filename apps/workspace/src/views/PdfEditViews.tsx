@@ -10,7 +10,7 @@ import { useJob } from '../lib/useJob';
 import { JobStatusBlock, ToolHeader, acceptPdfs, type PdfFile } from './PdfViews';
 
 /** Shared intake: one PDF, with rejection messages. */
-function usePdfIntake() {
+export function usePdfIntake() {
   const [pdf, setPdf] = useState<PdfFile | null>(null);
   const [rejected, setRejected] = useState<string[]>([]);
   const add = async (files: File[]) => {
@@ -21,7 +21,7 @@ function usePdfIntake() {
   return { pdf, setPdf, rejected, add };
 }
 
-function Intake({ add, rejected }: { add: (f: File[]) => Promise<void>; rejected: string[] }) {
+export function Intake({ add, rejected }: { add: (f: File[]) => Promise<void>; rejected: string[] }) {
   return (
     <>
       <DropZone onFiles={(f) => void add(f)} accept="application/pdf,.pdf" multiple={false} title="Drop a PDF here" />
@@ -30,7 +30,7 @@ function Intake({ add, rejected }: { add: (f: File[]) => Promise<void>; rejected
   );
 }
 
-function FileLine({ pdf, onReset }: { pdf: PdfFile; onReset: () => void }) {
+export function FileLine({ pdf, onReset }: { pdf: PdfFile; onReset: () => void }) {
   return (
     <div className="pdfedit__file">
       <span className="fmt">PDF</span>

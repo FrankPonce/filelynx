@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { PDFDocument, PDFName } from 'pdf-lib';
+import { PDFDocument, PDFName, decodePDFRawStream, type PDFRawStream } from 'pdf-lib';
 import { unzipSync } from 'fflate';
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages', 'test-fixtures', 'generated');
@@ -254,6 +254,63 @@ test.describe('PDF editing', () => {
     const doc = await PDFDocument.load(out.bytes);
     const xobjects = doc.getPage(0).node.Resources()?.lookup(PDFName.of('XObject'));
     expect(xobjects).toBeTruthy();
+  });
+  test('page numbers: bottom-right "1 / 3" style, cover skipped', async ({ page }) => {
+    await page.goto('/pdf/page-numbers');
+    await upload(page, 'pdf/three-pages.pdf');
+    await page.getByRole('radio', { name: 'Bottom right' }).click();
+    await page.getByTestId('number-format').getByRole('radio', { name: '1 / 3' }).click();
+    await page.getByText('Skip the cover page').click();
+    await expect(page.getByTestId('number-preview').locator('.pagestage__num')).toHaveText('2 / 3');
+    await page.getByTestId('run-tool').click();
+    const out = await download(page, () => page.getByTestId('download').click());
+    expect(out.name).toMatch(/-numbered\.pdf$/);
+    const doc = await PDFDocument.load(out.bytes);
+    expect(doc.getPageCount()).toBe(3);
+    const content = (i: number) => {
+      const c = doc.getPage(i).node.Contents();
+      const streams = c ? ('asArray' in c ? c.asArray().map((r) => doc.context.lookup(r)) : [c]) : [];
+      return streams.map((st) => Buffer.from(decodePDFRawStream(st as PDFRawStream).decode()).toString('latin1')).join('\n');
+    };
+    // Helvetica text is written hex-encoded: numbers on pages 2 and 3, the cover untouched.
+    const hex = (t: string) => Buffer.from(t, 'latin1').toString('hex').toUpperCase();
+    expect(content(0)).not.toContain(hex('1 / 3'));
+    expect(content(1)).toContain(hex('2 / 3'));
+    expect(content(2)).toContain(hex('3 / 3'));
+  });
+
+  test('crop: trims the visible area without deleting content', async ({ page }) => {
+    await page.goto('/pdf/crop');
+    await upload(page, 'pdf/three-pages.pdf');
+    await expect(page.getByTestId('crop-preview')).toBeVisible();
+    await page.locator('#crop-all').fill('20');
+    await page.getByTestId('run-tool').click();
+    const out = await download(page, () => page.getByTestId('download').click());
+    const doc = await PDFDocument.load(out.bytes);
+    const mm = 72 / 25.4;
+    for (const p of doc.getPages()) {
+      const box = p.getCropBox();
+      expect(box.x).toBeCloseTo(20 * mm, 0);
+      expect(box.y).toBeCloseTo(20 * mm, 0);
+      expect(p.getMediaBox().width).toBeGreaterThan(box.width);
+    }
+  });
+
+  test('rotate: two PDFs, turned independently', async ({ page }) => {
+    await page.goto('/pdf/rotate');
+    await page.locator('input[type=file]').setInputFiles([fixture('pdf/three-pages.pdf'), fixture('pdf/three-pages.pdf')]);
+    await expect(page.getByTestId('rot-card')).toHaveCount(2);
+    await page.getByTestId('rotate-all-right').click();
+    const second = page.getByTestId('rot-card').nth(1);
+    await second.getByRole('button', { name: /right$/ }).click();
+    await expect(second).toContainText('Upside down');
+    await page.getByTestId('run-tool').click();
+    await expect(page.getByRole('button', { name: 'Download all (.zip)' })).toBeVisible({ timeout: 30_000 });
+    const out = await download(page, () => page.getByRole('button', { name: 'Download all (.zip)' }).click());
+    const files = Object.values(unzipSync(new Uint8Array(out.bytes)));
+    expect(files).toHaveLength(2);
+    const angles = await Promise.all(files.map(async (b) => (await PDFDocument.load(b)).getPage(0).getRotation().angle));
+    expect(angles.sort()).toEqual([180, 90]);
   });
 });
 

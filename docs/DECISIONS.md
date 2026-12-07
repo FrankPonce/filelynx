@@ -54,7 +54,7 @@ Newest first within each section.
 | Topic | Current default |
 | --- | --- |
 | Ads | `PUBLIC_AD_PROVIDER=off`; only `house` is implemented. Any network throws at build until approved (needs consent banner and CSP change). Never on the workspace. |
-| AI training crawlers | **Decided (founder, 2026-12-06): allowed.** robots.txt allows all; Cloudflare "Bot Preference Sync" is off so robots.txt stays as written in `robots.txt.ts`. |
+| AI crawlers and agents | **Decided (founder, 2026-12-06, widened 2026-12-07): full access.** The public robots.txt allows `*` and lists the main AI crawlers explicitly; Cloudflare "Bot Preference Sync" is off so robots.txt stays as written in `robots.txt.ts`. The workspace allows crawling too but sends `noindex` (it is an app shell, not content). |
 | HEIC | Native decode only (Safari). Bundled libheif needs a legal decision (LGPL-3.0 + HEVC patents). |
 | Pricing | Free now; Pro and Desktop "not on sale". No prices invented. |
 | Donations | Not a donation button: Finnish law restricts public money collection for businesses. A "Supporter Pass" sold through Creem is the proposed alternative. |

@@ -2603,30 +2603,24 @@ input[type='range'].clipplayer__volume {
 /* The playhead: a clear white line you can grab (wide invisible hit area) to peek. */
 .trim__head {
   background: var(--text);
-  width: 3px;
-  margin-left: -1.5px;
+  width: 2px;
+  margin-left: -1px;
   z-index: 2;
   pointer-events: auto;
   cursor: grab;
   touch-action: none;
+  transition: width var(--dur-fast) var(--ease), margin var(--dur-fast) var(--ease);
 }
+/* No knob: a slim line, with an invisible wider strip so it is still easy to grab. */
 .trim__head::before {
   content: '';
   position: absolute;
   inset: -4px -9px;
 }
-.trim__head::after {
-  /* A small knob on top so it reads as something you can drag. */
-  content: '';
-  position: absolute;
-  top: -5px;
-  left: 50%;
-  width: 11px;
-  height: 11px;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: var(--text);
-  box-shadow: 0 0 0 2px var(--bg);
+.trim__head:hover,
+.trim__head.is-dragging {
+  width: 3px;
+  margin-left: -1.5px;
 }
 .trim__head.is-dragging {
   cursor: grabbing;
@@ -2637,3 +2631,429 @@ input[type='range'].clipplayer__volume {
 }
 
 
+
+/* Video → GIF: frame-limit warning with one-click fixes, shown before capture. */
+.clipwarn {
+  display: grid;
+  gap: var(--s-3);
+}
+
+/* ---------------------------------------------------------------- Background work dock */
+.viewslot[hidden] {
+  display: none;
+}
+.dock {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  width: min(320px, calc(100vw - 32px));
+  border: var(--border-w) solid var(--glass-edge);
+  background: var(--grain), var(--glass-sheen), var(--glass-tint-strong);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 24px 60px rgb(0 0 0 / 0.5);
+  animation: ws-rise 0.35s var(--ease-out) both;
+}
+.dock__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  padding: var(--s-3) var(--s-4);
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-14);
+  font-weight: 650;
+  cursor: pointer;
+}
+.dock__summary {
+  flex: 1;
+  text-align: left;
+}
+.dock__chev {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--dur) var(--ease);
+}
+.dock:not(.is-open) .dock__chev {
+  transform: rotate(180deg);
+}
+.dock__dot {
+  width: 8px;
+  height: 8px;
+  background: var(--muted);
+}
+.dock__dot.is-running {
+  background: var(--text);
+  animation: dock-pulse 1.4s ease-in-out infinite;
+}
+@keyframes dock-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+.dock__list {
+  margin: 0;
+  padding: 0 0 var(--s-2);
+  list-style: none;
+  border-top: var(--border-w) solid var(--glass-edge);
+}
+.dock__item {
+  display: flex;
+  align-items: center;
+}
+.dock__link {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: var(--s-3) var(--s-4);
+  color: var(--text);
+  text-decoration: none;
+}
+.dock__link:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.dock__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-14);
+  font-weight: 650;
+}
+.dock__label svg {
+  width: 14px;
+  height: 14px;
+}
+.dock__detail {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-12);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dock__bar {
+  position: relative;
+  display: block;
+  height: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text) 15%, transparent);
+}
+.dock__bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--text);
+  transition: width 0.3s var(--ease);
+}
+.dock__bar.is-indeterminate i {
+  width: 35%;
+  animation: progress-slide 1.2s ease-in-out infinite;
+}
+.dock__x {
+  margin-right: var(--s-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock,
+  .dock__dot.is-running,
+  .dock__bar.is-indeterminate i {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- PDF page tools */
+.pagestage {
+  position: relative;
+  /* The whole page stays in view (numbers sit at the bottom edge): height ≈ 62 vh for A4. */
+  width: min(100%, 420px, calc(62vh * 0.707));
+  container-type: inline-size;
+  line-height: 0;
+}
+.pagestage .pdfthumb {
+  max-width: none;
+}
+/* Live page-number preview, positioned like the engine places it (margin in page units). */
+.pagestage__num {
+  position: absolute;
+  color: #1a1a1a;
+  font-family: Helvetica, Arial, sans-serif;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  outline: 1px dashed rgb(0 0 0 / 0.35);
+  outline-offset: 3px;
+}
+.pagestage__num--top-left,
+.pagestage__num--top-center,
+.pagestage__num--top-right {
+  top: var(--m);
+}
+.pagestage__num--bottom-left,
+.pagestage__num--bottom-center,
+.pagestage__num--bottom-right {
+  bottom: var(--m);
+}
+.pagestage__num--top-left,
+.pagestage__num--bottom-left {
+  left: var(--m);
+}
+.pagestage__num--top-right,
+.pagestage__num--bottom-right {
+  right: var(--m);
+}
+.pagestage__num--top-center,
+.pagestage__num--bottom-center {
+  left: 50%;
+  translate: -50% 0;
+}
+
+/* Position picker: a small page with six targets. */
+.pospick {
+  position: relative;
+  width: 96px;
+  aspect-ratio: 210 / 297;
+  border: var(--border-w) solid var(--border-strong);
+  background: var(--surface);
+}
+.pospick__lines {
+  position: absolute;
+  inset: 26% 18%;
+  background: repeating-linear-gradient(to bottom, var(--border) 0 2px, transparent 2px 9px);
+}
+.pospick__spot {
+  position: absolute;
+  width: 20px;
+  height: 10px;
+  padding: 0;
+  border: var(--border-w) solid var(--border-strong);
+  background: transparent;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.pospick__spot:hover {
+  border-color: var(--text);
+}
+.pospick__spot.is-on {
+  border-color: var(--text);
+  background: var(--text);
+}
+.pospick__spot--top-left,
+.pospick__spot--top-center,
+.pospick__spot--top-right {
+  top: 6px;
+}
+.pospick__spot--bottom-left,
+.pospick__spot--bottom-center,
+.pospick__spot--bottom-right {
+  bottom: 6px;
+}
+.pospick__spot--top-left,
+.pospick__spot--bottom-left {
+  left: 6px;
+}
+.pospick__spot--top-right,
+.pospick__spot--bottom-right {
+  right: 6px;
+}
+.pospick__spot--top-center,
+.pospick__spot--bottom-center {
+  left: 50%;
+  translate: -50% 0;
+}
+.check--field {
+  align-self: end;
+  padding-bottom: 10px;
+}
+
+/* Crop: the kept area, the cut-off area shaded, four draggable edges. */
+.pagestage--crop {
+  overflow: hidden;
+  touch-action: none;
+}
+.cropbox {
+  position: absolute;
+  outline: 1px dashed #000;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.55);
+  transition: none;
+}
+.cropbox__edge {
+  position: absolute;
+  z-index: 1;
+}
+.cropbox__edge::after {
+  content: '';
+  position: absolute;
+  background: #000;
+  box-shadow: 0 0 0 1px #fff;
+}
+.cropbox__edge--top,
+.cropbox__edge--bottom {
+  left: 0;
+  right: 0;
+  height: 16px;
+  cursor: ns-resize;
+}
+.cropbox__edge--top {
+  top: -8px;
+}
+.cropbox__edge--bottom {
+  bottom: -8px;
+}
+.cropbox__edge--left,
+.cropbox__edge--right {
+  top: 0;
+  bottom: 0;
+  width: 16px;
+  cursor: ew-resize;
+}
+.cropbox__edge--left {
+  left: -8px;
+}
+.cropbox__edge--right {
+  right: -8px;
+}
+.cropbox__edge--top::after,
+.cropbox__edge--bottom::after {
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  height: 4px;
+  translate: -50% -50%;
+}
+.cropbox__edge--left::after,
+.cropbox__edge--right::after {
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 28px;
+  translate: -50% -50%;
+}
+.cropbox__edge:focus-visible {
+  outline: 2px solid var(--focus);
+}
+.cropsides {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-areas: '. top .' 'left page right' '. bottom .';
+  gap: var(--s-2);
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.cropsides legend {
+  margin-bottom: var(--s-2);
+}
+.cropsides__f {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cropsides__f .input {
+  min-width: 0;
+}
+.cropsides__f--top {
+  grid-area: top;
+}
+.cropsides__f--right {
+  grid-area: right;
+}
+.cropsides__f--bottom {
+  grid-area: bottom;
+}
+.cropsides__f--left {
+  grid-area: left;
+}
+.cropsides__tag {
+  color: var(--muted);
+  font-size: var(--text-12);
+  font-weight: 700;
+}
+.cropsides__page {
+  grid-area: page;
+  justify-self: center;
+  width: 34px;
+  aspect-ratio: 210 / 297;
+  border: var(--border-w) dashed var(--border-strong);
+}
+.cropsides__link {
+  justify-self: start;
+}
+
+/* Rotate: one card per PDF; the first page turns as you click. */
+.rotbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+.rotbar .field__label {
+  margin: 0 var(--s-2) 0 0;
+}
+.rotgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rotcard {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border: var(--border-w) solid var(--border);
+  background: var(--surface);
+  animation: ws-rise 0.35s var(--ease-out) both;
+}
+.rotcard__stage {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--sunken);
+}
+.rotcard__page {
+  width: 68%;
+  transition: transform 0.45s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+.rotcard__page .pdfthumb {
+  max-width: none;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
+}
+.rotcard__err {
+  color: var(--danger);
+  font-size: var(--text-12);
+}
+.rotcard__name {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--text-14);
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rotcard__turn {
+  margin: 0;
+}
+.rotcard__tools {
+  display: flex;
+  gap: var(--s-1);
+}
+.rotcard__tools .btn--ghost {
+  margin-left: auto;
+}
+.rotpages {
+  display: grid;
+  gap: var(--s-3);
+  max-width: 420px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rotcard,
+  .rotcard__page {
+    animation: none;
+    transition: none;
+  }
+}

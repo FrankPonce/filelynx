@@ -49,9 +49,15 @@ export const LIMITS: Record<LimitsId, Record<DeviceClass, Limits>> = {
   },
 };
 
+/**
+ * Queued files are references to files on disk, read one at a time when processed (heavy
+ * jobs never run in parallel), so the queue total is a sanity bound, not a memory budget.
+ * It must stay above every per-format input limit, or a single allowed file (a 500 MB
+ * video) would be refused by the queue: a test enforces that.
+ */
 export const BATCH_LIMITS: Record<DeviceClass, { maxFiles: number; maxTotalBytes: number; maxZipBytes: number }> = {
-  desktop: { maxFiles: 20, maxTotalBytes: 100 * MiB, maxZipBytes: 200 * MiB },
-  mobile: { maxFiles: 10, maxTotalBytes: 30 * MiB, maxZipBytes: 60 * MiB },
+  desktop: { maxFiles: 20, maxTotalBytes: 1024 * MiB, maxZipBytes: 200 * MiB },
+  mobile: { maxFiles: 10, maxTotalBytes: 240 * MiB, maxZipBytes: 60 * MiB },
 };
 
 /** Concurrency defaults (spec §4.2). */

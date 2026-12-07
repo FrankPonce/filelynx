@@ -7,7 +7,7 @@ import { OptionsPanel } from '../components/OptionsPanel';
 import { OutputList } from '../components/OutputList';
 import { Callout, ErrorCallout, FormatBadge, Progress, StateChip, Warnings, formatMs } from '../components/bits';
 import { downloadZip } from '../lib/download';
-import { LOSS_LABEL, explainTarget, targetById, targetLabel, targetsFor, useRuntime, type Target } from '../lib/runtime';
+import { LOSS_LABEL, explainTarget, targetLabel, targetsFor, useRuntime, type Target } from '../lib/runtime';
 import {
   addFiles,
   cancel,
@@ -15,6 +15,7 @@ import {
   getState,
   optionsFor,
   removeItem,
+  runKey,
   reorder,
   requestRun,
   reuseOutput,
@@ -35,7 +36,9 @@ function resolveTarget(item: QueueItem, targets: Target[], batchTarget: string |
   }
   if (batchTarget) {
     const t = targets.find((x) => x.to === batchTarget && x.final.from !== x.final.to) ?? targets.find((x) => x.to === batchTarget);
-    if (t) return t;
+    // A file that cannot become the chosen format is left for the user to decide, never
+    // silently converted to something else.
+    return t ?? null;
   }
   return targets[0] ?? null;
 }
@@ -53,7 +56,8 @@ export function ConvertView({ params }: { params: URLSearchParams }) {
   // Deep links from the public site: ?from=pdf&to=jpeg preselects the target.
   useEffect(() => {
     const to = params.get('to');
-    if (to && getFormat(to) && !getState().batchTarget) setBatchTarget(to);
+    // An explicit link (from the public site or a tool) always wins over an earlier choice.
+    if (to && getFormat(to)) setBatchTarget(to);
   }, [params]);
 
   const rows = useMemo(
@@ -75,7 +79,7 @@ export function ConvertView({ params }: { params: URLSearchParams }) {
   const focusTarget = focus?.target ?? null;
   const focusEdge = focusTarget?.final ?? null;
   const explained = focusTarget ? explainTarget(focusTarget) : null;
-  const runnable = rows.filter((r) => r.target && (r.item.state === 'ready' || r.item.state === 'failed' || r.item.state === 'cancelled' || (r.item.state === 'completed' && r.item.doneTargetId !== r.target.id)));
+  const runnable = rows.filter((r) => r.target && (r.item.state === 'ready' || r.item.state === 'failed' || r.item.state === 'cancelled' || (r.item.state === 'completed' && r.item.doneKey !== runKey(r.target))));
   const outputs = items.flatMap((i) => i.outputs);
   const busy = items.some((i) => i.state === 'processing' || i.state === 'validating' || i.requested);
 
@@ -251,9 +255,10 @@ export function ConvertView({ params }: { params: URLSearchParams }) {
 function QueueRow({ item, targets, target, selected, onSelect, first, last }: { item: QueueItem; targets: Target[]; target: Target | null; selected: boolean; onSelect: () => void; first: boolean; last: boolean }) {
   const active = item.state === 'processing' || item.state === 'validating';
   const dims = item.detection?.image && item.detection.image.width ? `${item.detection.image.width} × ${item.detection.image.height}` : null;
-  const doneTarget = targetById(item.doneTargetId);
-  // A finished row whose target has since changed is ready to run again; its old results stay visible.
-  const stale = item.state === 'completed' && target !== null && doneTarget?.id !== target.id;
+  // A finished row whose target or settings have since changed is ready to run again; its old results stay visible.
+  const stale = item.state === 'completed' && target !== null && item.doneKey !== runKey(target);
+  const batchTarget = useQueue((s) => s.batchTarget);
+  const incompatible = !target && targets.length > 0 && batchTarget !== null;
   const unsupported = item.state !== 'queued' && item.state !== 'inspecting' && targets.length === 0;
   const fmt = item.formatId ? getFormat(item.formatId) : null;
 
@@ -284,6 +289,11 @@ function QueueRow({ item, targets, target, selected, onSelect, first, last }: { 
                 onChange={(e) => setOverride(item.id, e.target.value)}
                 data-testid="target-select"
               >
+                {incompatible ? (
+                  <option value="" disabled>
+                    Can’t become {getFormat(batchTarget)?.label ?? batchTarget}: pick a format
+                  </option>
+                ) : null}
                 {targets.map((t) => (
                   <option key={t.id} value={t.id}>
                     {targetLabel(t)}
@@ -381,6 +391,9 @@ function introFor(preset: string | null, from: string | null, to: string | null)
   }
   const f = from ? getFormat(from) : undefined;
   const t = to ? getFormat(to) : undefined;
+  if (f && t && from === to && f.category === 'video') {
+    return { eyebrow: 'Video', title: 'Compress video', lede: 'Make videos smaller, shorter, lower resolution or silent. MP4, MOV and WebM; everything stays in this tab.', drop: 'Drop videos here', accept: 'video/*,.mp4,.mov,.webm', generic: false };
+  }
   if (f && t) {
     const accept = [...f.extensions.map((e) => `.${e}`), ...f.mime].join(',');
     return { eyebrow: 'Convert', title: `${f.label} to ${t.label}`, lede: `Drop ${f.label} files and they convert to ${t.label} in this tab. Nothing is uploaded.`, drop: `Drop ${f.label} files here`, accept, generic: false };

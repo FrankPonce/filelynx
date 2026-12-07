@@ -90,6 +90,7 @@ export function DropZone({ onFiles, accept, multiple = true, title = 'Drop files
           type="file"
           className="sr-only"
           tabIndex={-1}
+          aria-label={title}
           accept={accept}
           multiple={multiple}
           data-testid="file-input"

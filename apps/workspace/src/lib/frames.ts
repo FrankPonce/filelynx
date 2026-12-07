@@ -125,16 +125,57 @@ function once(el: HTMLMediaElement, ev: string, timeoutMs = 8000): Promise<void>
 }
 
 /** Sample frames by seeking: exact timestamps, independent of playback speed. */
+/** The capture times framesFromVideo uses: one every 1/fps from start, stopping before end. */
+export function captureTimes(start: number, end: number, fps: number): number[] {
+  const times: number[] = [];
+  const step = 1 / fps;
+  for (let t = start; t < end - 1e-6; t += step) times.push(t);
+  return times;
+}
+
+export interface ClipPlan {
+  frames: number;
+  width: number;
+  height: number;
+  /** Over the frame-count or memory limit: capture would fail at the end, so do not start. */
+  over: boolean;
+  /** Highest frame rate (1–30) that fits this clip length, or 0 if none does. */
+  maxFps: number;
+  /** Longest clip (seconds, one decimal) that fits at this frame rate. */
+  maxLength: number;
+}
+
+/** Checks a video clip against the GIF limits before any frame is captured. */
+export function planClip(
+  video: { width: number; height: number },
+  clip: { start: number; end: number; fps: number; maxSide: number },
+  limits: { maxFrames: number; maxTotalPixels: number },
+): ClipPlan {
+  const { width, height } = fitInside(video.width, video.height, clip.maxSide);
+  const fits = (start: number, end: number, fps: number) => {
+    const n = captureTimes(start, end, fps).length;
+    return n <= limits.maxFrames && n * width * height <= limits.maxTotalPixels;
+  };
+  const frames = captureTimes(clip.start, clip.end, clip.fps).length;
+  let maxFps = 0;
+  for (let f = 30; f >= 1; f--) if (fits(clip.start, clip.end, f)) {
+    maxFps = f;
+    break;
+  }
+  const perSecond = Math.min(limits.maxFrames, Math.floor(limits.maxTotalPixels / (width * height)));
+  let maxLength = Math.floor((perSecond / clip.fps) * 10) / 10;
+  while (maxLength > 0.1 && !fits(clip.start, clip.start + maxLength, clip.fps)) maxLength = Math.round((maxLength - 0.1) * 10) / 10;
+  return { frames, width, height, over: !fits(clip.start, clip.end, clip.fps), maxFps, maxLength };
+}
+
 export async function framesFromVideo(
   video: HTMLVideoElement,
   opts: { start: number; end: number; fps: number; maxSide: number; signal?: AbortSignal; onProgress?: (r: number) => void },
 ): Promise<{ width: number; height: number; frames: RawFrame[] }> {
   const { width, height } = fitInside(video.videoWidth, video.videoHeight, opts.maxSide);
   const { ctx } = canvas2d(width, height);
-  const step = 1 / opts.fps;
   const delay = Math.round(1000 / opts.fps / 10) * 10;
-  const times: number[] = [];
-  for (let t = opts.start; t < opts.end - 1e-6; t += step) times.push(t);
+  const times = captureTimes(opts.start, opts.end, opts.fps);
   const frames: RawFrame[] = [];
   for (let i = 0; i < times.length; i++) {
     if (opts.signal?.aborted) throw new DOMException('Cancelled', 'AbortError');

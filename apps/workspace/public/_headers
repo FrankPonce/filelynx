@@ -8,7 +8,7 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=(), browsing-topics=()
-  X-Robots-Tag: noindex, nofollow
+  X-Robots-Tag: noindex
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
 
 /assets/*

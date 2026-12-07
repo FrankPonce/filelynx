@@ -343,6 +343,32 @@ The bar is "everything they do that is relevant, on-device, in a calmer UI". ✅
 - **Desktop app:** the same design, native FFmpeg/LibreOffice, large files, folder batches, tray,
   offline.
 
+## Proposals under review (received 2026-12-07)
+
+Forwarded audits and research. Recorded here so they are not lost; nothing below is built
+unless it passes the principles above and, where noted, a founder decision.
+
+- **Local AI tools (highest demand):** background removal (IS-Net / BiRefNet, ONNX Runtime
+  Web), OCR and searchable PDFs (Tesseract.js), transcription and subtitles (Whisper via
+  Transformers.js), grammar checking (Harper), vocal separation (Demucs ONNX), upscaling
+  (Real-ESRGAN). Shared model manager: WebGPU or WASM, download on first use with the size
+  shown first, cached locally. **Each model's licence must allow commercial use before it
+  ships**; several popular weights are non-commercial.
+- **Cloud fallbacks** (Cloudflare Workers AI / Images free tiers): only with explicit consent
+  before any upload, server-side quotas and Turnstile. Never in the local workspace by default.
+  *Founder decision: any cloud processing.*
+- **Accounts and tiers** (guest / free account / Pro, daily HD-export allowances): needs a
+  backend and payments. *Founder decision; paid infrastructure.*
+- **FileLynx for agents:** a portable Node runtime and CLI reusing `packages/core`, an Agent
+  Skill, then a local MCP server. Large project; blocked on the licence question (PolyForm
+  Noncommercial forbids the commercial agent use it targets). *Founder decision: licence.*
+- **AdSense readiness:** a Guides section of original, measured articles; a provider-neutral
+  ad slot on the public site only (never the workspace); consent management; ads.txt.
+  Adsterra rejected (intrusive formats, trust risk). *Founder decision: network, publisher ID.*
+- **Workspace → guide links:** a "Learn more" link on every tool, generated from the registry.
+- **Cross-browser testing:** Firefox and WebKit Playwright projects and mobile viewports, with
+  graceful messages where a codec is missing.
+
 ## Monetisation (decisions pending)
 
 - **Ads:** a workspace banner is wanted. Plan:

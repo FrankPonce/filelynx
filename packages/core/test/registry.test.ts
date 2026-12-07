@@ -123,3 +123,13 @@ describe('routing', () => {
     expect(findRoute('pdf', 'docx')).toBeNull();
   });
 });
+
+describe('queue limits', () => {
+  it('never refuse a single file that its own format limit allows', async () => {
+    const { BATCH_LIMITS, LIMITS } = await import('../src/limits.js');
+    for (const device of ['desktop', 'mobile'] as const) {
+      const biggest = Math.max(...Object.values(LIMITS).map((l) => l[device].maxInputBytes));
+      expect(BATCH_LIMITS[device].maxTotalBytes).toBeGreaterThanOrEqual(biggest);
+    }
+  });
+});

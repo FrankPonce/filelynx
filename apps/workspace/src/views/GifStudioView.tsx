@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { GifSession, GifTaskError, type GifInfo } from '@filelynx/engines-browser/gif';
+import { GIF_LIMITS, GifSession, GifTaskError, type GifInfo } from '@filelynx/engines-browser/gif';
 import { DropZone } from '../components/DropZone';
 import { Loader } from '../components/Loader';
 import { Callout, Progress } from '../components/bits';
 import { announce } from '../lib/announce';
-import { framesFromImages, framesFromVideo, imageToRgba, openVideo, type VideoMeta } from '../lib/frames';
+import { useActivity } from '../lib/activity';
+import { framesFromImages, framesFromVideo, imageToRgba, openVideo, planClip, type VideoMeta } from '../lib/frames';
 import { GifEditor, NumberField, defaults } from './GifEditor';
 import { Segmented } from '../components/Segmented';
 import { TrimBar } from '../components/TrimBar';
@@ -39,6 +40,15 @@ export function GifStudioView({ params }: { params: URLSearchParams }) {
   const [sprite, setSprite] = useState<{ file: File; cols: number; rows: number; count: number; delay: number } | null>(null);
 
   const mobile = runtime?.device === 'mobile';
+  const limits = mobile ? GIF_LIMITS.mobile : GIF_LIMITS.desktop;
+  // Capturing a long clip takes a while: keep running (and show in the dock) if the user wanders off.
+  useActivity(
+    stage.kind === 'loading' ? 'running' : stage.kind === 'ready' ? 'done' : stage.kind === 'error' ? 'failed' : 'idle',
+    stage.kind === 'loading' ? stage.ratio : null,
+    stage.kind === 'loading' ? stage.label : undefined,
+  );
+  // Checked live, before capture: a clip over the limits would only fail after every frame was read.
+  const plan = video ? planClip({ width: video.meta.width, height: video.meta.height }, clip, limits) : null;
   useEffect(() => {
     session.current = new GifSession(mobile);
     return () => session.current?.dispose();
@@ -97,7 +107,7 @@ export function GifStudioView({ params }: { params: URLSearchParams }) {
   };
 
   const extractVideo = async () => {
-    if (!video) return;
+    if (!video || plan?.over) return;
     const gs = session.current!;
     const ctrl = new AbortController();
     cancelRef.current = () => ctrl.abort();
@@ -260,7 +270,9 @@ export function GifStudioView({ params }: { params: URLSearchParams }) {
                 Frame rate: {clip.fps} fps
               </label>
               <input id="clip-fps" type="range" min={5} max={30} value={clip.fps} onChange={(e) => setClip((c) => ({ ...c, fps: Number(e.target.value) }))} />
-              <p className="field__hint">{Math.ceil((clip.end - clip.start) * clip.fps)} frames. 10–15 fps keeps GIFs small and smooth.</p>
+              <p className="field__hint" data-testid="clip-frames">
+                {plan?.frames ?? 0} of up to {limits.maxFrames} frames. 10–15 fps keeps GIFs small and smooth.
+              </p>
             </div>
             <Segmented
               label="Size (longest side)"
@@ -273,7 +285,31 @@ export function GifStudioView({ params }: { params: URLSearchParams }) {
                 { value: 800, label: '800 px', title: 'Extra large' },
               ]}
             />
-            <button type="button" className="btn btn--primary" onClick={() => void extractVideo()}>
+            {plan?.over ? (
+              <div className="clipwarn" data-testid="clip-too-long">
+                <Callout tone="warning" title={`${plan.frames} frames is too many for one GIF here`}>
+                  {plan.frames > limits.maxFrames ? `The limit is ${limits.maxFrames} frames` : 'At this size the frames would not fit in memory'}. Pick one:
+                </Callout>
+                <div className="btn-row">
+                  {plan.maxFps >= 5 ? (
+                    <button type="button" className="btn btn--sm" onClick={() => setClip((c) => ({ ...c, fps: plan.maxFps }))}>
+                      Use {plan.maxFps} fps
+                    </button>
+                  ) : null}
+                  {plan.maxLength >= 0.5 ? (
+                    <button type="button" className="btn btn--sm" onClick={() => setClip((c) => ({ ...c, end: Math.round((c.start + plan.maxLength) * 10) / 10 }))}>
+                      Shorten to {plan.maxLength.toFixed(1)} s
+                    </button>
+                  ) : null}
+                  {clip.maxSide > 320 && plan.frames <= limits.maxFrames ? (
+                    <button type="button" className="btn btn--sm" onClick={() => setClip((c) => ({ ...c, maxSide: c.maxSide > 640 ? 640 : c.maxSide > 480 ? 480 : 320 }))}>
+                      Make it smaller
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
+            <button type="button" className="btn btn--primary" disabled={!!plan?.over} onClick={() => void extractVideo()}>
               Capture frames
             </button>
             <button type="button" className="btn btn--ghost btn--sm" onClick={reset}>
