@@ -115,10 +115,18 @@ pre {
 
 /* ---------- buttons ---------- */
 
+/* Every button is acrylic: frosted glass over whatever is behind it, with a faint grain, the
+   top-left sheen and a hairline light edge. Primary buttons are the inverse glass (frosted
+   light on the dark theme, frosted dark on the light theme) so the main action keeps its
+   contrast. Note the prefixed backdrop-filter comes first: the minifier keeps only the last
+   of a prefixed/unprefixed pair. */
 .btn {
-  --btn-bg: var(--elevated);
+  --btn-bg: var(--glass-tint);
   --btn-fg: var(--text);
-  --btn-border: var(--border);
+  --btn-border: color-mix(in srgb, var(--text) 22%, transparent);
+  --btn-grain: var(--grain);
+  --btn-sheen: var(--glass-sheen);
+  --btn-highlight: var(--glass-highlight);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -127,7 +135,10 @@ pre {
   padding: 0 var(--s-4);
   border: var(--border-w) solid var(--btn-border);
   border-radius: var(--radius-md);
-  background: var(--btn-bg);
+  background: var(--btn-grain), var(--btn-sheen), var(--btn-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  box-shadow: inset 0 1px 0 var(--btn-highlight);
   color: var(--btn-fg);
   font-size: var(--text-14);
   font-weight: 500;
@@ -140,11 +151,12 @@ pre {
     background var(--dur) var(--ease),
     border-color var(--dur) var(--ease),
     color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
     transform var(--dur-fast) var(--ease);
 }
 .btn:hover {
-  --btn-border: var(--border-strong);
-  --btn-bg: color-mix(in srgb, var(--elevated) 85%, var(--text) 6%);
+  --btn-border: var(--text);
+  --btn-bg: color-mix(in srgb, var(--text) 10%, var(--glass-tint));
 }
 .btn:active {
   transform: translateY(0.5px);
@@ -160,34 +172,36 @@ pre {
   height: 16px;
   flex: none;
 }
-.btn--primary {
-  --btn-bg: var(--accent);
+.btn--primary,
+.btn--accent {
+  --btn-bg: var(--glass-inv-tint);
   --btn-fg: var(--accent-ink);
-  --btn-border: var(--accent);
+  --btn-border: var(--glass-inv-edge);
+  --btn-grain: var(--grain-inv);
+  --btn-sheen: var(--glass-inv-sheen);
+  --btn-highlight: var(--glass-inv-highlight);
   font-weight: 650;
 }
-.btn--primary:hover {
-  --btn-bg: var(--accent-strong);
-  --btn-border: var(--accent-strong);
-}
-.btn--accent {
-  --btn-bg: var(--accent);
-  --btn-fg: var(--accent-ink);
-  --btn-border: var(--accent);
-  font-weight: 600;
-}
+.btn--primary:hover,
 .btn--accent:hover {
-  --btn-bg: var(--accent-strong);
+  --btn-bg: var(--glass-inv-tint-hover);
   --btn-border: var(--accent-strong);
 }
+/* Ghost buttons (icon buttons, menus) stay clear until hovered, then frost over. */
 .btn--ghost {
   --btn-bg: transparent;
   --btn-border: transparent;
+  --btn-highlight: transparent;
+  --btn-grain: none;
+  --btn-sheen: none;
   color: var(--muted);
 }
 .btn--ghost:hover {
-  --btn-bg: var(--accent-soft);
-  --btn-border: transparent;
+  --btn-bg: var(--glass-tint);
+  --btn-border: color-mix(in srgb, var(--text) 16%, transparent);
+  --btn-grain: var(--grain);
+  --btn-sheen: var(--glass-sheen);
+  --btn-highlight: var(--glass-highlight);
   color: var(--text);
 }
 .btn--lg {

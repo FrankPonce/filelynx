@@ -43,6 +43,8 @@ export type ActionId =
   | 'pdf.watermark'
   | 'pdf.metadata'
   | 'pdf.sign'
+  | 'pdf.page-numbers'
+  | 'pdf.crop'
   | 'media.convert'
   | 'media.transform'
   | 'pdf.to-image'
@@ -61,7 +63,9 @@ export type CapabilityId =
   | 'encode:avif'
   | 'offscreen-canvas'
   /** WebCodecs audio + video encoders/decoders (all media edges). */
-  | 'webcodecs';
+  | 'webcodecs'
+  /** An AAC audio encoder (M4A output). Chrome on Windows/macOS and Safari have one; Linux Chrome and Firefox do not. */
+  | 'encode:aac';
 
 export type LimitsId = 'image' | 'pdf' | 'data' | 'qr' | 'office' | 'archive' | 'media';
 
@@ -252,7 +256,7 @@ function buildMediaEdges(): ConversionEdge[] {
         fixtureIds: [MEDIA_FIXTURE[from]!],
         inputs: 'single',
         outputs: 'single',
-        capabilities: ['webcodecs'],
+        capabilities: to === 'm4a' ? ['webcodecs', 'encode:aac'] : ['webcodecs'],
         preserves: notes.preserves,
         discards: notes.discards,
         ...(SEO_MEDIA.has(`${from}-${to}`) ? { seoSlug: mediaSlug(from, to) } : {}),
@@ -462,6 +466,42 @@ export const EDGES: readonly ConversionEdge[] = [
     outputs: 'single',
     preserves: ['All pages and content'],
     discards: ['The metadata you change or remove', 'Digital signatures become invalid'],
+  },
+  {
+    ...base,
+    id: 'pdf.page-numbers',
+    from: 'pdf',
+    to: 'pdf',
+    action: 'pdf.page-numbers',
+    adapter: 'pdf-lib',
+    thread: 'worker',
+    status: 'verified',
+    loss: 'lossless',
+    optionsSchemaId: 'pdf-page-numbers',
+    limitsId: 'pdf',
+    fixtureIds: ['pdf/three-pages.pdf'],
+    inputs: 'single',
+    outputs: 'single',
+    preserves: ['All page content, with page numbers drawn on top'],
+    discards: ['Digital signatures become invalid'],
+  },
+  {
+    ...base,
+    id: 'pdf.crop',
+    from: 'pdf',
+    to: 'pdf',
+    action: 'pdf.crop',
+    adapter: 'pdf-lib',
+    thread: 'worker',
+    status: 'verified',
+    loss: 'lossless',
+    optionsSchemaId: 'pdf-crop',
+    limitsId: 'pdf',
+    fixtureIds: ['pdf/three-pages.pdf'],
+    inputs: 'single',
+    outputs: 'single',
+    preserves: ['Everything inside the crop; the cropped-off area is hidden, not deleted, so it can be restored'],
+    discards: ['The visible area outside the crop', 'Digital signatures become invalid'],
   },
   {
     ...base,

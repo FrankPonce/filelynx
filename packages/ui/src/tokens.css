@@ -96,6 +96,13 @@
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   /* Luminosity sheen: the faint top-left light Fluent materials carry. */
   --glass-sheen: linear-gradient(160deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0) 45%);
+  /* Inverse acrylic: the high-contrast primary button (frosted light glass on the dark theme). */
+  --glass-inv-tint: rgb(255 255 255 / 0.86);
+  --glass-inv-tint-hover: rgb(255 255 255 / 0.97);
+  --glass-inv-edge: rgb(255 255 255 / 0.9);
+  --glass-inv-highlight: rgb(255 255 255 / 0.9);
+  --glass-inv-sheen: linear-gradient(160deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 55%);
+  --grain-inv: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 :root[data-theme='light'] {
@@ -128,4 +135,10 @@
   --glow: rgb(0 0 0 / 0.07);
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --glass-sheen: linear-gradient(160deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 50%);
+  --glass-inv-tint: rgb(10 10 10 / 0.84);
+  --glass-inv-tint-hover: rgb(0 0 0 / 0.95);
+  --glass-inv-edge: rgb(0 0 0 / 0.85);
+  --glass-inv-highlight: rgb(255 255 255 / 0.14);
+  --glass-inv-sheen: linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 50%);
+  --grain-inv: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }

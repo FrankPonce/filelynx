@@ -365,10 +365,14 @@ body {
 .dropzone--compact .dropzone__actions {
   margin: 0;
 }
+/* Once files are in, adding more is a secondary action: the dark acrylic, not the inverse. */
 .dropzone--compact .btn--primary {
-  --btn-bg: var(--elevated);
+  --btn-bg: var(--glass-tint);
   --btn-fg: var(--text);
-  --btn-border: var(--border);
+  --btn-border: color-mix(in srgb, var(--text) 22%, transparent);
+  --btn-grain: var(--grain);
+  --btn-sheen: var(--glass-sheen);
+  --btn-highlight: var(--glass-highlight);
   font-weight: 500;
 }
 
@@ -846,9 +850,55 @@ body {
   font-size: var(--text-12);
   color: var(--subtle);
 }
+/* Sliders: a thin track and a solid thumb, filled with the page colour and ringed in the
+   text colour (black with a white ring in the dark theme, inverted in the light one). */
 input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
   width: 100%;
-  accent-color: var(--accent);
+  height: 22px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 3px;
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+}
+input[type='range']::-moz-range-track {
+  height: 3px;
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+}
+input[type='range']::-moz-range-progress {
+  height: 3px;
+  background: var(--text);
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7.5px;
+  border: 3px solid var(--text);
+  border-radius: 50%;
+  background: var(--bg);
+  transition: transform var(--dur-fast) var(--ease);
+}
+input[type='range']::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--text);
+  border-radius: 50%;
+  background: var(--bg);
+}
+input[type='range']:hover::-webkit-slider-thumb,
+input[type='range']:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+input[type='range']:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
 }
 .color-field {
   display: flex;
@@ -1322,16 +1372,19 @@ input[type='range'] {
   max-height: min(520px, 70vh);
   margin: 12vh auto auto;
   padding: 0;
-  border: var(--border-w) solid var(--border-strong);
+  border: var(--border-w) solid var(--glass-edge);
   border-radius: var(--radius-lg);
-  background: var(--elevated);
+  /* Acrylic: tinted, blurred, with the same grain and sheen as the site header. */
+  background: var(--grain), var(--glass-sheen), var(--glass-tint-strong);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 30px 80px rgb(0 0 0 / 0.55);
   color: var(--text);
   box-shadow: var(--shadow-2);
   overflow: hidden;
 }
 .palette::backdrop {
-  background: rgb(0 0 0 / 0.5);
-  backdrop-filter: blur(2px);
+  background: rgb(0 0 0 / 0.35);
 }
 .palette[open] {
   animation: palette-in var(--dur) var(--ease);
@@ -2090,6 +2143,11 @@ img.output__thumb,
 }
 
 /* ---------------------------------------------------------------- GIF Studio v2 */
+/* The studio sizes itself from the space it has (the sidebar takes part of the window),
+   not from the window width, so the panel never overflows. */
+.view:has(> .studio) {
+  container-type: inline-size;
+}
 .studio {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
@@ -2294,7 +2352,7 @@ img.output__thumb,
   display: grid;
   gap: var(--s-3);
 }
-@media (max-width: 1000px) {
+@container (max-width: 900px) {
   .studio {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2309,3 +2367,273 @@ img.output__thumb,
     animation: none;
   }
 }
+
+/* Segmented control: every option visible, the chosen one inverted. */
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  border: var(--border-w) solid var(--border);
+  width: fit-content;
+  max-width: 100%;
+}
+.seg__opt {
+  flex: 1 0 auto;
+  min-width: 40px;
+  height: 34px;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-right: var(--border-w) solid var(--border);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-14);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.seg__opt:last-child {
+  border-right: 0;
+}
+.seg__opt:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+.seg__opt.is-on {
+  background: var(--text);
+  color: var(--bg);
+}
+.seg__opt:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -4px;
+}
+.seg__opt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.seg__icon {
+  display: inline-flex;
+}
+.seg__icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Images to PDF: live page diagram */
+.pagediag {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+}
+.pagediag__frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 220px;
+  padding: var(--s-4);
+  border: var(--border-w) solid var(--border);
+  background: var(--sunken);
+}
+.pagediag__page {
+  /* The page is its own size container, so the margin can be drawn in its own width units. */
+  position: relative;
+  container-type: inline-size;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  /* Margin area: diagonal hatching so it reads as "empty space on the page". */
+  background: #fff repeating-linear-gradient(45deg, rgb(0 0 0 / 0.08) 0 2px, transparent 2px 7px);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
+  transition: aspect-ratio 0.35s var(--ease-out);
+}
+.pagediag__content {
+  position: absolute;
+  inset: calc(var(--m, 5) * 1cqw);
+  display: grid;
+  place-items: center;
+  transition: inset 0.2s var(--ease-out);
+  background: #fff;
+  outline: 1px dashed rgb(0 0 0 / 0.35);
+  overflow: hidden;
+}
+.pagediag__content img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.pagediag__caption {
+  color: var(--muted);
+  font-size: var(--text-12);
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pagediag__page {
+    transition: none;
+  }
+}
+
+/* Video to GIF: the source plays with sound, looping the selected clip */
+.clipplayer {
+  display: grid;
+  gap: var(--s-3);
+}
+.clipplayer__video {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  background: #000;
+  border: var(--border-w) solid var(--border);
+}
+.clipinfo {
+  display: flex;
+  gap: var(--s-2);
+  min-width: 0;
+  margin: 0;
+}
+.clipinfo__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.clipinfo span:last-child {
+  flex: none;
+}
+
+/* Trim bar: the whole video as a track, the clip between two handles, a playhead */
+.trim {
+  display: grid;
+  gap: var(--s-2);
+  user-select: none;
+}
+.trim__track {
+  position: relative;
+  height: 36px;
+  border: var(--border-w) solid var(--border);
+  background: repeating-linear-gradient(90deg, var(--sunken) 0 9px, var(--surface) 9px 10px);
+  cursor: pointer;
+  touch-action: none;
+}
+.trim__sel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--text) 18%, transparent);
+  border-top: 2px solid var(--text);
+  border-bottom: 2px solid var(--text);
+  pointer-events: none;
+}
+.trim__handle {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 14px;
+  margin-left: -7px;
+  background: var(--text);
+  cursor: ew-resize;
+  transition: transform var(--dur-fast) var(--ease);
+}
+.trim__handle::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 14px;
+  translate: -50% -50%;
+  background: var(--bg);
+}
+.trim__handle:hover,
+.trim__handle:focus-visible {
+  transform: scaleX(1.25);
+}
+.trim__handle:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+.trim__head {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--bg);
+  pointer-events: none;
+}
+.trim__labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-12);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.trim__len {
+  color: var(--text);
+  font-weight: 700;
+}
+.clipplayer__video {
+  cursor: pointer;
+}
+.clipplayer__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.clipplayer__play {
+  min-width: 40px;
+}
+.clipplayer__time {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-14);
+  white-space: nowrap;
+}
+.clipplayer__spacer {
+  flex: 1;
+}
+/* Matches the specificity of the global input[type='range'] rule so the width applies. */
+input[type='range'].clipplayer__volume {
+  flex: 0 0 96px;
+  width: 96px;
+}
+/* The playhead: a clear white line you can grab (wide invisible hit area) to peek. */
+.trim__head {
+  background: var(--text);
+  width: 3px;
+  margin-left: -1.5px;
+  z-index: 2;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.trim__head::before {
+  content: '';
+  position: absolute;
+  inset: -4px -9px;
+}
+.trim__head::after {
+  /* A small knob on top so it reads as something you can drag. */
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.trim__head.is-dragging {
+  cursor: grabbing;
+}
+.trim__head:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+

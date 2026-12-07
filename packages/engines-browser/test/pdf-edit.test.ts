@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import sharp from 'sharp';
 import { PDFDocument, PDFName, type PDFNumber, PDFRawStream, decodePDFRawStream, degrees } from 'pdf-lib';
 import { readFixture } from '@filelynx/test-fixtures';
-import { compressImages, placeSignature, readPdfMetadata, setMetadata, watermark, type Recoder } from '../src/pdf-edit.js';
+import { addPageNumbers, compressImages, cropPages, pageLabel, placeSignature, readPdfMetadata, setMetadata, watermark, type Recoder } from '../src/pdf-edit.js';
 
 /** A real recoder for Node: libvips resizes and re-encodes, like the browser canvas does. */
 const sharpRecoder: Recoder = async (src, target) => {
@@ -153,5 +153,53 @@ describe('visual signature', () => {
   it('rejects a page that does not exist', async () => {
     const doc = await PDFDocument.load(readFixture('pdf/three-pages.pdf'));
     await expect(placeSignature(doc, { image: await png(), placements: [{ page: 9, x: 0, y: 0, width: 0.2 }] })).rejects.toThrow(/does not exist/);
+  });
+});
+
+describe('page numbers', () => {
+  it('formats labels', () => {
+    expect(pageLabel('n', 3, 12)).toBe('3');
+    expect(pageLabel('n-of-total', 3, 12)).toBe('3 / 12');
+    expect(pageLabel('page-n', 3, 12)).toBe('Page 3');
+    expect(pageLabel('page-n-of-total', 3, 12)).toBe('Page 3 of 12');
+  });
+
+  it('numbers every page from the chosen start, skipping the cover when asked', async () => {
+    const doc = await PDFDocument.load(readFixture('pdf/three-pages.pdf'));
+    await addPageNumbers(doc, { position: 'bottom-center', format: 'n-of-total', start: 5, size: 11, marginMm: 10, skipFirst: true, pages: 'all' }, [0, 1, 2]);
+    const back = await PDFDocument.load(await doc.save());
+    const hex = (t: string) => Buffer.from(t, 'latin1').toString('hex').toUpperCase();
+    expect(contentOf(back, 0)).not.toContain(hex('5 / 7'));
+    expect(contentOf(back, 1)).toContain(hex('6 / 7'));
+    expect(contentOf(back, 2)).toContain(hex('7 / 7'));
+  });
+});
+
+describe('crop', () => {
+  it('sets the crop box in millimetres from each displayed side', async () => {
+    const doc = await PDFDocument.load(readFixture('pdf/three-pages.pdf'));
+    cropPages(doc, { top: 10, right: 20, bottom: 30, left: 40, pages: '1' }, [0]);
+    const box = (await PDFDocument.load(await doc.save())).getPage(0).getCropBox();
+    const mm = 72 / 25.4;
+    expect(box.x).toBeCloseTo(40 * mm, 1);
+    expect(box.y).toBeCloseTo(30 * mm, 1);
+    expect(box.width).toBeCloseTo(595.28 - 60 * mm, 1);
+    expect(box.height).toBeCloseTo(841.89 - 40 * mm, 1);
+  });
+
+  it('maps displayed sides on a page rotated 90°', async () => {
+    const doc = await PDFDocument.load(readFixture('pdf/three-pages.pdf'));
+    doc.getPage(0).setRotation(degrees(90));
+    // Displayed top 10 mm → page left; displayed left 40 mm → page bottom.
+    cropPages(doc, { top: 10, right: 0, bottom: 0, left: 40, pages: '1' }, [0]);
+    const box = (await PDFDocument.load(await doc.save())).getPage(0).getCropBox();
+    const mm = 72 / 25.4;
+    expect(box.x).toBeCloseTo(10 * mm, 1);
+    expect(box.y).toBeCloseTo(40 * mm, 1);
+  });
+
+  it('refuses a crop that leaves almost nothing', async () => {
+    const doc = await PDFDocument.load(readFixture('pdf/three-pages.pdf'));
+    expect(() => cropPages(doc, { top: 150, right: 0, bottom: 150, left: 0, pages: '1' }, [0])).toThrow(/less than/);
   });
 });

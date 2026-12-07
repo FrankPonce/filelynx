@@ -1,4 +1,5 @@
 ---
+import LaunchArrow from '../components/LaunchArrow.astro';
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import PageHead from '../components/PageHead.astro';
@@ -31,7 +32,7 @@ const faq = [
           <li>Batches of up to 20 files</li>
           <li>No account, no watermark, no expiry</li>
         </ul>
-        <a class="btn btn--primary btn--lg" href={workspaceUrl('/')}>Open FileLynx</a>
+        <a class="btn btn--primary btn--lg" href={workspaceUrl('/')}>Launch FileLynx <LaunchArrow /></a>
       </section>
       <section class="plan" aria-labelledby="plan-free">
         <p class="plan__tag">Proposed</p>

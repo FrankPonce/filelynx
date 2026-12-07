@@ -40,7 +40,8 @@ export class GifSession {
       for (const p of this.pending.values()) p.reject(new GifTaskError(e.message || 'The GIF engine stopped unexpectedly.', false));
       this.pending.clear();
     };
-    void this.send({ type: 'init', mobile });
+    // Rejected only if the session is closed before the worker answers: nothing to do then.
+    this.send({ type: 'init', mobile }).catch(() => undefined);
   }
 
   private send<T extends GifResponse['type']>(req: RequestBody, transfer: Transferable[] = [], onProgress?: (r: number) => void): Promise<Extract<GifResponse, { type: T }>> {

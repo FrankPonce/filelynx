@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FileText } from 'lucide-react';
+import { FileText, Images as ImagesIcon, RectangleHorizontal, RectangleVertical, Scan } from 'lucide-react';
 import { IMAGE_INPUTS, detectFormat, formatBytes, getEdge, readDetectSlices, sanitizeFilename } from '@filelynx/core';
 import { DropZone } from '../components/DropZone';
 import { OrderedList } from '../components/OrderedList';
@@ -7,6 +7,8 @@ import { OutputList } from '../components/OutputList';
 import { Callout, ErrorCallout, FormatBadge, Progress, Warnings, formatMs } from '../components/bits';
 import { useJob } from '../lib/useJob';
 import { useObjectUrl } from '../lib/useObjectUrl';
+import { PageDiagram } from '../components/PageDiagram';
+import { Segmented } from '../components/Segmented';
 
 interface Img {
   id: string;
@@ -79,27 +81,30 @@ export function ImagesToPdfView() {
             {rejected.length ? <Callout tone="warning">{rejected.join('. ')}.</Callout> : null}
           </div>
           <div className="tool__col tool__col--side">
-            <div className="field">
-              <label className="field__label" htmlFor="pdf-size">
-                Page size
-              </label>
-              <select id="pdf-size" className="select" value={pageSize} onChange={(e) => setPageSize(e.target.value as typeof pageSize)}>
-                <option value="a4">A4</option>
-                <option value="letter">US Letter</option>
-                <option value="fit">Fit each image</option>
-              </select>
-            </div>
+            <PageDiagram file={images[0]?.file ?? null} pageSize={pageSize} orientation={orientation} marginMm={marginMm} />
+            <Segmented
+              label="Page size"
+              testId="pdf-size"
+              value={pageSize}
+              onChange={setPageSize}
+              options={[
+                { value: 'a4', label: 'A4', icon: <RectangleVertical /> },
+                { value: 'letter', label: 'Letter', title: 'US Letter', icon: <RectangleVertical /> },
+                { value: 'fit', label: 'Fit image', title: 'Each page sized to its image', icon: <Scan /> },
+              ]}
+            />
             {pageSize !== 'fit' ? (
-              <div className="field">
-                <label className="field__label" htmlFor="pdf-orient">
-                  Orientation
-                </label>
-                <select id="pdf-orient" className="select" value={orientation} onChange={(e) => setOrientation(e.target.value as typeof orientation)}>
-                  <option value="auto">Match each image</option>
-                  <option value="portrait">Portrait</option>
-                  <option value="landscape">Landscape</option>
-                </select>
-              </div>
+              <Segmented
+                label="Orientation"
+                testId="pdf-orient"
+                value={orientation}
+                onChange={setOrientation}
+                options={[
+                  { value: 'auto', label: 'Auto', title: 'Match each image', icon: <ImagesIcon /> },
+                  { value: 'portrait', label: 'Portrait', icon: <RectangleVertical /> },
+                  { value: 'landscape', label: 'Landscape', icon: <RectangleHorizontal /> },
+                ]}
+              />
             ) : null}
             <div className="field">
               <label className="field__label" htmlFor="pdf-margin">

@@ -1,6 +1,6 @@
 # FileLynx
 
-**Convert. Anything.** Private file conversion that runs in the browser. Files are read,
+**Any file. Handled.** Private file conversion that runs in the browser. Files are read,
 converted and checked on the user's own device; they are never uploaded.
 
 A Gravital Technologies product.

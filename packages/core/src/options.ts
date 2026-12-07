@@ -81,6 +81,26 @@ export const PdfSignOptionsSchema = z.object({
   image: z.string().regex(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/).max(2_800_000),
   placements: z.array(PdfSignPlacementSchema).min(1).max(200),
 });
+export const PdfPageNumbersOptionsSchema = z.object({
+  position: z.enum(['bottom-center', 'bottom-right', 'bottom-left', 'top-center', 'top-right', 'top-left']).default('bottom-center'),
+  format: z.enum(['n', 'n-of-total', 'page-n', 'page-n-of-total']).default('n'),
+  start: z.number().int().min(0).max(100_000).default(1),
+  size: z.number().int().min(6).max(48).default(11),
+  marginMm: z.number().min(2).max(40).default(10),
+  /** Leave the first page unnumbered (cover pages); numbering still counts it. */
+  skipFirst: z.boolean().default(false),
+  pages: z.string().max(2000).default('all'),
+});
+export type PdfPageNumbersOptions = z.infer<typeof PdfPageNumbersOptionsSchema>;
+export const PdfCropOptionsSchema = z.object({
+  /** Millimetres to remove from each side, as the page is displayed. */
+  top: z.number().min(0).max(500).default(0),
+  right: z.number().min(0).max(500).default(0),
+  bottom: z.number().min(0).max(500).default(0),
+  left: z.number().min(0).max(500).default(0),
+  pages: z.string().max(2000).default('all'),
+});
+export type PdfCropOptions = z.infer<typeof PdfCropOptionsSchema>;
 export type PdfWatermarkOptions = z.infer<typeof PdfWatermarkOptionsSchema>;
 export type PdfMetadataOptions = z.infer<typeof PdfMetadataOptionsSchema>;
 export type PdfSignOptions = z.infer<typeof PdfSignOptionsSchema>;
@@ -170,6 +190,8 @@ export const OPTION_SCHEMAS = {
   'pdf-rotate': PdfRotateOptionsSchema,
   'pdf-compress': PdfCompressOptionsSchema,
   media: MediaOptionsSchema,
+  'pdf-page-numbers': PdfPageNumbersOptionsSchema,
+  'pdf-crop': PdfCropOptionsSchema,
   'pdf-watermark': PdfWatermarkOptionsSchema,
   'pdf-metadata': PdfMetadataOptionsSchema,
   'pdf-sign': PdfSignOptionsSchema,

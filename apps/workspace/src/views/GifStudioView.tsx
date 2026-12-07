@@ -6,6 +6,9 @@ import { Callout, Progress } from '../components/bits';
 import { announce } from '../lib/announce';
 import { framesFromImages, framesFromVideo, imageToRgba, openVideo, type VideoMeta } from '../lib/frames';
 import { GifEditor, NumberField, defaults } from './GifEditor';
+import { Segmented } from '../components/Segmented';
+import { TrimBar } from '../components/TrimBar';
+import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { navigate } from '../lib/router';
 import { useRuntime } from '../lib/runtime';
 
@@ -82,7 +85,8 @@ export function GifStudioView({ params }: { params: URLSearchParams }) {
         setStage({ kind: 'loading', ratio: null, label: 'Opening video' });
         const v = await openVideo(f);
         setVideo({ file: f, meta: v.meta, el: v.video, dispose: v.dispose });
-        setClip((c) => ({ ...c, start: 0, end: Math.min(v.meta.duration, 5) }));
+        // Default to the whole video, up to the 60 s clip limit.
+        setClip((c) => ({ ...c, start: 0, end: Math.round(Math.min(v.meta.duration, 60) * 10) / 10 }));
         setStage({ kind: 'empty' });
       } else {
         setSprite({ file: files[0]!, cols: 4, rows: 4, count: 16, delay: 100 });
@@ -218,24 +222,39 @@ export function GifStudioView({ params }: { params: URLSearchParams }) {
       {video && stage.kind === 'empty' ? (
         <div className="tool tool--split">
           <div className="tool__col">
-            <VideoPreview el={video.el} at={clip.start} />
-            <p className="muted small">
-              {video.file.name} · {video.meta.width}×{video.meta.height} · {video.meta.duration.toFixed(1)} s
+            <ClipPlayer file={video.file} duration={video.meta.duration} start={clip.start} end={clip.end} onChange={(start, end) => setClip((c) => ({ ...c, start, end }))} />
+            <p className="muted small clipinfo">
+              <span className="clipinfo__name" title={video.file.name}>
+                {video.file.name}
+              </span>
+              <span>
+                {video.meta.width}×{video.meta.height} · {video.meta.duration.toFixed(1)} s
+              </span>
             </p>
           </div>
           <div className="tool__col tool__col--side">
-            <div className="field">
-              <label className="field__label" htmlFor="clip-start">
-                Start: {clip.start.toFixed(1)} s
-              </label>
-              <input id="clip-start" type="range" min={0} max={Math.max(0, video.meta.duration - 0.1)} step={0.1} value={clip.start} onChange={(e) => setClip((c) => ({ ...c, start: Number(e.target.value), end: Math.max(Number(e.target.value) + 0.1, Math.min(c.end, Number(e.target.value) + 60)) }))} />
-            </div>
-            <div className="field">
-              <label className="field__label" htmlFor="clip-end">
-                End: {clip.end.toFixed(1)} s ({(clip.end - clip.start).toFixed(1)} s clip)
-              </label>
-              <input id="clip-end" type="range" min={clip.start + 0.1} max={Math.min(video.meta.duration, clip.start + 60)} step={0.1} value={clip.end} onChange={(e) => setClip((c) => ({ ...c, end: Number(e.target.value) }))} />
-            </div>
+            <details className="disclosure" data-testid="exact-times">
+              <summary>Exact times</summary>
+              <div className="disclosure__body">
+                <div className="field-row">
+                  <TimeField
+                    id="clip-start"
+                    label="Start (s)"
+                    value={clip.start}
+                    onCommit={(t) => setClip((c) => ({ ...c, start: Math.max(0, Math.min(t, c.end - 0.1)), end: Math.min(c.end, Math.max(0, Math.min(t, c.end - 0.1)) + 60) }))}
+                  />
+                  <TimeField
+                    id="clip-end"
+                    label="End (s)"
+                    value={clip.end}
+                    onCommit={(t) => setClip((c) => ({ ...c, end: Math.min(video.meta.duration, Math.max(t, c.start + 0.1), c.start + 60) }))}
+                  />
+                </div>
+                <p className="field__hint">
+                  {(clip.end - clip.start).toFixed(2)} s clip of {video.meta.duration.toFixed(2)} s. Up to 60 s per GIF.
+                </p>
+              </div>
+            </details>
             <div className="field">
               <label className="field__label" htmlFor="clip-fps">
                 Frame rate: {clip.fps} fps
@@ -243,17 +262,17 @@ export function GifStudioView({ params }: { params: URLSearchParams }) {
               <input id="clip-fps" type="range" min={5} max={30} value={clip.fps} onChange={(e) => setClip((c) => ({ ...c, fps: Number(e.target.value) }))} />
               <p className="field__hint">{Math.ceil((clip.end - clip.start) * clip.fps)} frames. 10–15 fps keeps GIFs small and smooth.</p>
             </div>
-            <div className="field">
-              <label className="field__label" htmlFor="clip-size">
-                Size
-              </label>
-              <select id="clip-size" className="select" value={clip.maxSide} onChange={(e) => setClip((c) => ({ ...c, maxSide: Number(e.target.value) }))}>
-                <option value={320}>Small (320 px)</option>
-                <option value={480}>Medium (480 px)</option>
-                <option value={640}>Large (640 px)</option>
-                <option value={800}>Extra large (800 px)</option>
-              </select>
-            </div>
+            <Segmented
+              label="Size (longest side)"
+              value={clip.maxSide}
+              onChange={(v) => setClip((c) => ({ ...c, maxSide: v }))}
+              options={[
+                { value: 320, label: '320 px', title: 'Small' },
+                { value: 480, label: '480 px', title: 'Medium' },
+                { value: 640, label: '640 px', title: 'Large' },
+                { value: 800, label: '800 px', title: 'Extra large' },
+              ]}
+            />
             <button type="button" className="btn btn--primary" onClick={() => void extractVideo()}>
               Capture frames
             </button>
@@ -295,26 +314,146 @@ function baseName(name: string): string {
   return name.replace(/\.[^.]+$/, '') || 'animation';
 }
 
-function VideoPreview({ el, at }: { el: HTMLVideoElement; at: number }) {
-  const ref = useRef<HTMLCanvasElement>(null);
+/**
+ * The chosen video in our own player (the same on every platform). The trim bar is the
+ * progress bar: the playhead moves along it, clicking seeks, and its handles choose the clip.
+ * Playback loops the clip with sound, so what you hear and see is what becomes the GIF.
+ */
+function ClipPlayer({ file, duration, start, end, onChange }: { file: File; duration: number; start: number; end: number; onChange: (start: number, end: number) => void }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [url] = useState(() => URL.createObjectURL(file));
+  const [current, setCurrent] = useState(start);
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [volume, setVolume] = useState(1);
+  useEffect(() => () => URL.revokeObjectURL(url), [url]);
   useEffect(() => {
-    let live = true;
-    const draw = () => {
-      const c = ref.current;
-      if (!live || !c) return;
-      const scale = Math.min(1, 640 / Math.max(el.videoWidth, el.videoHeight));
-      c.width = Math.round(el.videoWidth * scale);
-      c.height = Math.round(el.videoHeight * scale);
-      c.getContext('2d')!.drawImage(el, 0, 0, c.width, c.height);
+    const v = ref.current;
+    if (v && Math.abs(v.currentTime - start) > 0.05) v.currentTime = start;
+  }, [start]);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    // A smooth playhead: follow the video every frame while it plays.
+    let raf = 0;
+    const tick = () => {
+      if (!v.paused && (v.currentTime >= end || v.currentTime < start - 0.25)) v.currentTime = start;
+      setCurrent(v.currentTime);
+      if (!v.paused) raf = requestAnimationFrame(tick);
     };
-    el.addEventListener('seeked', draw, { once: true });
-    el.currentTime = at;
+    const onPlay = () => {
+      setPlaying(true);
+      raf = requestAnimationFrame(tick);
+    };
+    const onPause = () => {
+      setPlaying(false);
+      cancelAnimationFrame(raf);
+    };
+    // timeupdate keeps the playhead and the loop right when animation frames are paused
+    // (a background tab); requestAnimationFrame makes it smooth when the tab is visible.
+    const onTime = () => {
+      // Loop inside the clip while playing; when paused (peeking) leave the playhead where it is.
+      if (!v.paused && (v.currentTime >= end || v.currentTime < start - 0.25)) v.currentTime = start;
+      setCurrent(v.currentTime);
+    };
+    v.addEventListener('play', onPlay);
+    v.addEventListener('pause', onPause);
+    v.addEventListener('seeked', onTime);
+    v.addEventListener('timeupdate', onTime);
     return () => {
-      live = false;
-      el.removeEventListener('seeked', draw);
+      cancelAnimationFrame(raf);
+      v.removeEventListener('play', onPlay);
+      v.removeEventListener('pause', onPause);
+      v.removeEventListener('seeked', onTime);
+      v.removeEventListener('timeupdate', onTime);
     };
-  }, [el, at]);
-  return <canvas ref={ref} className="gif__frame" aria-label="Video frame at the clip start" />;
+  }, [start, end]);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = muted;
+    v.volume = volume;
+  }, [muted, volume]);
+  const toggle = () => {
+    const v = ref.current;
+    if (!v) return;
+    if (v.paused) {
+      if (v.currentTime < start || v.currentTime >= end - 0.05) v.currentTime = start;
+      void v.play();
+    } else v.pause();
+  };
+  const fmt = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+  return (
+    <div
+      className="clipplayer"
+      onKeyDown={(e) => {
+        if (e.key === ' ' && (e.target as HTMLElement).getAttribute('role') !== 'slider') {
+          e.preventDefault();
+          toggle();
+        }
+      }}
+    >
+      <video ref={ref} className="clipplayer__video" src={url} playsInline preload="auto" onClick={toggle} data-testid="clip-player" aria-label="Video preview" />
+      <div className="clipplayer__bar">
+        <button type="button" className="btn btn--sm clipplayer__play" onClick={toggle} aria-label={playing ? 'Pause' : 'Play the clip'} data-testid="clip-play">
+          {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
+        </button>
+        <span className="clipplayer__time">
+          {fmt(current)} / {fmt(duration)}
+        </span>
+        <span className="clipplayer__spacer" />
+        <button type="button" className="btn btn--ghost btn--sm" onClick={() => setMuted((m) => !m)} aria-label={muted || volume === 0 ? 'Unmute' : 'Mute'} aria-pressed={muted}>
+          {muted || volume === 0 ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />}
+        </button>
+        <input className="clipplayer__volume" type="range" min={0} max={1} step={0.05} value={muted ? 0 : volume} aria-label="Volume" onChange={(e) => (setVolume(Number(e.target.value)), setMuted(false))} />
+      </div>
+      <TrimBar
+        duration={duration}
+        start={start}
+        end={end}
+        maxLength={60}
+        current={current}
+        onChange={onChange}
+        onSeek={(t) => {
+          // Peeking: pause, show exactly that moment, and stay paused when released.
+          const v = ref.current;
+          if (!v) return;
+          v.pause();
+          v.currentTime = t;
+          setCurrent(t);
+        }}
+      />
+    </div>
+  );
+}
+
+/** Seconds with two decimals; commits on blur or Enter so typing "1." is not rejected midway. */
+function TimeField({ id, label, value, onCommit }: { id: string; label: string; value: number; onCommit: (t: number) => void }) {
+  const [text, setText] = useState(value.toFixed(2));
+  useEffect(() => setText(value.toFixed(2)), [value]);
+  const commit = () => {
+    const t = Number(text.replace(',', '.'));
+    if (Number.isFinite(t)) onCommit(Math.round(t * 100) / 100);
+    else setText(value.toFixed(2));
+  };
+  return (
+    <div className="field">
+      <label className="field__label" htmlFor={id}>
+        {label}
+      </label>
+      <input
+        id={id}
+        className="input"
+        inputMode="decimal"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') commit();
+        }}
+      />
+    </div>
+  );
 }
 
 function SpritePreview({ file, cols, rows }: { file: File; cols: number; rows: number }) {

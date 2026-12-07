@@ -47,9 +47,9 @@ test.describe('GIF Studio', () => {
     await page.goto('/gif?mode=edit');
     await page.locator('input[type=file]').setInputFiles(fixture('image/animated.gif'));
     await expect(page.getByText(/Source: 40×30 · 3 frames/)).toBeVisible();
-    await page.locator('#g-dir').selectOption('reverse');
-    await page.locator('#g-speed').selectOption('2');
-    await page.locator('#g-loop').selectOption('-1');
+    await page.getByTestId('g-dir').getByRole('radio', { name: /^Reverse/ }).click();
+    await page.getByTestId('g-speed').getByRole('radio', { name: /^2×/ }).click();
+    await page.getByTestId('g-loop').getByRole('radio', { name: /^Once/ }).click();
     await page.getByRole('tab', { name: 'Export' }).click();
     await page.getByRole('button', { name: 'Make GIF' }).click();
     await expect(page.locator('.gif__out')).toBeVisible({ timeout: 30_000 });
@@ -296,4 +296,45 @@ test.describe('QR and barcodes', () => {
     await expect(page.getByTestId('qr-result')).toContainText('EAN-13', { timeout: 20_000 });
     await expect(page.getByTestId('qr-result')).toContainText('4006381333931');
   });
+});
+
+test('images to PDF: landscape A4 with the page diagram', async ({ page }) => {
+  await page.goto('/images-to-pdf');
+  await page.locator('input[type=file]').first().setInputFiles([fixture('image/logo-flat.png'), fixture('image/alpha-gradient.png')]);
+  await page.getByTestId('pdf-orient').getByRole('radio', { name: /^Landscape/ }).click();
+  await expect(page.locator('.pagediag__caption')).toContainText('A4 · 297 × 210 mm');
+  await page.getByTestId('run-tool').click();
+  const out = await download(page, () => page.getByTestId('download').first().click());
+  const doc = await PDFDocument.load(out.bytes);
+  expect(doc.getPageCount()).toBe(2);
+  for (const p of doc.getPages()) expect([Math.round(p.getWidth()), Math.round(p.getHeight())]).toEqual([842, 595]);
+});
+
+test('video to GIF: our player, drag the playhead to peek, exact times', async ({ page }) => {
+  await page.goto('/gif?mode=video');
+  await page.locator('input[type=file]').first().setInputFiles(fixture('media/clip-vp9.webm'));
+  const video = page.getByTestId('clip-player');
+  await expect(page.locator('.trim__labels')).toContainText('2.0 s clip'); // whole video by default
+  expect(await video.evaluate((v: HTMLVideoElement) => v.controls)).toBe(false);
+  await page.getByTestId('clip-play').click();
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
+  // Drag the playhead to three quarters and drop: paused there, clip unchanged.
+  await page.getByTestId('trim-bar').scrollIntoViewIfNeeded();
+  const head = (await page.getByTestId('trim-head').boundingBox())!;
+  const bar = (await page.getByTestId('trim-bar').boundingBox())!;
+  await page.mouse.move(head.x + head.width / 2, head.y + head.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bar.x + bar.width * 0.75, bar.y + bar.height / 2, { steps: 5 });
+  await page.mouse.up();
+  expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  expect(await video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(1.3);
+  await expect(page.locator('.trim__labels')).toContainText('2.0 s clip');
+  // Exact times.
+  await page.getByTestId('exact-times').locator('summary').click();
+  await page.locator('#clip-start').fill('0.25');
+  await page.locator('#clip-start').press('Enter');
+  await page.locator('#clip-end').fill('1.75');
+  await page.locator('#clip-end').press('Enter');
+  await expect(page.locator('.trim__labels')).toContainText('1.5 s clip');
+  await expect(page.locator('.trim__labels')).toContainText('0.25 s');
 });

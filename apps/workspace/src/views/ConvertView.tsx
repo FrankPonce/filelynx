@@ -82,24 +82,25 @@ export function ConvertView({ params }: { params: URLSearchParams }) {
   const onFiles = (files: File[]) => void addFiles(files, runtime?.device ?? 'desktop');
 
   if (items.length === 0) {
+    const intro = introFor(preset, params.get('from'), params.get('to'));
     return (
       <div className="view view--empty">
         <div className="view__intro">
-          <p className="eyebrow">{emphasis === 'compress' ? 'Compress images' : emphasis === 'resize' ? 'Resize images' : 'Convert'}</p>
-          <h1 className="view__title">
-            {emphasis === 'compress' ? 'Make images smaller, privately.' : emphasis === 'resize' ? 'Resize images on your device.' : 'Drop a file. See what it can become.'}
-          </h1>
-          <p className="view__lede">FileLynx reads the file’s real format, shows only conversions it can actually perform, and processes everything in this browser tab.</p>
+          <p className="eyebrow">{intro.eyebrow}</p>
+          <h1 className="view__title">{intro.title}</h1>
+          <p className="view__lede">{intro.lede}</p>
         </div>
         <DropZone
           onFiles={onFiles}
-          title="Drop files here"
+          title={intro.drop}
+          accept={intro.accept}
           hint={
             <>
               or paste from the clipboard · up to {runtime?.device === 'mobile' ? 10 : 20} files
             </>
           }
         />
+        {intro.generic ? (
         <div className="supported">
           <p className="supported__label">Reads</p>
           <div className="supported__list">
@@ -111,6 +112,7 @@ export function ConvertView({ params }: { params: URLSearchParams }) {
             </span>
           </div>
         </div>
+        ) : null}
         {notice ? <Callout tone="warning">{notice}</Callout> : null}
       </div>
     );
@@ -348,4 +350,46 @@ function QueueRow({ item, targets, target, selected, onSelect, first, last }: { 
       ) : null}
     </li>
   );
+}
+
+interface Intro {
+  eyebrow: string;
+  title: string;
+  lede: string;
+  drop: string;
+  accept?: string;
+  /** Only the plain "Convert anything" entry lists every readable format. */
+  generic: boolean;
+}
+
+/** Each sidebar entry and public-site deep link gets its own intro instead of the generic one. */
+function introFor(preset: string | null, from: string | null, to: string | null): Intro {
+  if (preset === 'compress') {
+    return { eyebrow: 'Images', title: 'Compress images', lede: 'Make JPG, PNG, WebP and AVIF files smaller by quality, or to a target size such as 200 KB. Everything stays in this tab.', drop: 'Drop images here', accept: 'image/*', generic: false };
+  }
+  if (preset === 'resize') {
+    return { eyebrow: 'Images', title: 'Resize images', lede: 'Scale by a percentage or fit inside exact dimensions without distorting them. Everything stays in this tab.', drop: 'Drop images here', accept: 'image/*', generic: false };
+  }
+  if (from === 'pdf' && (to === 'jpeg' || to === 'png')) {
+    return { eyebrow: 'PDF', title: 'PDF to image', lede: 'Turn every page, or the pages you choose, into JPG or PNG images at the resolution you need.', drop: 'Drop a PDF here', accept: 'application/pdf,.pdf', generic: false };
+  }
+  if (from === 'pdf' && to === 'txt') {
+    return { eyebrow: 'PDF', title: 'PDF to text', lede: 'Extract the text of a PDF as plain UTF-8 text, page by page. Scanned PDFs have no text to extract.', drop: 'Drop a PDF here', accept: 'application/pdf,.pdf', generic: false };
+  }
+  if (from === 'json' && to === 'json') {
+    return { eyebrow: 'Data', title: 'Format JSON', lede: 'Validate, pretty-print, sort the keys of, or minify JSON. Syntax errors are shown with their position.', drop: 'Drop a JSON file here', accept: '.json,application/json', generic: false };
+  }
+  const f = from ? getFormat(from) : undefined;
+  const t = to ? getFormat(to) : undefined;
+  if (f && t) {
+    const accept = [...f.extensions.map((e) => `.${e}`), ...f.mime].join(',');
+    return { eyebrow: 'Convert', title: `${f.label} to ${t.label}`, lede: `Drop ${f.label} files and they convert to ${t.label} in this tab. Nothing is uploaded.`, drop: `Drop ${f.label} files here`, accept, generic: false };
+  }
+  return {
+    eyebrow: 'Convert',
+    title: 'Drop a file. See what it can become.',
+    lede: 'FileLynx reads the file’s real format, shows only conversions it can actually perform, and processes everything in this browser tab.',
+    drop: 'Drop files here',
+    generic: true,
+  };
 }

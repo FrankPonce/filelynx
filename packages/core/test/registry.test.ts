@@ -66,8 +66,10 @@ describe('target selection', () => {
   });
 
   it('offers audio and video routes, gated on WebCodecs', () => {
-    const withCodecs = { capabilities: new Set(['webcodecs'] as const) };
+    const withCodecs = { capabilities: new Set(['webcodecs', 'encode:aac'] as const) };
     expect(conversionTargets('mp4', withCodecs).map((e) => e.to)).toEqual(expect.arrayContaining(['mp3', 'webm', 'mov', 'wav', 'm4a', 'ogg', 'mp4']));
+    // No AAC encoder (Linux Chrome, Firefox): M4A output is not offered.
+    expect(conversionTargets('mp4', { capabilities: new Set(['webcodecs'] as const) }).map((e) => e.to)).not.toContain('m4a');
     expect(conversionTargets('mp3', withCodecs).map((e) => e.to)).not.toContain('mp4');
     expect(conversionTargets('mp4', { capabilities: new Set() })).toHaveLength(0);
   });

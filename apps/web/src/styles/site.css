@@ -74,14 +74,7 @@ h3 {
   padding: 0 var(--s-8);
   font-size: 1.0625rem;
 }
-.btn--quiet {
-  --btn-bg: transparent;
-  --btn-border: var(--border-strong);
-}
-.btn--quiet:hover {
-  --btn-bg: transparent;
-  --btn-border: var(--text);
-}
+/* Secondary buttons are the default dark acrylic (see .btn in @filelynx/ui). */
 
 .fmt--lg {
   height: 28px;
@@ -515,6 +508,24 @@ html[data-theme='light'] .hero__veil {
   font-size: var(--text-18);
 }
 
+/* Closing call to action: the last thing before the footer, so a full scroll ends on a door. */
+.closer {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding-bottom: clamp(var(--s-16), 9vw, var(--s-24));
+}
+.closer__title {
+  max-width: 14ch;
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  line-height: 0.9;
+}
+.closer__lede {
+  margin-top: var(--s-6);
+  color: var(--muted);
+  font-size: var(--text-18);
+}
+
 .split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -525,6 +536,16 @@ html[data-theme='light'] .hero__veil {
 }
 .split__title {
   font-size: clamp(2.5rem, 5.6vw, 4.5rem);
+}
+.split__lead {
+  display: grid;
+  gap: var(--s-10);
+  min-width: 0;
+}
+/* The product shot, smaller, under the privacy title rather than filling the hero. */
+.shot--side {
+  margin: 0;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 30px 80px -40px rgb(0 0 0 / 0.9);
 }
 .split__body {
   display: grid;
@@ -718,6 +739,13 @@ html[data-theme='light'] .hero__veil {
 .pick .band__title {
   margin-bottom: var(--s-4);
 }
+/* In the hero: between the buttons and the product shot, frosted over the 3D scene. */
+.pick--hero {
+  width: 100%;
+  margin-top: clamp(var(--s-12), 7vw, var(--s-20));
+  text-align: left;
+}
+
 @media (max-width: 900px) {
   .pick {
     grid-template-columns: 1fr;
@@ -1669,10 +1697,27 @@ html[data-theme='light'] .hero__veil {
 .pillar[open] .pillar__title {
   transform: translateX(var(--s-3));
 }
-.pillar__tiles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+/* One glyph for the kind of file; the formats themselves are in the open panel. */
+.pillar__mark {
+  display: block;
+  width: 52px;
+  height: 52px;
+  color: var(--text);
+  transition: transform 0.45s var(--ease-out);
+}
+.pglyph {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pillar__row:hover .pillar__mark,
+.pillar[open] .pillar__mark {
+  transform: rotate(-4deg) scale(1.06);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pillar__mark {
+    transition: none;
+  }
 }
 .pillar__tag {
   justify-self: end;
@@ -1692,7 +1737,7 @@ html[data-theme='light'] .hero__veil {
   color: var(--muted);
 }
 .pillars__item[data-status='planned'] .pillar__title,
-.pillars__item[data-status='planned'] .pillar__tiles {
+.pillars__item[data-status='planned'] .pillar__mark {
   opacity: 0.45;
 }
 /* Plus that turns into a minus. */
@@ -1950,7 +1995,7 @@ html[data-theme='light'] .hero__veil {
     grid-template-columns: 40px minmax(0, 1fr) 28px;
     row-gap: var(--s-3);
   }
-  .pillar__tiles,
+  .pillar__mark,
   .pillar__tag {
     grid-column: 2;
     justify-self: start;
@@ -2005,5 +2050,31 @@ html[data-theme='light'] .hero__veil {
 @media (max-width: 640px) {
   .plans--4 {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------------------------------------------------------------- Launch arrow */
+.launch-arrow {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  transition: transform var(--dur) var(--ease-out);
+}
+a:hover > .launch-arrow,
+a:focus-visible > .launch-arrow {
+  transform: translate(2px, -2px);
+}
+.btn .launch-arrow {
+  width: 1.15em;
+  height: 1.15em;
+}
+.site-footer__ws {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .launch-arrow {
+    transition: none;
   }
 }

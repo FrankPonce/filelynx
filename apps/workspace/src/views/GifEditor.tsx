@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Copy, Download, FlipHorizontal2, FlipVertical2, FolderArchive, RotateCcw, RotateCw, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowRightLeft, Ban, Copy, Crop, Infinity as InfinityIcon, RectangleHorizontal, RectangleVertical, Repeat, Repeat1, Square, Snail, Rabbit, Gauge, Download, FlipHorizontal2, FlipVertical2, FolderArchive, RotateCcw, RotateCw, Trash2, X } from 'lucide-react';
 import { formatBytes, sanitizeFilename } from '@filelynx/core';
 import { GifTaskError, type Effects, type GifInfo, type GifSession, type WirePlan } from '@filelynx/engines-browser/gif';
 import { GifPlayer, type PlayerFrame } from '../components/GifPlayer';
+import { Segmented } from '../components/Segmented';
 import { Loader } from '../components/Loader';
 import { Callout, Progress, Warnings, formatMs } from '../components/bits';
 import { announce } from '../lib/announce';
@@ -190,7 +191,8 @@ export function GifEditor({ session, info, name, initial, busyRef, onReset }: { 
   }, [s, info, scale, session]);
 
   useEffect(() => {
-    if (tab === 'frames' && !thumbs) void session.thumbs(72).then(setThumbs);
+    // A closed session (Start over) rejects pending requests; thumbnails are simply not needed then.
+    if (tab === 'frames' && !thumbs) session.thumbs(72).then(setThumbs, () => undefined);
   }, [tab, thumbs, session]);
 
   // A finished export no longer matches once settings change.
@@ -325,63 +327,67 @@ export function GifEditor({ session, info, name, initial, busyRef, onReset }: { 
                   <NumberField id="g-end" label="Last frame" value={s.end + 1} min={s.start + 1} max={info.frames} onChange={(v) => set('end', v - 1)} />
                 </div>
               )}
-              <div className="field">
-                <label className="field__label" htmlFor="g-speed">
-                  Speed
-                </label>
-                <select id="g-speed" className="select" value={s.fixedDelay ? 'fixed' : String(s.speed)} onChange={(e) => (e.target.value === 'fixed' ? setS((p) => ({ ...p, fixedDelay: 100 })) : setS((p) => ({ ...p, fixedDelay: 0, speed: Number(e.target.value) })))}>
-                  <option value="0.25">0.25× (slow motion)</option>
-                  <option value="0.5">0.5×</option>
-                  <option value="0.75">0.75×</option>
-                  <option value="1">Original</option>
-                  <option value="1.5">1.5×</option>
-                  <option value="2">2×</option>
-                  <option value="3">3×</option>
-                  <option value="4">4×</option>
-                  <option value="fixed">Same time for every frame…</option>
-                </select>
-              </div>
+              <Segmented
+                label="Speed"
+                testId="g-speed"
+                value={s.fixedDelay ? 'fixed' : String(s.speed)}
+                onChange={(v) => (v === 'fixed' ? setS((p) => ({ ...p, fixedDelay: p.fixedDelay || 100 })) : setS((p) => ({ ...p, fixedDelay: 0, speed: Number(v) })))}
+                options={[
+                  { value: '0.25', label: '¼×', title: 'Quarter speed (slow motion)', icon: <Snail /> },
+                  { value: '0.5', label: '½×', title: 'Half speed' },
+                  { value: '0.75', label: '¾×', title: 'Three-quarter speed' },
+                  { value: '1', label: '1×', title: 'Original speed' },
+                  { value: '1.5', label: '1.5×', title: 'One and a half times faster' },
+                  { value: '2', label: '2×', title: 'Twice as fast' },
+                  { value: '3', label: '3×', title: 'Three times as fast' },
+                  { value: '4', label: '4×', title: 'Four times as fast', icon: <Rabbit /> },
+                  { value: 'fixed', label: 'Custom', title: 'Same time for every frame', icon: <Gauge /> },
+                ]}
+              />
               {s.fixedDelay ? <NumberField id="g-delay" label="Time per frame (ms)" value={s.fixedDelay} min={20} max={10000} onChange={(v) => set('fixedDelay', v)} /> : null}
-              <div className="field">
-                <label className="field__label" htmlFor="g-dir">
-                  Direction
-                </label>
-                <select id="g-dir" className="select" value={s.direction} onChange={(e) => set('direction', e.target.value as Settings['direction'])}>
-                  <option value="forward">Forward</option>
-                  <option value="reverse">Reverse</option>
-                  <option value="boomerang">Boomerang (forward, then back)</option>
-                </select>
-              </div>
-              <div className="field">
-                <label className="field__label" htmlFor="g-loop">
-                  Looping
-                </label>
-                <select id="g-loop" className="select" value={s.loop} onChange={(e) => set('loop', Number(e.target.value))}>
-                  <option value={0}>Loop forever</option>
-                  <option value={-1}>Play once</option>
-                  <option value={1}>Play twice</option>
-                  <option value={2}>Play 3 times</option>
-                  <option value={4}>Play 5 times</option>
-                </select>
-              </div>
+              <Segmented
+                label="Direction"
+                testId="g-dir"
+                value={s.direction}
+                onChange={(v) => set('direction', v)}
+                options={[
+                  { value: 'forward', label: 'Forward', icon: <ArrowRight /> },
+                  { value: 'reverse', label: 'Reverse', icon: <ArrowLeft /> },
+                  { value: 'boomerang', label: 'Boomerang', title: 'Forward, then back', icon: <ArrowRightLeft /> },
+                ]}
+              />
+              <Segmented
+                label="Looping"
+                testId="g-loop"
+                value={s.loop}
+                onChange={(v) => set('loop', v)}
+                options={[
+                  { value: 0, label: 'Forever', icon: <InfinityIcon /> },
+                  { value: -1, label: 'Once', icon: <Repeat1 /> },
+                  { value: 1, label: '2×', title: 'Play twice', icon: <Repeat /> },
+                  { value: 2, label: '3×', title: 'Play 3 times' },
+                  { value: 4, label: '5×', title: 'Play 5 times' },
+                ]}
+              />
             </>
           ) : null}
 
           {tab === 'size' ? (
             <>
-              <div className="field">
-                <label className="field__label" htmlFor="g-crop">
-                  Crop
-                </label>
-                <select id="g-crop" className="select" value={s.crop} onChange={(e) => set('crop', e.target.value as Settings['crop'])}>
-                  <option value="none">No crop</option>
-                  <option value="square">Square (1:1)</option>
-                  <option value="16:9">Wide (16:9)</option>
-                  <option value="9:16">Story (9:16)</option>
-                  <option value="4:5">Portrait (4:5)</option>
-                  <option value="custom">Custom rectangle…</option>
-                </select>
-              </div>
+              <Segmented
+                label="Crop"
+                testId="g-crop"
+                value={s.crop}
+                onChange={(v) => set('crop', v)}
+                options={[
+                  { value: 'none', label: 'None', icon: <Ban /> },
+                  { value: 'square', label: '1:1', title: 'Square', icon: <Square /> },
+                  { value: '16:9', label: '16:9', title: 'Wide', icon: <RectangleHorizontal /> },
+                  { value: '9:16', label: '9:16', title: 'Story', icon: <RectangleVertical /> },
+                  { value: '4:5', label: '4:5', title: 'Portrait', icon: <RectangleVertical /> },
+                  { value: 'custom', label: 'Custom', title: 'Custom rectangle', icon: <Crop /> },
+                ]}
+              />
               {s.crop === 'custom' ? (
                 <div className="field-row field-row--4">
                   {(['x', 'y', 'width', 'height'] as const).map((k) => (
@@ -567,28 +573,28 @@ export function GifEditor({ session, info, name, initial, busyRef, onReset }: { 
               </fieldset>
               {s.format === 'gif' ? (
                 <>
-                  <div className="field">
-                    <label className="field__label" htmlFor="g-colors">
-                      Colours per frame
-                    </label>
-                    <select id="g-colors" className="select" value={s.colors} onChange={(e) => set('colors', Number(e.target.value))}>
-                      <option value={256}>256 (best quality)</option>
-                      <option value={128}>128</option>
-                      <option value={64}>64</option>
-                      <option value={32}>32 (smallest)</option>
-                    </select>
-                  </div>
-                  <div className="field">
-                    <label className="field__label" htmlFor="g-skip">
-                      Keep every
-                    </label>
-                    <select id="g-skip" className="select" value={s.skip} onChange={(e) => set('skip', Number(e.target.value))}>
-                      <option value={1}>Frame (all)</option>
-                      <option value={2}>2nd frame</option>
-                      <option value={3}>3rd frame</option>
-                      <option value={4}>4th frame</option>
-                    </select>
-                  </div>
+                  <Segmented
+                    label="Colours per frame"
+                    value={s.colors}
+                    onChange={(v) => set('colors', v)}
+                    options={[
+                      { value: 256, label: '256', title: 'Best quality' },
+                      { value: 128, label: '128' },
+                      { value: 64, label: '64' },
+                      { value: 32, label: '32', title: 'Smallest file' },
+                    ]}
+                  />
+                  <Segmented
+                    label="Keep frames"
+                    value={s.skip}
+                    onChange={(v) => set('skip', v)}
+                    options={[
+                      { value: 1, label: 'All' },
+                      { value: 2, label: 'Every 2nd' },
+                      { value: 3, label: 'Every 3rd' },
+                      { value: 4, label: 'Every 4th' },
+                    ]}
+                  />
                   <label className="check">
                     <input type="checkbox" checked={s.optimize} onChange={(e) => set('optimize', e.target.checked)} />
                     <span className="check__label">Store only what changes between frames</span>
@@ -596,16 +602,16 @@ export function GifEditor({ session, info, name, initial, busyRef, onReset }: { 
                 </>
               ) : (
                 <>
-                  <div className="field">
-                    <label className="field__label" htmlFor="g-vq">
-                      Quality
-                    </label>
-                    <select id="g-vq" className="select" value={s.quality} onChange={(e) => set('quality', e.target.value as Settings['quality'])}>
-                      <option value="high">High</option>
-                      <option value="medium">Medium (smaller)</option>
-                      <option value="low">Low (smallest)</option>
-                    </select>
-                  </div>
+                  <Segmented
+                    label="Quality"
+                    value={s.quality}
+                    onChange={(v) => set('quality', v)}
+                    options={[
+                      { value: 'high', label: 'High' },
+                      { value: 'medium', label: 'Medium' },
+                      { value: 'low', label: 'Low', title: 'Smallest file' },
+                    ]}
+                  />
                   <NumberField id="g-repeat" label="Play the animation this many times in the video" value={s.repeat} min={1} max={20} onChange={(v) => set('repeat', v)} />
                   <p className="field__hint">Videos have no transparency: transparent areas become white.</p>
                 </>

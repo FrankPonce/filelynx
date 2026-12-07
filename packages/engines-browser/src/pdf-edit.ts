@@ -3,7 +3,7 @@
  * watermark, metadata and visual signatures. DOM-free: image re-encoding is injected
  * (OffscreenCanvas in the worker, a stub in Node tests).
  */
-import { ConversionError, type PdfMetadataOptions, type PdfSignOptions, type PdfWatermarkOptions } from '@filelynx/core';
+import { ConversionError, type PdfCropOptions, type PdfMetadataOptions, type PdfPageNumbersOptions, type PdfSignOptions, type PdfWatermarkOptions } from '@filelynx/core';
 import {
   PDFArray,
   type PDFDict,
@@ -304,5 +304,70 @@ export async function placeSignature(doc: PDFDocument, o: PdfSignOptions): Promi
             ? { x: x0 + W - top - sh, y: y0 + H - left, rotate: 270 }
             : { x: x0 + left, y: y0 + H - top - sh, rotate: 0 };
     page.drawImage(img, { x: placement.x, y: placement.y, width: sw, height: sh, rotate: degrees(placement.rotate) });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Page numbers
+
+const PT_PER_MM = 72 / 25.4;
+
+export function pageLabel(format: PdfPageNumbersOptions['format'], n: number, total: number): string {
+  switch (format) {
+    case 'n-of-total':
+      return `${n} / ${total}`;
+    case 'page-n':
+      return `Page ${n}`;
+    case 'page-n-of-total':
+      return `Page ${n} of ${total}`;
+    default:
+      return String(n);
+  }
+}
+
+/** Numbers are placed on the page as displayed (respecting /Rotate), so they always read upright. */
+export async function addPageNumbers(doc: PDFDocument, o: PdfPageNumbersOptions, pages: number[]): Promise<void> {
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const total = doc.getPageCount();
+  const last = o.start + total - 1;
+  for (const i of pages) {
+    if (o.skipFirst && i === 0) continue;
+    const page = doc.getPage(i);
+    const text = pageLabel(o.format, o.start + i, last);
+    const tw = font.widthOfTextAtSize(text, o.size);
+    const th = font.heightAtSize(o.size, { descender: false });
+    const { x: x0, y: y0, width: W, height: H } = page.getCropBox();
+    const r = ((page.getRotation().angle % 360) + 360) % 360;
+    const [VW, VH] = r % 180 === 0 ? [W, H] : [H, W];
+    const m = o.marginMm * PT_PER_MM;
+    const [vy, va] = o.position.split('-') as ['top' | 'bottom', 'left' | 'center' | 'right'];
+    // Position in the displayed page (origin top-left), then mapped into page space.
+    const vx = va === 'left' ? m : va === 'right' ? VW - m - tw : (VW - tw) / 2;
+    const vyTop = vy === 'top' ? m : VH - m - th; // top of the text box
+    const baseVy = vyTop + th; // baseline, measured from the top
+    const map = (X: number, Y: number) =>
+      r === 90 ? { x: x0 + Y, y: y0 + X, rotate: 90 } : r === 180 ? { x: x0 + W - X, y: y0 + Y, rotate: 180 } : r === 270 ? { x: x0 + W - Y, y: y0 + H - X, rotate: 270 } : { x: x0 + X, y: y0 + H - Y, rotate: 0 };
+    const p = map(vx, baseVy);
+    page.drawText(text, { x: p.x, y: p.y, size: o.size, font, color: rgb(0.1, 0.1, 0.1), rotate: degrees(p.rotate) });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Crop
+
+/** Set the CropBox, trimming the given millimetres from each displayed side. Nothing is deleted. */
+export function cropPages(doc: PDFDocument, o: PdfCropOptions, pages: number[]): void {
+  for (const i of pages) {
+    const page = doc.getPage(i);
+    const { x, y, width: W, height: H } = page.getCropBox();
+    const r = ((page.getRotation().angle % 360) + 360) % 360;
+    const mm = (v: number) => v * PT_PER_MM;
+    // Displayed sides → page-space sides (left, bottom, right, top in page coordinates).
+    const [L, B, R, T] =
+      r === 90 ? [mm(o.top), mm(o.left), mm(o.bottom), mm(o.right)] : r === 180 ? [mm(o.right), mm(o.top), mm(o.left), mm(o.bottom)] : r === 270 ? [mm(o.bottom), mm(o.right), mm(o.top), mm(o.left)] : [mm(o.left), mm(o.bottom), mm(o.right), mm(o.top)];
+    const w = W - L - R;
+    const h = H - B - T;
+    if (w < 36 || h < 36) throw new ConversionError('invalid_options', `The crop leaves less than 1.3 cm of page ${i + 1}.`, 'Use smaller crop margins.');
+    page.setCropBox(x + L, y + B, w, h);
   }
 }

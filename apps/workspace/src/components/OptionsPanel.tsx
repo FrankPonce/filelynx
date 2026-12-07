@@ -1,5 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import { parseOptions, type ConversionEdge } from '@filelynx/core';
+import { FlipHorizontal2, FlipVertical2, Image as ImageIcon, RotateCcw, RotateCw, Undo2 } from 'lucide-react';
+import { Segmented } from './Segmented';
 
 type Values = Record<string, unknown>;
 
@@ -113,21 +115,27 @@ export function OptionsPanel({ edge, values, onChange, emphasis }: Props) {
               </Field>
             ) : null}
             {emphasis !== 'resize' ? resizeFields : null}
-            <div className="field-row">
-              <Field label="Rotate" htmlFor={`${id}-rot`}>
-                <select id={`${id}-rot`} className="select" value={String(v.rotate)} onChange={(e) => onChange({ rotate: Number(e.target.value) })}>
-                  <option value="0">0°</option>
-                  <option value="90">90° clockwise</option>
-                  <option value="180">180°</option>
-                  <option value="270">90° counter-clockwise</option>
-                </select>
-              </Field>
-              <div className="field">
-                <span className="field__label">Flip</span>
-                <div className="check-row">
-                  <Check label="Horizontal" checked={Boolean(v.flipH)} onChange={(b) => onChange({ flipH: b })} />
-                  <Check label="Vertical" checked={Boolean(v.flipV)} onChange={(b) => onChange({ flipV: b })} />
-                </div>
+            <Segmented
+              label="Rotate"
+              testId="opt-rotate"
+              value={Number(v.rotate) as 0 | 90 | 180 | 270}
+              onChange={(r) => onChange({ rotate: r })}
+              options={[
+                { value: 0, label: 'None', icon: <ImageIcon /> },
+                { value: 90, label: '90°', title: 'Clockwise', icon: <RotateCw /> },
+                { value: 180, label: '180°', icon: <Undo2 /> },
+                { value: 270, label: '90°', title: 'Counter-clockwise', icon: <RotateCcw /> },
+              ]}
+            />
+            <div className="field">
+              <span className="field__label">Flip</span>
+              <div className="btn-row">
+                <button type="button" className={`btn btn--sm${v.flipH ? ' is-on' : ''}`} aria-pressed={Boolean(v.flipH)} onClick={() => onChange({ flipH: !v.flipH })}>
+                  <FlipHorizontal2 aria-hidden /> Horizontal
+                </button>
+                <button type="button" className={`btn btn--sm${v.flipV ? ' is-on' : ''}`} aria-pressed={Boolean(v.flipV)} onClick={() => onChange({ flipV: !v.flipV })}>
+                  <FlipVertical2 aria-hidden /> Vertical
+                </button>
               </div>
             </div>
             {emphasis !== 'compress' ? compress : null}

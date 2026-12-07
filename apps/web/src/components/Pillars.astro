@@ -6,6 +6,8 @@
  */
 import { PILLARS, resolveLink } from '@filelynx/content';
 import FormatTile from './FormatTile.astro';
+import PillarIcon from './PillarIcon.astro';
+import LaunchArrow from './LaunchArrow.astro';
 import { workspaceUrl } from '../lib/site';
 
 const pillars = PILLARS.map((p) => ({
@@ -18,14 +20,12 @@ const pillars = PILLARS.map((p) => ({
   {
     pillars.map((p, i) => (
       <li class="pillars__item" data-status={p.status}>
-        <details class="pillar" name="pillars" open={i === 0}>
+        <details class="pillar" name="pillars">
           <summary class="pillar__row">
             <span class="pillar__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
             <span class="pillar__title">{p.title}</span>
-            <span class="pillar__tiles" aria-hidden="true">
-              {p.tiles.map((t) => (
-                <FormatTile label={t} />
-              ))}
+            <span class="pillar__mark" aria-hidden="true">
+              <PillarIcon id={p.id} />
             </span>
             <span class="pillar__tag">
               {p.status === 'planned' ? <span class="pillar__soon">Coming</span> : null}
@@ -94,7 +94,7 @@ const pillars = PILLARS.map((p) => ({
               </div>
               {p.workspacePath ? (
                 <a class="btn btn--primary" href={workspaceUrl(p.workspacePath)}>
-                  Open {p.title.toLowerCase()}
+                  Launch {p.title.toLowerCase()} <LaunchArrow />
                 </a>
               ) : null}
             </div>

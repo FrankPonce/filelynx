@@ -12,6 +12,8 @@ import {
   PdfWatermarkOptionsSchema,
   PdfMetadataOptionsSchema,
   PdfSignOptionsSchema,
+  PdfPageNumbersOptionsSchema,
+  PdfCropOptionsSchema,
   getLimits,
   outputName,
   parsePageRanges,
@@ -24,7 +26,7 @@ import {
 import { PDFDocument, degrees, type PDFPage } from 'pdf-lib';
 import { decodeImage, encodeCanvas, render } from './raster.js';
 import type { AdapterFn, EngineContext, EngineInput, EngineOutput } from './types.js';
-import { canvasRecoder, compressImages, placeSignature, setMetadata, watermark } from './pdf-edit.js';
+import { addPageNumbers, canvasRecoder, compressImages, cropPages, placeSignature, setMetadata, watermark } from './pdf-edit.js';
 import { throwIfAborted } from './types.js';
 
 export async function loadPdf(input: EngineInput): Promise<PDFDocument> {
@@ -176,6 +178,19 @@ export const pdfLibAdapter: AdapterFn = async (edge, inputs, options, ctx) => {
       const doc = await loadPdf(first);
       for (const w of setMetadata(doc, o)) ctx.warn(w);
       return [await save(doc, outputName(first.name, 'pdf', o.clearAll ? '-clean' : ''), { stamp: false })];
+    }
+    case 'pdf.page-numbers': {
+      const o = PdfPageNumbersOptionsSchema.parse(options);
+      const doc = await loadPdf(first);
+      await addPageNumbers(doc, o, pagesOrThrow(o.pages, doc.getPageCount()));
+      return [await save(doc, outputName(first.name, 'pdf', '-numbered'))];
+    }
+    case 'pdf.crop': {
+      const o = PdfCropOptionsSchema.parse(options);
+      if (!o.top && !o.right && !o.bottom && !o.left) throw new ConversionError('invalid_options', 'Choose how much to crop from at least one side.');
+      const doc = await loadPdf(first);
+      cropPages(doc, o, pagesOrThrow(o.pages, doc.getPageCount()));
+      return [await save(doc, outputName(first.name, 'pdf', '-cropped'))];
     }
     case 'pdf.sign': {
       const o = PdfSignOptionsSchema.parse(options);

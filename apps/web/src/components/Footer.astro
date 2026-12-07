@@ -1,4 +1,5 @@
 ---
+import LaunchArrow from './LaunchArrow.astro';
 import Logo from './Logo.astro';
 import { toolPages } from '@filelynx/content';
 import { workspaceUrl } from '../lib/site';
@@ -12,7 +13,7 @@ const year = new Date().getUTCFullYear();
     <div class="site-footer__brand">
       <Logo height={28} />
       <p>Private file conversion that runs in your browser.</p>
-      <a class="site-footer__ws" href={workspaceUrl('/')}>Open FileLynx</a>
+      <a class="site-footer__ws" href={workspaceUrl('/')}>Launch FileLynx <LaunchArrow /></a>
     </div>
     <nav class="site-footer__cols" aria-label="Footer">
       <div>

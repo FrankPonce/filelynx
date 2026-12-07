@@ -66,7 +66,12 @@ Report real results, including failures. Update docs/STATUS.md when capabilities
 
 ## Design rules (public site and workspace)
 
+- **Whenever the UI can be more intuitive, make it so.** This is a standing instruction from the founder, not a nice-to-have. Prefer controls that show the choices over controls that hide them: segmented buttons (`components/Segmented.tsx`) instead of dropdowns for small option sets, with icons where they add meaning; a live preview instead of "make, then look"; one panel at a time instead of every setting on screen; sensible defaults so the first click already works.
+
 White on black by default (light theme is opt-in), no accent colour, square corners, no card walls,
-uppercase heavy headings (Figtree, OFL), hairline rules for structure, acrylic glass only where content
+uppercase heavy headings (Figtree, OFL), hairline rules for structure, acrylic glass for surfaces content
 passes beneath, one orchestrated motion moment plus scroll reveals, `prefers-reduced-motion` respected.
-Copy is plain and specific; no "A · B · C" meta strings or arrows in link text.
+Every button is acrylic (`.btn` in `packages/ui/src/base.css`): dark frosted glass by default, the inverse
+frosted light glass for `.btn--primary` so the main action keeps its contrast; light theme mirrors it.
+Links that leave for the workspace say "Launch …" and carry the drawn `LaunchArrow` icon.
+Copy is plain and specific; no "A · B · C" meta strings or typed arrows in link text (icons are fine).

@@ -1,15 +1,15 @@
 ---
+import LaunchArrow from '../components/LaunchArrow.astro';
 import Base from '../layouts/Base.astro';
 import RoutePicker from '../components/RoutePicker.astro';
 import Faq from '../components/Faq.astro';
 import Pillars from '../components/Pillars.astro';
 import Stats from '../components/Stats.astro';
 import { HOME_FAQ } from '@filelynx/content';
-import { PICKER_ORDER, routeMap } from '../lib/routes';
+import { siteStats } from '../lib/stats';
 import { WORKSPACE_ORIGIN, workspaceUrl } from '../lib/site';
 
-const routes = routeMap();
-const routeCount = PICKER_ORDER.reduce((n, s) => n + (routes[s]?.length ?? 0), 0);
+const stats = siteStats();
 const wsHost = new URL(WORKSPACE_ORIGIN).host;
 
 const jsonLd = [
@@ -38,30 +38,44 @@ const jsonLd = [
       <canvas class="hero__scene" data-hero-scene></canvas>
       <div class="hero__veil"></div>
     </div>
-    <h1 class="hero__title" data-split>Convert. Anything.</h1>
-    <p class="hero__lede">Images, GIFs, documents, spreadsheets, fonts, archives and data, converted right in your browser. Nothing is uploaded. No account.</p>
+    <h1 class="hero__title" data-split>Any file. Handled.</h1>
+    <p class="hero__lede">Convert, compress, edit and sign images, video, PDFs, documents, data and archives, right in your browser. Nothing is uploaded. No account.</p>
     <div class="hero__actions">
-      <a class="btn btn--primary btn--xl" href={workspaceUrl('/')}>Open FileLynx</a>
-      <a class="btn btn--quiet btn--xl" href="/tools/">See what it converts</a>
+      <a class="btn btn--primary btn--xl" href={workspaceUrl('/')}>Launch FileLynx <LaunchArrow /></a>
+      <a class="btn btn--xl" href="/tools/">See every tool</a>
     </div>
-    <figure class="shot">
-      <div class="shot__bar" aria-hidden="true">
-        <span class="shot__title">FileLynx</span>
-        <span class="shot__controls"><i class="shot__min"></i><i class="shot__max"></i><i class="shot__close"></i></span>
+    <section class="pick pick--hero" aria-labelledby="pick">
+      <div class="pick__copy">
+        <h2 class="band__title" id="pick">Know what you need?</h2>
+        <p class="band__lede">Pick the formats and FileLynx opens ready to go.</p>
       </div>
-      <div class="shot__view">
-        <div class="skeleton" data-skeleton aria-hidden="true"></div>
-        <img class="shot__img shot__img--dark" src="/shots/workspace-dark.webp" width="1440" height="900" alt="The FileLynx workspace converting two photos to WebP, a PDF to text and a CSV file to JSON, each result verified and ready to download." fetchpriority="high" />
-        <img class="shot__img shot__img--light" src="/shots/workspace-light.webp" width="1440" height="900" alt="" loading="lazy" />
-      </div>
-    </figure>
+      <RoutePicker />
+    </section>
   </section>
 
   <Stats />
 
+  <section class="band" aria-labelledby="tools">
+    <h2 class="band__title" id="tools">What it does</h2>
+    <Pillars />
+  </section>
+
   <section class="band" aria-labelledby="local">
     <div class="split">
-      <h2 class="split__title" id="local">Your files stay on your computer.</h2>
+      <div class="split__lead">
+        <h2 class="split__title" id="local">Your files stay on your computer.</h2>
+        <figure class="shot shot--side">
+          <div class="shot__bar" aria-hidden="true">
+            <span class="shot__title">FileLynx</span>
+            <span class="shot__controls"><i class="shot__min"></i><i class="shot__max"></i><i class="shot__close"></i></span>
+          </div>
+          <div class="shot__view">
+            <div class="skeleton" data-skeleton aria-hidden="true"></div>
+            <img class="shot__img shot__img--dark" src="/shots/workspace-dark.webp" width="1440" height="900" alt="The FileLynx workspace converting two photos to WebP, a PDF to text and a CSV file to JSON, each result verified and ready to download." loading="lazy" decoding="async" />
+            <img class="shot__img shot__img--light" src="/shots/workspace-light.webp" width="1440" height="900" alt="" loading="lazy" />
+          </div>
+        </figure>
+      </div>
       <div class="split__body">
         <p>FileLynx does the work inside your browser tab. Nothing is sent to a server, so there is nothing to store, leak or delete afterwards.</p>
         <p>The converter runs on its own address, <strong>{wsHost}</strong>, with no ads, analytics or outside scripts, and it is blocked from connecting anywhere else.</p>
@@ -69,31 +83,25 @@ const jsonLd = [
           <li>No upload</li>
           <li>No account</li>
           <li>No watermark</li>
-          <li>{routeCount} conversions, each tested with real files</li>
+          <li>{stats.conversions} conversions, each tested with real files</li>
         </ul>
         <p><a class="link" href="/privacy/">How privacy works</a></p>
       </div>
     </div>
   </section>
 
-  <section class="band" aria-labelledby="tools">
-    <h2 class="band__title" id="tools">What it does</h2>
-    <Pillars />
-  </section>
-
-  <section class="band" aria-labelledby="pick">
-    <div class="pick">
-      <div class="pick__copy">
-        <h2 class="band__title" id="pick">Know what you need?</h2>
-        <p class="band__lede">Pick the formats and FileLynx opens ready to go.</p>
-      </div>
-      <RoutePicker />
-    </div>
-  </section>
-
   <div class="band">
     <Faq items={HOME_FAQ} heading="Questions" />
   </div>
+
+  <section class="band closer" aria-labelledby="closer">
+    <h2 class="closer__title" id="closer">Drop a file. See what it becomes.</h2>
+    <p class="closer__lede">Free, no account, and nothing leaves your device.</p>
+    <div class="hero__actions">
+      <a class="btn btn--primary btn--xl" href={workspaceUrl('/')}>Launch FileLynx <LaunchArrow /></a>
+      <a class="btn btn--xl" href="/tools/">See every tool</a>
+    </div>
+  </section>
 </Base>
 
 <script>

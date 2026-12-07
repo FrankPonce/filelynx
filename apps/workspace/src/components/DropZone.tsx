@@ -80,7 +80,7 @@ export function DropZone({ onFiles, accept, multiple = true, title = 'Drop files
         </p>
         {hint ? <p className="dropzone__hint">{hint}</p> : null}
         <div className="dropzone__actions">
-          <button type="button" className="btn btn--primary" onClick={() => input.current?.click()} aria-describedby={`${id}-title`}>
+          <button type="button" className="btn btn--lg" onClick={() => input.current?.click()} aria-describedby={`${id}-title`}>
             Choose {multiple ? 'files' : 'a file'}
           </button>
           {children}
