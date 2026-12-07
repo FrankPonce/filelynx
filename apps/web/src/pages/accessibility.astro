@@ -1,6 +1,6 @@
 ---
 import Prose from '../layouts/Prose.astro';
-import Todo from '../components/Todo.astro';
+import { OPERATOR } from '../lib/site';
 ---
 
 <Prose title="Accessibility" crumb="Accessibility" description="FileLynx aims to meet WCAG 2.2 AA. What we test, what we know still falls short, and how to report a barrier.">
@@ -20,5 +20,5 @@ import Todo from '../components/Todo.astro';
     <li>Testing with real assistive technology users has not been carried out yet.</li>
   </ul>
   <h2>Report a barrier</h2>
-  <p>Tell us what you were trying to do and what got in the way: <Todo label="Accessibility contact email" />.</p>
+  <p>Tell us what you were trying to do and what got in the way: <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>.</p>
 </Prose>

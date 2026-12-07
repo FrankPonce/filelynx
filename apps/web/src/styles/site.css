@@ -346,6 +346,9 @@ h3 {
   translate: -50% 0;
   overflow: hidden;
   pointer-events: none;
+  /* Fade the whole layer (scene, glow, veil) into the page: no visible bottom edge. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0 55%, transparent 100%);
 }
 .hero__bg::before {
   content: '';
@@ -739,12 +742,7 @@ html[data-theme='light'] .hero__veil {
 .pick .band__title {
   margin-bottom: var(--s-4);
 }
-/* In the hero: between the buttons and the product shot, frosted over the 3D scene. */
-.pick--hero {
-  width: 100%;
-  margin-top: clamp(var(--s-12), 7vw, var(--s-20));
-  text-align: left;
-}
+
 
 @media (max-width: 900px) {
   .pick {
@@ -1541,6 +1539,10 @@ html[data-theme='light'] .hero__veil {
   }
   .js .hero__title .word[data-reveal]:not([data-in]) {
     transform: translateY(0.5em);
+  }
+  /* The hero runs as one quick sequence on load. */
+  .js .hero [data-reveal] {
+    transition-delay: calc(var(--i, 0) * 60ms), calc(var(--i, 0) * 60ms + 0.05s), calc(var(--i, 0) * 60ms + 0.05s);
   }
 
   /* Index rows: the tiles follow the title on hover. */

@@ -135,5 +135,5 @@ export const HOME_FAQ: Faq[] = [
   { q: 'Why does FileLynx only offer some conversions for my file?', a: 'FileLynx reads the real format from the file’s contents and only offers conversions that have passed automated tests with real sample files. It does not rename files or pretend a conversion worked.' },
   { q: 'What are the size limits?', a: 'On desktop, images up to 25 MB and 40 megapixels, PDFs up to 50 MB and 200 pages, and data files up to 25 MB. Phones have lower limits because they have less memory.' },
   { q: 'Does it work offline?', a: 'Once a tool has loaded, conversions do not need the network. A desktop app for large files and offline batches is in development.' },
-  { q: 'Who makes FileLynx?', a: 'FileLynx is a Gravital Technologies product.' },
+  { q: 'Who makes FileLynx?', a: 'FileLynx is a Gravital Technologies product, made by Frank Ponce in Turku, Finland. See the About page for more.' },
 ];

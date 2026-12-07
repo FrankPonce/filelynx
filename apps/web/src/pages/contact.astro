@@ -1,14 +1,14 @@
 ---
 import Prose from '../layouts/Prose.astro';
-import Todo from '../components/Todo.astro';
+import { OPERATOR } from '../lib/site';
 ---
 
-<Prose title="Contact" crumb="Contact" draft description="How to reach the FileLynx team about bugs, conversions that went wrong, privacy, accessibility or business questions.">
-  <p>Email: <Todo label="Support email address" /></p>
+<Prose title="Contact" crumb="Contact" description="How to reach FileLynx about bugs, conversions that went wrong, privacy, accessibility or business questions.">
+  <p>Email: <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a></p>
   <h2>Reporting a problem with a conversion</h2>
-  <p>Please describe the input format, the target format, your browser and the error message FileLynx showed. <strong>Do not send the file itself unless you are sure it contains nothing private</strong> — we never need your files to understand most issues.</p>
+  <p>Please describe the input format, the target format, your browser and the error message FileLynx showed. <strong>Do not send the file itself unless you are sure it contains nothing private</strong>. We never need your files to understand most issues.</p>
   <h2>Security</h2>
-  <p>To report a vulnerability, write to <Todo label="Security contact" />. Please give us reasonable time to fix it before disclosure.</p>
+  <p>To report a vulnerability, write to <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a> with “Security” in the subject. Please give us reasonable time to fix it before disclosure.</p>
   <h2>Company</h2>
-  <p>FileLynx is a Gravital Technologies product. <Todo label="Legal entity name, address and business ID" /></p>
+  <p>FileLynx is a Gravital Technologies product, operated by {OPERATOR.name}, {OPERATOR.address}. Business ID {OPERATOR.businessId}.</p>
 </Prose>

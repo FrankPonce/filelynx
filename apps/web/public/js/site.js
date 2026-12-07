@@ -152,6 +152,13 @@
       els.forEach(function (el) { el.setAttribute('data-in', ''); });
       return;
     }
+    // The hero is on screen at load: start it on the next frame instead of waiting for the
+    // observer, so the headline and subtitle (the largest paint) show as early as possible.
+    var heroEls = els.filter(function (el) { return el.closest('.hero') && !el.closest('.pick'); });
+    requestAnimationFrame(function () {
+      heroEls.forEach(function (el) { el.setAttribute('data-in', ''); });
+    });
+    els = els.filter(function (el) { return heroEls.indexOf(el) < 0; });
     var io = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (e) {

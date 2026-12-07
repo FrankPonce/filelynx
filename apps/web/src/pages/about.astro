@@ -1,5 +1,6 @@
 ---
 import Prose from '../layouts/Prose.astro';
+import { OPERATOR } from '../lib/site';
 ---
 
 <Prose title="About FileLynx" crumb="About" description="FileLynx is a Gravital Technologies product: file conversion that runs on your device, offers only tested conversions and explains what each one changes.">
@@ -11,8 +12,11 @@ import Prose from '../layouts/Prose.astro';
     <li><strong>Say what changes.</strong> Each conversion lists what carries over and what is lost — transparency, metadata, pages, precision — before you start.</li>
     <li><strong>No dark patterns.</strong> No fake download buttons, no forced accounts, no watermarks.</li>
   </ul>
+  <h2>Why on your device</h2>
+  <p>Uploading a file to convert it means trusting a stranger’s server with it, waiting for it to travel there and back, and accepting whatever size limits that server sets. A modern browser can do most of this work itself, as fast or faster, so FileLynx does it there. Nothing to upload means nothing to leak, store or delete.</p>
   <h2>Who makes it</h2>
-  <p>FileLynx is a Gravital Technologies product.</p>
+  <p>FileLynx is a Gravital Technologies product, made by <a href={OPERATOR.site} rel="noopener">{OPERATOR.name}</a> in Turku, Finland. Frank is a data science master’s student (Erasmus Mundus EDISS, Åbo Akademi University) who builds AI agents, data pipelines and dashboards.</p>
+  <p>Questions, bug reports and ideas are welcome at <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>.</p>
   <h2>Built with</h2>
   <p>FileLynx stands on excellent open-source software, including PDF.js, pdf-lib, libwebp, libavif, Papa Parse and yaml. The full list is on the <a href="/licenses/">licenses page</a>.</p>
 </Prose>

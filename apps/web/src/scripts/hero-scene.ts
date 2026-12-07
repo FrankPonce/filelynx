@@ -368,11 +368,25 @@ interface Flyer {
   radius: number;
 }
 
-export function startHeroScene(canvas: HTMLCanvasElement): void {
+/** WebGL drawn by the CPU (no usable GPU): the scene would cost far more than it is worth. */
+function isSoftwareGl(gl: WebGLRenderingContext | WebGL2RenderingContext): boolean {
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const name = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+  return /swiftshader|llvmpipe|softpipe|software|basic render|lavapipe/i.test(name);
+}
+
+export async function startHeroScene(canvas: HTMLCanvasElement): Promise<void> {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const small = matchMedia('(max-width: 720px)').matches;
-  const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.25 : 1.5));
+  // Default power preference: a background effect should not wake a laptop's discrete GPU.
+  const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'default', failIfMajorPerformanceCaveat: true });
+  if (isSoftwareGl(renderer.getContext())) {
+    renderer.dispose();
+    renderer.forceContextLoss();
+    throw new Error('software WebGL');
+  }
+  let dpr = Math.min(devicePixelRatio, small ? 1.25 : 1.5);
+  renderer.setPixelRatio(dpr);
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(38, 1, 0.1, 120);
@@ -387,7 +401,9 @@ export function startHeroScene(canvas: HTMLCanvasElement): void {
   const target = new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType });
   const composer = new EffectComposer(renderer, target);
   // Phones render directly (antialiased canvas): no post-processing pipeline to alias.
-  const draw = (dt = 0) => (small ? renderer.render(scene, camera) : composer.render(dt));
+  // Post-processing (bokeh + bloom) is switched off if the device cannot keep up; see `adapt`.
+  let post = !small;
+  const draw = (dt = 0) => (post ? composer.render(dt) : renderer.render(scene, camera));
   composer.addPass(new RenderPass(scene, camera));
   const bokeh = small ? null : new BokehPass(scene, camera, { focus: 17, aperture: 0.0025, maxblur: 0.006 });
   if (bokeh) composer.addPass(bokeh);
@@ -483,13 +499,43 @@ export function startHeroScene(canvas: HTMLCanvasElement): void {
 
   let running = false;
   let last = 0;
+  // Adaptive quality: measure real frame times; if the device struggles, shed the costly
+  // parts in steps (post-processing, then resolution) and finally settle on a still frame.
+  let level = 0;
+  let slow = 0;
+  let samples = 0;
+  const adapt = (ms: number) => {
+    samples++;
+    if (ms > 26) slow++;
+    if (samples < 90) return;
+    const struggling = slow / samples > 0.4;
+    samples = 0;
+    slow = 0;
+    if (!struggling) return;
+    level++;
+    if (level === 1 && post) post = false;
+    else if (level <= 2 && dpr > 1) {
+      dpr = 1;
+      renderer.setPixelRatio(dpr);
+      resize();
+    } else {
+      // Still too slow: stop animating and keep the current frame.
+      frozen = true;
+      setRunning(false);
+    }
+  };
+  let frozen = false;
   const frame = (t: number) => {
     if (!running) return;
-    const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
+    requestAnimationFrame(frame);
+    // 60 fps is plenty for a backdrop; 120/144 Hz screens would otherwise double the work.
+    if (t - last < 15.5) return;
+    const ms = t - last;
+    const dt = Math.min(0.05, ms / 1000 || 0.016);
     last = t;
     step(dt);
     draw(dt);
-    requestAnimationFrame(frame);
+    adapt(ms);
   };
   // Scroll dolly: as the hero scrolls away the camera pushes into the tunnel and speeds up.
   let scroll = 0;
@@ -520,6 +566,8 @@ export function startHeroScene(canvas: HTMLCanvasElement): void {
     }
   };
 
+  // Compile shaders without blocking the main thread where the browser supports it.
+  await renderer.compileAsync(scene, camera).catch(() => undefined);
   canvas.classList.add('is-ready');
   if (reduced) {
     step(0);
@@ -527,6 +575,7 @@ export function startHeroScene(canvas: HTMLCanvasElement): void {
     return;
   }
   const setRunning = (on: boolean) => {
+    if (frozen) on = false;
     if (on === running) return;
     running = on;
     if (on) {

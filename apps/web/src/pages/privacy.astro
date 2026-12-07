@@ -1,19 +1,17 @@
 ---
 import Prose from '../layouts/Prose.astro';
-import Todo from '../components/Todo.astro';
-import { WORKSPACE_ORIGIN } from '../lib/site';
+import { LEGAL_UPDATED, OPERATOR, WORKSPACE_ORIGIN } from '../lib/site';
 const ws = new URL(WORKSPACE_ORIGIN).host;
 ---
 
 <Prose
   title="Privacy notice"
   crumb="Privacy"
-  draft
   description="How FileLynx handles your files and data: conversions run on your device, the workspace loads no third-party code, and the public site uses no analytics."
   lede="Short version: your files are processed in your browser and are not sent to us or anyone else."
 >
   <h2>Who is responsible</h2>
-  <p>FileLynx is operated by <Todo label="Legal entity name" />, <Todo label="Registered address" />, business ID <Todo label="Business ID" />. Contact for privacy questions: <Todo label="Privacy contact email" />.</p>
+  <p>FileLynx is operated by {OPERATOR.name}, {OPERATOR.address}, business ID {OPERATOR.businessId}. Contact for privacy questions: <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>.</p>
 
   <h2>Your files</h2>
   <p>All tools currently offered run in your browser on <strong>{ws}</strong>. When you add a file, it is read into your browser’s memory and converted in a background worker on your device. File contents, file names and the results are <strong>not transmitted</strong> to FileLynx or to any third party. They are discarded when you close or reload the tab.</p>
@@ -25,11 +23,15 @@ const ws = new URL(WORKSPACE_ORIGIN).host;
   <p>Your theme choice (light, dark or system) is stored in your browser’s local storage on each site and never sent anywhere.</p>
 
   <h2>Hosting</h2>
-  <p>Pages are delivered by <Todo label="Hosting provider, e.g. Cloudflare Pages" />. Like any web server, the provider processes technical request data such as IP address, user agent and requested URL to deliver pages and protect against abuse. <Todo label="Confirm provider role, data location and log retention" /></p>
+  <p>Both sites are delivered by Cloudflare, Inc. (Cloudflare Pages), which acts as our processor under its data processing addendum. Like any web server, Cloudflare processes technical request data, such as your IP address, browser user agent and the address requested, to deliver the pages and protect them against abuse. The legal basis is our legitimate interest in running a secure website (Article 6(1)(f) GDPR).</p>
+  <p>FileLynx has not turned on Cloudflare’s analytics or request logging, so we do not receive or keep these logs. Cloudflare keeps limited operational and security logs under its own <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">privacy policy</a>. Cloudflare may process this data outside the EU; such transfers are covered by the EU–U.S. Data Privacy Framework and the European Commission’s standard contractual clauses.</p>
+
+  <h2>If you email us</h2>
+  <p>If you write to us, we use your email address and message only to answer you, and delete the conversation once it is no longer needed. Please do not send files unless we ask and you are sure they contain nothing private.</p>
 
   <h2>Your rights</h2>
-  <p>Because FileLynx does not collect personal data through its tools, there is usually nothing to access or delete. You can still contact us about any data protection question and you may complain to your local supervisory authority. <Todo label="Lead supervisory authority" /></p>
+  <p>Because FileLynx does not collect personal data through its tools, there is usually nothing to access or delete. For anything we do hold, such as an email you sent, you can ask for access, correction or deletion at <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>. You may also complain to a supervisory authority. Ours is the Office of the Data Protection Ombudsman in Finland (<a href="https://tietosuoja.fi/en" rel="noopener">tietosuoja.fi</a>); you can also contact the authority in the EU country where you live.</p>
 
   <h2>Changes</h2>
-  <p>Material changes will be announced on this page with a new date. Last updated: <Todo label="Date of publication" />.</p>
+  <p>Material changes will be announced on this page with a new date. Last updated: {LEGAL_UPDATED}.</p>
 </Prose>

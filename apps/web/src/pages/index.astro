@@ -44,16 +44,19 @@ const jsonLd = [
       <a class="btn btn--primary btn--xl" href={workspaceUrl('/')}>Launch FileLynx <LaunchArrow /></a>
       <a class="btn btn--xl" href="/tools/">See every tool</a>
     </div>
-    <section class="pick pick--hero" aria-labelledby="pick">
+  </section>
+
+  <Stats />
+
+  <section class="band" aria-labelledby="pick">
+    <div class="pick">
       <div class="pick__copy">
         <h2 class="band__title" id="pick">Know what you need?</h2>
         <p class="band__lede">Pick the formats and FileLynx opens ready to go.</p>
       </div>
       <RoutePicker />
-    </section>
+    </div>
   </section>
-
-  <Stats />
 
   <section class="band" aria-labelledby="tools">
     <h2 class="band__title" id="tools">What it does</h2>

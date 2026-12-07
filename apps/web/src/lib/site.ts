@@ -1,6 +1,17 @@
 import type { ConversionEdge } from '@filelynx/core';
 
 export const SITE_NAME = 'FileLynx';
+
+/** Who operates FileLynx. Used by the privacy notice, terms, contact and about pages. */
+export const OPERATOR = {
+  name: 'Frank Ponce',
+  address: 'Yo-kylä 21A, 20540 Turku, Finland',
+  businessId: '3671652-9',
+  email: 'support@filelynx.app',
+  site: 'https://frankponce.dev/',
+} as const;
+/** Publication date of the current privacy notice and terms. Change it with any material edit. */
+export const LEGAL_UPDATED = '7 December 2026';
 // `astro dev` points at the local workspace dev server; builds default to production.
 const DEFAULT_WORKSPACE = import.meta.env.DEV ? 'http://localhost:5173' : 'https://work.filelynx.app';
 export const WORKSPACE_ORIGIN = (import.meta.env.PUBLIC_WORKSPACE_ORIGIN ?? DEFAULT_WORKSPACE).replace(/\/$/, '');
