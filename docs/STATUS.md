@@ -75,7 +75,7 @@ Full list: [CONVERSION_MATRIX.md](CONVERSION_MATRIX.md) (122 published, 15 unpub
 | work.filelynx.app | Pages project `filelynx-work`, custom domain active, HTTPS |
 | DNS | Zone `filelynx.app` on Cloudflare (Free plan); registrar Namecheap with nameservers cheryl/cory.ns.cloudflare.com |
 | Redirects | `www` → apex (301, keeps path and query); HTTP → HTTPS |
-| Deploy command | **Public site (Workers Static Assets since 2026-12-07):** `pnpm --filter @filelynx/web build`, then `npx wrangler@4 deploy` from `apps/web` (config in `apps/web/wrangler.jsonc`). **Workspace (still Pages):** `npx wrangler@4 pages deploy dist --project-name filelynx-work --branch main` from `apps/workspace`. |
+| Deploy command | **Public site (Workers Static Assets since 2026-12-07):** `pnpm --filter @filelynx/web build`, then `npx wrangler@4 deploy` from `apps/web` (config in `apps/web/wrangler.jsonc`). **Workspace (Workers Static Assets since 2026-12-07):** `pnpm --filter @filelynx/workspace build`, then `npx wrangler@4 deploy` from `apps/workspace` (assets only, `apps/workspace/wrangler.jsonc`). |
 | Live verification | E2E suite run against https://work.filelynx.app with the production CSP: all routes passed except WOFF2 (now unpublished) |
 | Email | MX/TXT records copied from Namecheap; Namecheap forwarding needs its own DNS, so use Cloudflare Email Routing if @filelynx.app mail is wanted |
 

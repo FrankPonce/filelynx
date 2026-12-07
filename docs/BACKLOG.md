@@ -40,6 +40,7 @@ agent runtime).
       audio, click/drag to seek); the source preview closes once a file is queued.
 - [x] filelynx.app moved from Cloudflare Pages to Workers Static Assets: Pages' own Browser
       Integrity Check (cannot be disabled) blocked default HTTP clients with error 1010; now 200.
+      work.filelynx.app moved the same way (assets-only Worker).
 - [x] SEO titles/descriptions lead with "Free, no sign-up, private" (lib/seo.ts).
 - [x] Agent readiness: Content Signals (ai-train/search/ai-input = yes), RFC 8288 Link
       headers, Markdown twin of every page (`index.md`) + `Accept: text/markdown` on key pages
@@ -61,10 +62,6 @@ agent runtime).
 ### Deployment
 - [ ] Automatic deploys: a CI job that deploys both sites after every green push to `main`.
       Needs a Cloudflare API token (Pages: Edit) stored as a GitHub secret by the founder.
-
-### Hosting
-- [ ] Move work.filelynx.app to Workers Static Assets the same way (it still answers default
-      HTTP clients with 1010). Static only, no Worker code; keep its CSP headers.
 
 ### Workspace ↔ public site
 - [ ] "Learn more" link on every tool and conversion route, generated from the registry,

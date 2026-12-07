@@ -55,5 +55,8 @@ project keeps serving its last deployment throughout, so rollback is a domain sw
 
 ## The workspace
 
-work.filelynx.app has the same Pages-level BIC. It is unchanged for now; once the public site
-has moved cleanly, the workspace can move the same way (no Worker code needed: static only).
+**Moved 2026-12-07** to the assets-only Worker `filelynx-workspace` (`apps/workspace/wrangler.jsonc`):
+`not_found_handling: single-page-application` replaces the Pages `_redirects` rewrite (removed;
+Pages also falls back to index.html by default, so rollback is unaffected). All 190 e2e tests
+passed against the test copy before the switch; about 5 s of downtime; Python's default client
+now gets 200. The Pages project `filelynx-work` is kept without a domain for rollback.

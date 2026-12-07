@@ -1,0 +1,15 @@
+// work.filelynx.app on Workers Static Assets (moved from the Pages project "filelynx-work").
+// Assets only, no Worker code: every request is a free static hit. Unknown paths serve
+// index.html (the app routes them), as Pages did. Security headers come from public/_headers.
+{
+  "name": "filelynx-workspace",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [{ "pattern": "work.filelynx.app", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "single-page-application"
+  }
+}

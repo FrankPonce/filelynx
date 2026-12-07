@@ -1,4 +1,4 @@
-# Cloudflare Pages headers for the private workspace origin (work.filelynx.app).
+# Cloudflare headers (Workers Static Assets) for the private workspace origin (work.filelynx.app).
 # Strict: same-origin scripts/workers/WASM only, no third-party connections, no framing.
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests
