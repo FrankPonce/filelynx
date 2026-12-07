@@ -5,7 +5,7 @@
 import type { GifInfo, GifRequest, GifResponse, WireEncode, WirePlan } from './gif-protocol.js';
 
 export type { GifInfo, WireEncode, WirePlan } from './gif-protocol.js';
-export { GIF_LIMITS, MIN_DELAY_MS, type Rect } from './gif.js';
+export { GIF_LIMITS, MIN_DELAY_MS, type Effects, type Rect } from './gif.js';
 
 type Pending = { resolve: (r: GifResponse) => void; reject: (e: Error) => void; onProgress?: (ratio: number) => void };
 
@@ -78,6 +78,24 @@ export class GifSession {
     const transfer = plan.overlay ? [plan.overlay] : [];
     const r = await this.send<'zipped'>({ type: 'frames-zip', plan, baseName }, transfer, onProgress);
     return { blob: new Blob([r.bytes], { type: 'application/zip' }), count: r.count };
+  }
+
+  /** Apply a plan (scaled to the preview size) to the preview copy; frames for the player. */
+  async preview(plan: WirePlan): Promise<{ width: number; height: number; frames: { data: ImageData; delay: number }[]; warnings: string[] }> {
+    const transfer = plan.overlay ? [plan.overlay] : [];
+    const r = await this.send<'previewed'>({ type: 'preview', plan }, transfer);
+    return { width: r.width, height: r.height, warnings: r.warnings, frames: r.frames.map((f) => ({ data: new ImageData(new Uint8ClampedArray(f.rgba), r.width, r.height), delay: f.delay })) };
+  }
+
+  async thumbs(maxSide: number): Promise<ImageData[]> {
+    const r = await this.send<'thumbs'>({ type: 'thumbs', maxSide });
+    return r.frames.map((b) => new ImageData(new Uint8ClampedArray(b), r.width, r.height));
+  }
+
+  async renderVideo(plan: WirePlan, container: 'mp4' | 'webm', quality: 'high' | 'medium' | 'low', repeat: number, onProgress?: (ratio: number) => void): Promise<{ blob: Blob; codec: string; width: number; height: number }> {
+    const transfer = plan.overlay ? [plan.overlay] : [];
+    const r = await this.send<'video'>({ type: 'render-video', plan, container, quality, repeat }, transfer, onProgress);
+    return { blob: new Blob([r.bytes], { type: r.mime }), codec: r.codec, width: r.width, height: r.height };
   }
 
   cancel(): void {

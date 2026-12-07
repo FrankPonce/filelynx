@@ -102,6 +102,7 @@ function detectBinary(input: DetectInput): string | null {
     if (brands.includes('avif') || brands.includes('avis')) return 'avif';
     if (['heic', 'heix', 'heim', 'heis', 'hevc', 'hevx', 'mif1', 'msf1'].includes(ftyp.major)) return 'heic';
     if (ftyp.major === 'qt  ') return 'mov';
+    if (ftyp.major === 'M4A ' || ftyp.major === 'M4B ') return 'm4a';
     return 'mp4';
   }
   return null;
@@ -191,8 +192,9 @@ const COMPATIBLE: Record<string, string[]> = {
   csv: ['tsv', 'txt'],
   tsv: ['csv', 'txt'],
   xml: ['svg', 'html'],
-  mp4: ['mov'],
+  mp4: ['mov', 'm4a'],
   mov: ['mp4'],
+  m4a: ['mp4'],
   zip: ['docx', 'xlsx', 'pptx', 'odt', 'ods', 'epub'],
   gzip: ['tgz'],
   tgz: ['gzip'],
@@ -231,6 +233,12 @@ export function detectFormat(input: DetectInput): Detection {
       detection.formatId = extFormat;
       detection.confidence = 'extension';
     }
+  }
+
+  // Many encoders write the generic "isom" brand for audio-only MP4 too; trust a .m4a name there.
+  if (detection.formatId === 'mp4' && extFormat === 'm4a') {
+    detection.formatId = 'm4a';
+    detection.mismatch = false;
   }
 
   const finalId = detection.formatId;

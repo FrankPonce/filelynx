@@ -54,7 +54,7 @@ describe('conversion commands from the registry', () => {
     expect(cmds.find((c) => c.from === 'docx' && c.to === 'md')?.href).toBe('/?from=docx&to=md');
   });
   it('never offers a conversion with no path', () => {
-    expect(cmds.some((c) => c.from === 'mp4')).toBe(false);
+    expect(cmds.some((c) => c.from === 'flac')).toBe(false);
   });
 });
 

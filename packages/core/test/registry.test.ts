@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  detectFormat,
   EDGES,
   FORMATS,
   OPTION_SCHEMAS,
@@ -64,9 +65,22 @@ describe('target selection', () => {
     expect(conversionTargets('heic', { capabilities: caps }).map((e) => e.to)).toContain('jpeg');
   });
 
+  it('offers audio and video routes, gated on WebCodecs', () => {
+    const withCodecs = { capabilities: new Set(['webcodecs'] as const) };
+    expect(conversionTargets('mp4', withCodecs).map((e) => e.to)).toEqual(expect.arrayContaining(['mp3', 'webm', 'mov', 'wav', 'm4a', 'ogg', 'mp4']));
+    expect(conversionTargets('mp3', withCodecs).map((e) => e.to)).not.toContain('mp4');
+    expect(conversionTargets('mp4', { capabilities: new Set() })).toHaveLength(0);
+  });
+
+  it('detects audio-only MP4 named .m4a as M4A', () => {
+    const head = new Uint8Array([0, 0, 0, 0x18, ...new TextEncoder().encode('ftypisom'), 0, 0, 2, 0]);
+    expect(detectFormat({ name: 'tone.m4a', size: 100, head, tail: head }).formatId).toBe('m4a');
+    expect(detectFormat({ name: 'clip.mp4', size: 100, head, tail: head }).formatId).toBe('mp4');
+  });
+
   it('offers nothing for formats without engines', () => {
     expect(conversionTargets('pptx')).toHaveLength(0);
-    expect(conversionTargets('mp4')).toHaveLength(0);
+    expect(conversionTargets('flac')).toHaveLength(0);
   });
 });
 

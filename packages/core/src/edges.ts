@@ -27,6 +27,7 @@ export type AdapterId =
   | 'vectorize'
   | 'font'
   | 'archive'
+  | 'media'
   | 'qr-decode';
 
 export type ActionId =
@@ -42,6 +43,8 @@ export type ActionId =
   | 'pdf.watermark'
   | 'pdf.metadata'
   | 'pdf.sign'
+  | 'media.convert'
+  | 'media.transform'
   | 'pdf.to-image'
   | 'pdf.to-text'
   | 'data.convert'
@@ -56,9 +59,11 @@ export type CapabilityId =
   | 'decode:webp'
   | 'encode:webp'
   | 'encode:avif'
-  | 'offscreen-canvas';
+  | 'offscreen-canvas'
+  /** WebCodecs audio + video encoders/decoders (all media edges). */
+  | 'webcodecs';
 
-export type LimitsId = 'image' | 'pdf' | 'data' | 'qr' | 'office' | 'archive';
+export type LimitsId = 'image' | 'pdf' | 'data' | 'qr' | 'office' | 'archive' | 'media';
 
 export interface ConversionEdge {
   id: string;
@@ -183,6 +188,80 @@ function buildRasterEdges(): ConversionEdge[] {
   return edges;
 }
 
+// ---------------------------------------------------------------- audio & video (Mediabunny + WebCodecs)
+const VIDEO_FORMATS = ['mp4', 'mov', 'webm'] as const;
+const AUDIO_FORMATS = ['mp3', 'wav', 'ogg', 'm4a'] as const;
+const MEDIA_FIXTURE: Record<string, string> = {
+  mp4: 'media/clip-h264.mp4',
+  mov: 'media/clip-h264.mov',
+  webm: 'media/clip-vp9.webm',
+  mp3: 'media/tone.mp3',
+  wav: 'media/tone.wav',
+  ogg: 'media/tone.ogg',
+  m4a: 'media/tone.m4a',
+};
+const SEO_MEDIA = new Set(['mp4-mp3', 'mov-mp4', 'mp4-webm', 'webm-mp4', 'mp4-wav', 'mov-mp3', 'webm-mp3', 'wav-mp3', 'm4a-mp3', 'ogg-mp3', 'mp3-wav', 'mp4-m4a']);
+const mediaSlug = (from: string, to: string) => `${from === 'jpeg' ? 'jpg' : from}-to-${to}`;
+
+function mediaNotes(from: string, to: string): { preserves: string[]; discards: string[]; loss: LossProfile } {
+  const fromVideo = (VIDEO_FORMATS as readonly string[]).includes(from);
+  const toVideo = (VIDEO_FORMATS as readonly string[]).includes(to);
+  if (from === to) {
+    return toVideo
+      ? { loss: 'lossy', preserves: ['Video and audio, trimmed or resized as you choose'], discards: ['Some detail when compressing or resizing (re-encoded)', 'Audio, if you remove it'] }
+      : { loss: 'lossy', preserves: ['The audio between your start and end times'], discards: ['Everything outside the trimmed range'] };
+  }
+  if (fromVideo && toVideo) {
+    return {
+      loss: 'lossy',
+      preserves: ['Video and audio tracks', 'Streams the target supports are copied without re-encoding'],
+      discards: ['Subtitle and data tracks', 'Some detail where re-encoding is needed'],
+    };
+  }
+  if (fromVideo) {
+    return { loss: to === 'wav' ? 'structural' : 'lossy', preserves: ['The audio track'], discards: ['The video', to === 'wav' ? 'Nothing else: WAV stores the decoded audio uncompressed' : 'Some audio detail (re-encoded)'] };
+  }
+  return {
+    loss: to === 'wav' ? 'lossless' : 'lossy',
+    preserves: ['The audio, at its original sample rate and channels'],
+    discards: [to === 'wav' ? 'Nothing: WAV stores the decoded audio uncompressed (the file is larger)' : 'Some audio detail (re-encoded)', 'Cover art and some tags'],
+  };
+}
+
+function buildMediaEdges(): ConversionEdge[] {
+  const edges: ConversionEdge[] = [];
+  const all = [...VIDEO_FORMATS, ...AUDIO_FORMATS] as string[];
+  for (const from of all) {
+    const fromVideo = (VIDEO_FORMATS as readonly string[]).includes(from);
+    const targets = fromVideo ? all : (AUDIO_FORMATS as readonly string[]);
+    for (const to of targets) {
+      const same = from === to;
+      const notes = mediaNotes(from, to);
+      edges.push({
+        ...{ mode: 'browser' as const, licenseReviewed: true },
+        id: same ? `media.transform.${from}` : `media.${from}.${to}`,
+        from,
+        to,
+        action: same ? 'media.transform' : 'media.convert',
+        adapter: 'media',
+        thread: 'worker',
+        status: 'verified',
+        loss: notes.loss,
+        optionsSchemaId: 'media',
+        limitsId: 'media',
+        fixtureIds: [MEDIA_FIXTURE[from]!],
+        inputs: 'single',
+        outputs: 'single',
+        capabilities: ['webcodecs'],
+        preserves: notes.preserves,
+        discards: notes.discards,
+        ...(SEO_MEDIA.has(`${from}-${to}`) ? { seoSlug: mediaSlug(from, to) } : {}),
+      });
+    }
+  }
+  return edges;
+}
+
 const base = {
   mode: 'browser' as const,
   licenseReviewed: true,
@@ -193,6 +272,7 @@ const SHEET_DISCARDS = ['Cell styles, colours, column widths and merged cells', 
 
 export const EDGES: readonly ConversionEdge[] = [
   ...buildRasterEdges(),
+  ...buildMediaEdges(),
   ...(['png', 'jpeg', 'webp'] as const).map(
     (to): ConversionEdge => ({
       ...base,
@@ -732,7 +812,7 @@ export function edgesFrom(formatId: string, filter: EdgeFilter = {}): Conversion
 /** Conversion edges (format changes) available for a format — used by the target selector. */
 export function conversionTargets(formatId: string, filter: EdgeFilter = {}): ConversionEdge[] {
   return edgesFrom(formatId, filter).filter(
-    (e) => e.action === 'convert' || e.action === 'image.transform' || e.action === 'data.convert' || e.action === 'pdf.to-image' || e.action === 'pdf.to-text' || e.action === 'data.format' || e.action === 'image.vectorize',
+    (e) => e.action === 'convert' || e.action === 'image.transform' || e.action === 'data.convert' || e.action === 'pdf.to-image' || e.action === 'pdf.to-text' || e.action === 'data.format' || e.action === 'image.vectorize' || e.action === 'media.convert' || e.action === 'media.transform',
   );
 }
 

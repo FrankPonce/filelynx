@@ -305,6 +305,44 @@ export function OptionsPanel({ edge, values, onChange, emphasis }: Props) {
             </Field>
           </>
         );
+      case 'media': {
+        const video = ['mp4', 'mov', 'webm'].includes(edge.to);
+        return (
+          <>
+            <div className="field-row">
+              <Field label="Start (seconds)" htmlFor={`${id}-ms`}>
+                <input id={`${id}-ms`} className="input" type="number" min={0} step={0.1} inputMode="decimal" value={Number(v.trimStart) || ''} placeholder="0" onChange={(e) => onChange({ trimStart: num(e.target.value) ?? 0 })} data-testid="media-start" />
+              </Field>
+              <Field label="End (seconds)" htmlFor={`${id}-me`}>
+                <input id={`${id}-me`} className="input" type="number" min={0} step={0.1} inputMode="decimal" value={Number(v.trimEnd) || ''} placeholder="End" onChange={(e) => onChange({ trimEnd: num(e.target.value) ?? 0 })} data-testid="media-end" />
+              </Field>
+            </div>
+            <Field label="Quality" htmlFor={`${id}-mq`} hint={video ? 'Lower quality makes a smaller file when the video has to be re-encoded.' : 'Lower quality makes a smaller file.'}>
+              <select id={`${id}-mq`} className="select" value={v.quality as string} onChange={(e) => onChange({ quality: e.target.value })} data-testid="media-quality">
+                <option value="high">High</option>
+                <option value="medium">Medium (smaller)</option>
+                <option value="low">Low (smallest)</option>
+              </select>
+            </Field>
+            {video ? (
+              <>
+                <Field label="Maximum height" htmlFor={`${id}-mh`}>
+                  <select id={`${id}-mh`} className="select" value={String(v.maxHeight)} onChange={(e) => onChange({ maxHeight: Number(e.target.value) })} data-testid="media-height">
+                    <option value="0">Keep the original size</option>
+                    <option value="2160">2160p (4K)</option>
+                    <option value="1440">1440p</option>
+                    <option value="1080">1080p</option>
+                    <option value="720">720p</option>
+                    <option value="480">480p</option>
+                    <option value="360">360p</option>
+                  </select>
+                </Field>
+                <Check label="Remove the audio" checked={Boolean(v.removeAudio)} onChange={(c) => onChange({ removeAudio: c })} hint="Keep only the video, for silent clips or background loops." />
+              </>
+            ) : null}
+          </>
+        );
+      }
       default:
         return <p className="muted small">No settings for this conversion.</p>;
     }

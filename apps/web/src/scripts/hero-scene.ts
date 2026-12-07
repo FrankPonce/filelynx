@@ -384,8 +384,10 @@ export function startHeroScene(canvas: HTMLCanvasElement): void {
   // on the white linework. Phones get the plain render.
   // A multisampled, half-float target: without MSAA the thin lines alias as cards move,
   // and bloom turns that aliasing into flicker.
-  const target = new WebGLRenderTarget(1, 1, { samples: small ? 0 : 4, type: HalfFloatType });
+  const target = new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType });
   const composer = new EffectComposer(renderer, target);
+  // Phones render directly (antialiased canvas): no post-processing pipeline to alias.
+  const draw = (dt = 0) => (small ? renderer.render(scene, camera) : composer.render(dt));
   composer.addPass(new RenderPass(scene, camera));
   const bokeh = small ? null : new BokehPass(scene, camera, { focus: 17, aperture: 0.0025, maxblur: 0.006 });
   if (bokeh) composer.addPass(bokeh);
@@ -486,7 +488,7 @@ export function startHeroScene(canvas: HTMLCanvasElement): void {
     const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
     last = t;
     step(dt);
-    composer.render(dt);
+    draw(dt);
     requestAnimationFrame(frame);
   };
   // Scroll dolly: as the hero scrolls away the camera pushes into the tunnel and speeds up.
@@ -521,7 +523,7 @@ export function startHeroScene(canvas: HTMLCanvasElement): void {
   canvas.classList.add('is-ready');
   if (reduced) {
     step(0);
-    composer.render();
+    draw();
     return;
   }
   const setRunning = (on: boolean) => {

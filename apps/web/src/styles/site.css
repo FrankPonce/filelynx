@@ -302,7 +302,8 @@ h3 {
 }
 .hero__title {
   max-width: 10ch;
-  font-size: clamp(3.5rem, 11vw, 9.5rem);
+  /* 13.5vw keeps "ANYTHING." inside a 320 px phone; 9.5rem caps it on desktop. */
+  font-size: clamp(2.5rem, 13.5vw, 9.5rem);
   line-height: 0.88;
 }
 .hero__lede {
@@ -332,10 +333,30 @@ h3 {
   position: relative;
   isolation: isolate;
 }
-.hero::before {
-  content: '';
+@keyframes drift {
+  to {
+    transform: translate3d(3%, -4%, 0) rotate(6deg) scale(1.06);
+  }
+}
+
+/* Hero background: canvas, veil and glow live in one layer exactly as wide as the
+   screen that clips them. Phone browsers widen the page to fit anything that sticks out
+   (overflow-x on html/body does not stop that), which shifted and cropped the hero. */
+.hero__bg {
   position: absolute;
   z-index: -1;
+  top: calc(-1 * var(--header-h, 64px));
+  left: 50%;
+  width: 100vw;
+  max-width: none;
+  height: calc(100svh + var(--header-h, 64px));
+  translate: -50% 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hero__bg::before {
+  content: '';
+  position: absolute;
   left: 50%;
   top: 38%;
   width: min(1400px, 140vw);
@@ -346,33 +367,18 @@ h3 {
     radial-gradient(32% 30% at 70% 60%, var(--glow), transparent 70%),
     radial-gradient(24% 26% at 52% 80%, var(--glow), transparent 70%);
   filter: blur(30px);
-  pointer-events: none;
   animation: drift 26s ease-in-out infinite alternate;
 }
-@keyframes drift {
-  to {
-    transform: translate3d(3%, -4%, 0) rotate(6deg) scale(1.06);
-  }
-}
-
-/* Hero scene: full-bleed WebGL canvas behind the headline, faded in once ready and
-   dissolved into the page at the bottom. A veil keeps the headline readable over it. */
 .hero__scene,
 .hero__veil {
   position: absolute;
-  z-index: -1;
-  top: calc(-1 * var(--header-h, 64px));
-  left: 50%;
-  width: 100vw;
+  inset: 0;
+  width: 100%;
   max-width: none;
-  height: calc(100svh + var(--header-h, 64px));
-  translate: -50% 0;
-  pointer-events: none;
+  height: 100%;
 }
 .hero__scene {
   display: block;
-  /* The base reset caps canvas at 100% of its container; this one spans the viewport. */
-  max-width: none;
   opacity: 0;
   transition: opacity 1.6s var(--ease);
   mask-image: linear-gradient(to bottom, #000 0 62%, transparent 96%);
@@ -1797,6 +1803,8 @@ html[data-theme='light'] .hero__veil {
   min-width: 0;
 }
 .pillar__op-name {
+  /* Positioned, so the absolutely positioned sr-only "to" is clipped with the text. */
+  position: relative;
   overflow: hidden;
   font-size: var(--text-14);
   font-weight: 700;

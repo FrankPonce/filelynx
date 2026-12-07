@@ -17,7 +17,11 @@ export default defineConfig({
     acceptDownloads: true,
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: /media\.spec\.ts/ },
+    // Audio/video needs Google Chrome: Playwright's Chromium has no H.264/AAC codecs.
+    { name: 'chrome', use: { ...devices['Desktop Chrome'], channel: 'chrome' }, testMatch: /media\.spec\.ts/ },
+  ],
   webServer: [
     {
       command: 'pnpm --filter @filelynx/workspace build && pnpm --filter @filelynx/workspace preview',

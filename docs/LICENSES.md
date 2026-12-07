@@ -49,7 +49,8 @@ wawoff2 (MIT), linkedom (ISC), tsx (MIT). Test fixtures include Geist Mono (OFL)
 | Item | Licence question |
 | --- | --- |
 | HEIC decoder (libheif + libde265) | LGPL-3.0 and HEVC patent pool exposure — founder decision |
-| MP3 encoding (LAME, planned with Mediabunny) | LGPL — ship as a separate wasm module with notice |
+| MP3 encoding: LAME via `@mediabunny/mp3-encoder` (MPL-2.0 wrapper) | LAME is LGPL. Shipped as a separate, lazily loaded chunk that runs in its own worker and is only fetched when an MP3 is written; replaceable by swapping that module. Source: https://lame.sourceforge.io/ |
+| Audio/video container and codec plumbing: Mediabunny | MPL-2.0 (file-level copyleft; unmodified) |
 | FFmpeg.wasm (possible fallback) | Only an LGPL-only build without x264/x265 (GPL) is acceptable |
 | Oktah Neue (preferred brand font) | Commercial web font licence required |
 | ML models (background removal, upscaling) | Only weights with commercial-use licences (e.g. Apache-2.0, MIT, BSD); several popular ones (RMBG-1.4/2.0) are non-commercial |

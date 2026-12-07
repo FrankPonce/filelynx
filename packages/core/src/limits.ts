@@ -38,6 +38,11 @@ export const LIMITS: Record<LimitsId, Record<DeviceClass, Limits>> = {
     desktop: { maxInputBytes: 200 * MiB, maxExpandedBytes: 600 * MiB, maxEntries: 20_000 },
     mobile: { maxInputBytes: 60 * MiB, maxExpandedBytes: 200 * MiB, maxEntries: 5_000 },
   },
+  // Media is read into memory and the result is built in memory too.
+  media: {
+    desktop: { maxInputBytes: 500 * MiB },
+    mobile: { maxInputBytes: 120 * MiB },
+  },
   qr: {
     desktop: { maxInputBytes: 15 * MiB, maxMegapixels: 24 },
     mobile: { maxInputBytes: 8 * MiB, maxMegapixels: 12 },

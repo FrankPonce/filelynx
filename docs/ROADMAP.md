@@ -219,6 +219,57 @@ All of these run in the browser and are lazy-loaded only on 3D pages.
     link. 25 MB / 24 h for guests; larger with an account. It is never a permanent file host.
   - **Peer-to-peer:** WebRTC with QR pairing; signalling Worker; TURN bandwidth is the only cost.
 
+## Parity targets: iLovePDF and Ezgif
+
+The bar is "everything they do that is relevant, on-device, in a calmer UI". ✅ shipped ·
+⏭ next (on-device, planned) · ☁ needs a server or a very large download (decision required) · ✖ not offered.
+
+### iLovePDF
+
+| Tool | Status | How (or why not) |
+| --- | --- | --- |
+| Merge, Split, Organize (reorder/delete/rotate), Compress, Sign, Watermark (text), JPG→PDF, PDF→JPG/PNG | ✅ | pdf-lib, PDF.js |
+| Rotate PDF (dedicated page, many PDFs at once) | ⏭ | Exists inside Organize; add a batch tool and landing page |
+| Page numbers | ⏭ | pdf-lib: position, start number, format "1 / 12", font size |
+| Crop PDF | ⏭ | Set CropBox per page or for all, with a draggable box on the preview |
+| Protect PDF / Unlock PDF | ⏭ | qpdf compiled to WebAssembly (Apache-2.0), if it runs under the strict CSP; unlock needs the password you know |
+| Redact PDF | ⏭ | True redaction: rasterise the chosen regions (text underneath is gone), then re-save |
+| OCR PDF, Scan to PDF | ⏭ | Tesseract.js (Apache-2.0) with self-hosted language files; camera capture with edge detection |
+| PDF to Markdown / text with structure | ⏭ | PDF.js text positions → headings, lists, paragraphs |
+| PDF Forms (fill, flatten) | ⏭ | pdf-lib AcroForm; creating forms later |
+| Compare PDF | ⏭ | Text diff plus a visual page diff (pixelmatch, ISC) |
+| Edit PDF (add text, images, shapes, freehand) | ⏭ | Annotation layer drawn with pdf-lib; editing existing text later (see Documents) |
+| PDF to PowerPoint | ⏭ | Each page as a slide image (PptxGenJS, MIT); editable text is a later step |
+| PDF to Excel | ⏭ | Table detection from text positions; good for simple tables, honest about complex ones |
+| PDF to Word | ⏭/☁ | Text-and-images DOCX locally; a near-identical layout needs a layout engine |
+| Word, PowerPoint, Excel → PDF | ☁ | Faithful rendering needs LibreOffice (100 MB+ WASM or a container) |
+| HTML to PDF | ⏭/✖ | An HTML *file* can be printed to PDF locally; fetching a URL breaks the no-network workspace |
+| PDF to PDF/A, Repair PDF | ⏭ | qpdf/pdf-lib re-save with repairs; PDF/A conformance needs verification tooling |
+| AI Summarizer, Translate PDF | ☁ | Workers AI, opt-in and labelled as cloud |
+
+### Ezgif
+
+| Tool | Status | How |
+| --- | --- | --- |
+| GIF maker (images), video to GIF, sprite sheet to GIF | ✅ | GIF Studio |
+| Play/preview, resize, crop, rotate/flip, reverse, speed, loop count, cut, frame delete/duplicate/reorder/retime | ✅ | GIF Studio v2 player and tabs |
+| Effects (brightness, contrast, saturation, hue, greyscale, sepia, invert), add text (size, colour, outline, frame range) | ✅ | GIF Studio v2 |
+| Optimize (colours, frame skip, frame differencing), split to frames | ✅ | GIF Studio |
+| GIF to MP4 / WebM | ✅ | GIF Studio export (Mediabunny + WebCodecs) |
+| GIF to MOV, WhatsApp sticker (animated WebP) | ⏭ | MOV via Mediabunny; animated WebP needs an animated libwebp encoder |
+| APNG maker, AVIF/JXL animation | ⏭ | APNG via UPNG.js (MIT); AVIF/JXL animation when encoders allow |
+| Extend duration, enlarge, doorbell/overlay | ⏭ | Pure frame operations; overlay = image layer like captions |
+| Repair GIF, GIF analyzer | ⏭ | Lenient decode + re-encode; per-frame table (size, delay, disposal, palette) |
+| Video: resize, crop, rotate, cut, mute, convert, compress | ✅ / ⏭ | Convert, trim, compress, resize and mute ship; crop and rotate are Mediabunny options to expose |
+| Video: reverse, loop, speed, merge, freeze, watermark, aspect ratio, frames to JPG/PNG, images to video | ⏭ | Decode with Mediabunny, process frames, re-encode |
+| Video: stabilize, interpolate frames | ✖ for now | Heavy motion analysis; revisit with WebGPU |
+| Audio: video to MP3, cut, convert, compress | ✅ | Media engine |
+| Audio: add sound to video, volume, merge, fades, speed, waveform | ⏭ | Mediabunny audio sample processing |
+| Audio: denoise | ⏭ | Small on-device model (RNNoise is BSD) |
+| PNG/JPG/WebP/AVIF optimizers, target size compressor | ✅ | Image converter's quality and target-size options; dedicated landing pages ⏭ |
+| SVG optimizer | ⏭ | SVGO-style cleanup (we already sanitise SVG) |
+| Screen recorder | ⏭ | getDisplayMedia + MediaRecorder, then the media tools |
+
 ## Cross-cutting features
 
 - **Command palette (shipped):** understands "png to webp", "mp4 to gif", "reverse a gif", "word count".

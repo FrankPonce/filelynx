@@ -30,6 +30,8 @@ export async function loadAdapter(id: AdapterId): Promise<AdapterFn> {
       return (await import('./fonts.js')).fontAdapter;
     case 'archive':
       return (await import('./archive.js')).archiveAdapter;
+    case 'media':
+      return (await import('./media.js')).mediaAdapter;
     case 'qr-decode':
       return (await import('./qr.js')).qrDecodeAdapter;
   }

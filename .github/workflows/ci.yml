@@ -52,8 +52,10 @@ jobs:
           pnpm docs:matrix
           git diff --exit-code docs/CONVERSION_MATRIX.md
 
-      - name: Install Playwright browser
-        run: pnpm exec playwright install --with-deps chromium
+      - name: Install Playwright browsers (Chrome for H.264/AAC media tests) and FFmpeg (ffprobe checks media outputs)
+        run: |
+          pnpm exec playwright install --with-deps chromium chrome
+          sudo apt-get update && sudo apt-get install -y ffmpeg
 
       - name: End-to-end (production build)
         run: pnpm test:e2e

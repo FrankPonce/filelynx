@@ -4,7 +4,9 @@
  * pdf-lib for PDFs, fflate for ZIPs.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -29,6 +31,7 @@ test.describe('GIF Studio', () => {
     await page.locator('#gif-img-delay').fill('300');
     await page.locator('input[type=file]').setInputFiles([fixture('image/logo-flat.png'), fixture('image/alpha-gradient.png'), fixture('image/photo-orientation-6.jpg')]);
     await expect(page.getByText(/Source: .* 3 frames/)).toBeVisible();
+    await page.getByRole('tab', { name: 'Export' }).click();
     await page.getByRole('button', { name: 'Make GIF' }).click();
     await expect(page.locator('.gif__out')).toBeVisible({ timeout: 30_000 });
     const out = await download(page, () => page.getByRole('button', { name: 'Download GIF' }).click());
@@ -47,6 +50,7 @@ test.describe('GIF Studio', () => {
     await page.locator('#g-dir').selectOption('reverse');
     await page.locator('#g-speed').selectOption('2');
     await page.locator('#g-loop').selectOption('-1');
+    await page.getByRole('tab', { name: 'Export' }).click();
     await page.getByRole('button', { name: 'Make GIF' }).click();
     await expect(page.locator('.gif__out')).toBeVisible({ timeout: 30_000 });
     const out = await download(page, () => page.getByRole('button', { name: 'Download GIF' }).click());
@@ -66,10 +70,38 @@ test.describe('GIF Studio', () => {
     expect(diff).toBeLessThan(24);
   });
 
+  test('editor: plays, rotates, greyscales, edits frames, exports MP4', async ({ page }) => {
+    await page.goto('/gif?mode=edit');
+    await page.locator('input[type=file]').setInputFiles(fixture('image/animated.gif'));
+    await expect(page.getByTestId('gif-player')).toHaveAttribute('data-playing', 'true');
+    await page.getByRole('tab', { name: 'Size' }).click();
+    await page.getByTestId('g-rotate-right').click();
+    await page.getByRole('tab', { name: 'Effects' }).click();
+    await page.getByLabel('Black and white').check();
+    await page.getByRole('tab', { name: 'Frames' }).click();
+    await page.getByRole('option').nth(1).click();
+    await page.getByTestId('g-frame-delete').click();
+    await expect(page.locator('.studio__meta')).toContainText('Result: 30×40 · 2 frames');
+    await page.getByRole('tab', { name: 'Export' }).click();
+    await page.getByTestId('g-format-mp4').check();
+    await page.getByRole('button', { name: 'Make MP4' }).click();
+    await expect(page.locator('[data-testid=gif-result] video')).toBeVisible({ timeout: 30_000 });
+    const out = await download(page, () => page.getByRole('button', { name: 'Download MP4' }).click());
+    // Independent check with ffprobe: an MP4 holding a 30×40 video stream.
+    const dir = mkdtempSync(join(tmpdir(), 'flx-gif-'));
+    const file = join(dir, 'out.mp4');
+    writeFileSync(file, out.bytes);
+    const p = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_format', '-show_streams', '-of', 'json', file], { encoding: 'utf8' }));
+    expect(p.format.format_name).toMatch(/mp4|mov/);
+    const v = p.streams.find((s: { codec_type: string }) => s.codec_type === 'video');
+    expect([v.width, v.height]).toEqual([30, 40]);
+  });
+
   test('split a GIF into PNG frames (ZIP)', async ({ page }) => {
     await page.goto('/gif?mode=edit');
     await page.locator('input[type=file]').setInputFiles(fixture('image/animated.gif'));
     await expect(page.getByText(/3 frames/).first()).toBeVisible();
+    await page.getByRole('tab', { name: 'Export' }).click();
     const out = await download(page, () => page.getByRole('button', { name: /frames as PNG/ }).click());
     const files = unzipSync(new Uint8Array(out.bytes));
     const names = Object.keys(files).sort();
@@ -116,6 +148,7 @@ test.describe('GIF Studio', () => {
     });
     await page.getByRole('button', { name: 'Capture frames' }).click({ timeout: 15_000 });
     await expect(page.getByText(/Source: 160×90/)).toBeVisible({ timeout: 30_000 });
+    await page.getByRole('tab', { name: 'Export' }).click();
     await page.getByRole('button', { name: 'Make GIF' }).click();
     await expect(page.locator('.gif__out')).toBeVisible({ timeout: 30_000 });
     const out = await download(page, () => page.getByRole('button', { name: 'Download GIF' }).click());

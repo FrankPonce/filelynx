@@ -79,7 +79,8 @@ export const FORMATS = [
   f({ id: 'wav', category: 'audio', label: 'WAV', name: 'Waveform audio', extensions: ['wav'], mime: ['audio/wav', 'audio/x-wav'] }),
   f({ id: 'ogg', category: 'audio', label: 'OGG', name: 'Ogg container', extensions: ['ogg', 'oga', 'opus'], mime: ['audio/ogg'] }),
   f({ id: 'flac', category: 'audio', label: 'FLAC', name: 'Free Lossless Audio Codec', extensions: ['flac'], mime: ['audio/flac'] }),
-  f({ id: 'mp4', category: 'video', label: 'MP4', name: 'MPEG-4 container', extensions: ['mp4', 'm4v', 'm4a'], mime: ['video/mp4'] }),
+  f({ id: 'mp4', category: 'video', label: 'MP4', name: 'MPEG-4 container', extensions: ['mp4', 'm4v'], mime: ['video/mp4'] }),
+  f({ id: 'm4a', category: 'audio', label: 'M4A', name: 'MPEG-4 audio (AAC)', extensions: ['m4a'], mime: ['audio/mp4', 'audio/x-m4a'] }),
   f({ id: 'mov', category: 'video', label: 'MOV', name: 'QuickTime movie', extensions: ['mov', 'qt'], mime: ['video/quicktime'] }),
   f({ id: 'webm', category: 'video', label: 'WebM', name: 'WebM / Matroska container', extensions: ['webm', 'mkv'], mime: ['video/webm', 'video/x-matroska'] }),
 ] as const satisfies readonly Format[];

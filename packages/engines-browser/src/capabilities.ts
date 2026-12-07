@@ -32,6 +32,8 @@ export async function probeCapabilities(): Promise<RuntimeCapabilities> {
   caps.add('encode:webp');
   caps.add('encode:avif');
   const nativeWebpEncode = offscreen ? await canEncode('image/webp') : false;
+  // Audio/video conversion needs WebCodecs encoders and decoders.
+  if (typeof VideoEncoder !== 'undefined' && typeof VideoDecoder !== 'undefined' && typeof AudioEncoder !== 'undefined' && typeof AudioDecoder !== 'undefined') caps.add('webcodecs');
   const nav = navigator as Navigator & { deviceMemory?: number };
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
   const small = typeof matchMedia === 'function' && matchMedia('(max-width: 768px)').matches;

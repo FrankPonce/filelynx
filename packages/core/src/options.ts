@@ -84,6 +84,20 @@ export const PdfSignOptionsSchema = z.object({
 export type PdfWatermarkOptions = z.infer<typeof PdfWatermarkOptionsSchema>;
 export type PdfMetadataOptions = z.infer<typeof PdfMetadataOptionsSchema>;
 export type PdfSignOptions = z.infer<typeof PdfSignOptionsSchema>;
+export const MediaOptionsSchema = z
+  .object({
+    /** Seconds from the start; 0 keeps the beginning. */
+    trimStart: z.number().min(0).max(86_400).default(0),
+    /** Seconds; 0 keeps everything up to the end. */
+    trimEnd: z.number().min(0).max(86_400).default(0),
+    /** Encoder quality when re-encoding (Mediabunny's QUALITY_HIGH/MEDIUM/LOW). */
+    quality: z.enum(['high', 'medium', 'low']).default('high'),
+    /** Largest output height in pixels for video; 0 keeps the original size. */
+    maxHeight: z.union([z.literal(0), z.literal(2160), z.literal(1440), z.literal(1080), z.literal(720), z.literal(480), z.literal(360)]).default(0),
+    removeAudio: z.boolean().default(false),
+  })
+  .refine((o) => !o.trimEnd || o.trimEnd > o.trimStart, { message: 'The end time must be after the start time.', path: ['trimEnd'] });
+export type MediaOptions = z.infer<typeof MediaOptionsSchema>;
 export const PdfRenderOptionsSchema = z.object({
   dpi: z.number().int().min(36).max(300).default(144),
   pages: z.string().max(2000).default('all'),
@@ -155,6 +169,7 @@ export const OPTION_SCHEMAS = {
   'pdf-pages': PdfPagesOptionsSchema,
   'pdf-rotate': PdfRotateOptionsSchema,
   'pdf-compress': PdfCompressOptionsSchema,
+  media: MediaOptionsSchema,
   'pdf-watermark': PdfWatermarkOptionsSchema,
   'pdf-metadata': PdfMetadataOptionsSchema,
   'pdf-sign': PdfSignOptionsSchema,

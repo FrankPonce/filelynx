@@ -2088,3 +2088,224 @@ img.output__thumb,
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------- GIF Studio v2 */
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--s-6);
+  align-items: start;
+}
+.studio__main {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.studio__player {
+  position: relative;
+}
+.studio__updating {
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+  padding: 2px 8px;
+  background: var(--surface);
+  border: var(--border-w) solid var(--border);
+  font-size: var(--text-12);
+  color: var(--muted);
+}
+.studio__meta {
+  margin: 0;
+}
+.studio__busy {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-4);
+  border: var(--border-w) solid var(--border);
+  background: var(--surface);
+}
+.studio__busy-text {
+  flex: 1;
+  display: grid;
+  gap: var(--s-2);
+}
+.studio__busy-text p {
+  margin: 0;
+}
+.studio__panel {
+  position: sticky;
+  top: calc(var(--header-h) + var(--s-6));
+  display: grid;
+  border: var(--border-w) solid var(--border);
+  background: var(--surface);
+  animation: ws-rise 0.6s var(--ease-out) 0.12s both;
+}
+.studio__tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: var(--border-w) solid var(--border);
+}
+.studio__tab {
+  height: 38px;
+  border: 0;
+  border-right: var(--border-w) solid var(--border);
+  border-bottom: var(--border-w) solid var(--border);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-12);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.studio__tab:nth-child(3n) {
+  border-right: 0;
+}
+.studio__tab:nth-child(n + 4) {
+  border-bottom: 0;
+}
+.studio__tab:hover {
+  color: var(--text);
+}
+.studio__tab.is-on {
+  background: var(--text);
+  color: var(--bg);
+}
+.studio__body {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  animation: ws-fade 0.3s var(--ease-out) both;
+}
+.studio__reset {
+  justify-self: start;
+  margin: 0 var(--s-5) var(--s-4);
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+.btn.is-on {
+  background: var(--text);
+  color: var(--bg);
+}
+.choice--row {
+  grid-template-columns: 1fr;
+}
+
+/* Player */
+.player {
+  display: grid;
+  border: var(--border-w) solid var(--border);
+  background: var(--surface);
+  outline-offset: 2px;
+}
+.player--loading {
+  min-height: 320px;
+  background: linear-gradient(90deg, var(--sunken) 0 40%, var(--surface) 50%, var(--sunken) 60% 100%) 0 0 / 300% 100%;
+  animation: ws-shimmer 1.4s linear infinite;
+}
+.player__stage {
+  display: grid;
+  place-items: center;
+  min-height: 300px;
+  padding: var(--s-4);
+  background-color: var(--sunken);
+  background-image: conic-gradient(rgb(128 128 128 / 0.14) 25%, transparent 0 50%, rgb(128 128 128 / 0.14) 0 75%, transparent 0);
+  background-size: 16px 16px;
+}
+.player__canvas {
+  display: block;
+  width: min(100%, 720px);
+  max-height: 62vh;
+  object-fit: contain;
+  image-rendering: auto;
+}
+.player__canvas.is-small {
+  /* Small animations (pixel art, tiny GIFs) stay crisp when shown larger. */
+  image-rendering: pixelated;
+  min-width: min(100%, 320px);
+}
+.player__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-top: var(--border-w) solid var(--border);
+}
+.player__play {
+  min-width: 40px;
+}
+.player__scrub {
+  flex: 1;
+  min-width: 80px;
+}
+.player__time {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-12);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Frame strip */
+.framestrip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: var(--s-2);
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 2px;
+}
+.framestrip__item {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 4px;
+  border: var(--border-w) solid var(--border);
+  background: var(--sunken);
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.framestrip__item.is-on {
+  border-color: var(--text);
+  color: var(--text);
+}
+.framestrip__thumb,
+.framestrip__ph {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+}
+.framestrip__ph {
+  display: block;
+  background: var(--surface);
+}
+.framestrip__label {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.framestrip__tools {
+  display: grid;
+  gap: var(--s-3);
+}
+@media (max-width: 1000px) {
+  .studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio__panel {
+    position: static;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio__panel,
+  .studio__body,
+  .player--loading {
+    animation: none;
+  }
+}

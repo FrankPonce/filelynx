@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest';
 import sharp from 'sharp';
 import {
   applyPlan,
+  applyEffects,
+  flip,
+  hasEffects,
+  overlayRange,
+  pickFrames,
+  rotate,
   boomerang,
   crop,
   decodeAnimatedGif,
@@ -155,5 +161,82 @@ describe('frame operations', () => {
     expect(anim.frames[0]!.delay).toBe(50);
     expect(anim.loop).toBe(3);
     expect(warnings).toEqual([]);
+  });
+});
+
+describe('GIF Studio v2 operations', () => {
+  /** 3×2 frame with distinct corner colours: TL red, TR green, BL blue, BR white. */
+  const corners = (): Anim => {
+    const rgba = new Uint8ClampedArray(3 * 2 * 4);
+    const set = (x: number, y: number, c: number[]) => rgba.set([...c, 255], (y * 3 + x) * 4);
+    set(0, 0, [255, 0, 0]);
+    set(2, 0, [0, 255, 0]);
+    set(0, 1, [0, 0, 255]);
+    set(2, 1, [255, 255, 255]);
+    return { width: 3, height: 2, frames: [{ rgba, delay: 100 }], loop: 0 };
+  };
+  const px = (a: Anim, x: number, y: number) => Array.from(a.frames[0]!.rgba.slice((y * a.width + x) * 4, (y * a.width + x) * 4 + 3));
+
+  it('rotates clockwise 90/180/270 with the right corners', () => {
+    const r90 = rotate(corners(), 90);
+    expect([r90.width, r90.height]).toEqual([2, 3]);
+    expect(px(r90, 1, 0)).toEqual([255, 0, 0]); // top-left → top-right
+    expect(px(r90, 0, 0)).toEqual([0, 0, 255]); // bottom-left → top-left
+    const r180 = rotate(corners(), 180);
+    expect(px(r180, 2, 1)).toEqual([255, 0, 0]);
+    const r270 = rotate(corners(), 270);
+    expect(px(r270, 0, 2)).toEqual([255, 0, 0]); // top-left → bottom-left
+  });
+
+  it('flips horizontally and vertically', () => {
+    expect(px(flip(corners(), true, false), 2, 0)).toEqual([255, 0, 0]);
+    expect(px(flip(corners(), false, true), 0, 1)).toEqual([255, 0, 0]);
+  });
+
+  it('effects: grayscale, invert, brightness, sepia', () => {
+    expect(px(applyEffects(corners(), { invert: true }), 0, 0)).toEqual([0, 255, 255]);
+    const g = px(applyEffects(corners(), { grayscale: true }), 0, 0);
+    expect(g[0]).toBe(g[1]);
+    expect(g[1]).toBe(g[2]);
+    expect(px(applyEffects(corners(), { brightness: 100 }), 0, 1)[0]).toBe(255);
+    const sep = px(applyEffects(corners(), { sepia: true }), 2, 1);
+    expect(sep[0]).toBeGreaterThan(sep[2]!); // warm tone
+    expect(hasEffects({})).toBe(false);
+  });
+
+  it('frame lists delete, duplicate, reorder and retime', () => {
+    const a = makeAnim(4, 4, 4, 100);
+    const p = pickFrames(a, [
+      { index: 3, delay: 500 },
+      { index: 0, delay: 100 },
+      { index: 0, delay: 100 },
+    ]);
+    expect(p.frames.map((f) => f.rgba[0])).toEqual([120, 0, 0]);
+    expect(p.frames[0]!.delay).toBe(500);
+    expect(() => pickFrames(a, [])).toThrow(/at least one/);
+  });
+
+  it('captions can cover a frame range only', () => {
+    const a = makeAnim(3, 4, 4, 100);
+    const layer = new Uint8ClampedArray(4 * 4 * 4).fill(255);
+    const r = overlayRange(a, layer, 1, 1);
+    expect(r.frames[0]!.rgba[0]).toBe(0);
+    expect(r.frames[1]!.rgba[0]).toBe(255);
+    expect(r.frames[2]!.rgba[0]).toBe(80);
+  });
+
+  it('full plan: frames, crop, rotate, effects, caption range', () => {
+    const { anim } = applyPlan(makeAnim(5, 40, 30, 100), {
+      frames: [
+        { index: 4, delay: 200 },
+        { index: 2, delay: 200 },
+      ],
+      crop: { x: 0, y: 0, width: 20, height: 30 },
+      rotate: 90,
+      effects: { grayscale: true },
+    });
+    expect([anim.width, anim.height, anim.frames.length]).toEqual([30, 20, 2]);
+    const f = anim.frames[0]!.rgba;
+    expect(f[0]).toBe(f[1]);
   });
 });

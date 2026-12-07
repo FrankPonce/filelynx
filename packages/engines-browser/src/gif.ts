@@ -294,6 +294,129 @@ export function overlay(a: Anim, layer: Uint8ClampedArray): Anim {
   };
 }
 
+/** Rotate clockwise by 90, 180 or 270 degrees. */
+export function rotate(a: Anim, deg: 0 | 90 | 180 | 270): Anim {
+  if (!deg) return a;
+  const { width: w, height: h } = a;
+  const [nw, nh] = deg === 180 ? [w, h] : [h, w];
+  return {
+    ...a,
+    width: nw,
+    height: nh,
+    frames: a.frames.map((f) => {
+      const out = new Uint8ClampedArray(nw * nh * 4);
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          const [nx, ny] = deg === 90 ? [h - 1 - y, x] : deg === 180 ? [w - 1 - x, h - 1 - y] : [y, w - 1 - x];
+          out.set(f.rgba.subarray((y * w + x) * 4, (y * w + x) * 4 + 4), (ny * nw + nx) * 4);
+        }
+      return { ...f, rgba: out };
+    }),
+  };
+}
+
+export function flip(a: Anim, horizontal: boolean, vertical: boolean): Anim {
+  if (!horizontal && !vertical) return a;
+  const { width: w, height: h } = a;
+  return {
+    ...a,
+    frames: a.frames.map((f) => {
+      const out = new Uint8ClampedArray(f.rgba.length);
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          const sx = horizontal ? w - 1 - x : x;
+          const sy = vertical ? h - 1 - y : y;
+          out.set(f.rgba.subarray((sy * w + sx) * 4, (sy * w + sx) * 4 + 4), (y * w + x) * 4);
+        }
+      return { ...f, rgba: out };
+    }),
+  };
+}
+
+export interface Effects {
+  /** −100…100 */
+  brightness?: number;
+  /** −100…100 */
+  contrast?: number;
+  /** −100…100 (−100 = greyscale) */
+  saturation?: number;
+  /** −180…180 degrees */
+  hue?: number;
+  grayscale?: boolean;
+  sepia?: boolean;
+  invert?: boolean;
+}
+
+export function hasEffects(e: Effects | undefined): boolean {
+  return !!e && !!(e.brightness || e.contrast || e.saturation || e.hue || e.grayscale || e.sepia || e.invert);
+}
+
+/** Per-pixel colour adjustments; alpha is untouched. */
+export function applyEffects(a: Anim, e: Effects): Anim {
+  if (!hasEffects(e)) return a;
+  const b = (e.brightness ?? 0) * 2.55;
+  const c = (e.contrast ?? 0) / 100;
+  const cf = c >= 0 ? 1 + c * 2 : 1 + c; // up to 3× contrast, down to flat
+  const sat = 1 + (e.saturation ?? 0) / 100;
+  const hr = ((e.hue ?? 0) * Math.PI) / 180;
+  const cosH = Math.cos(hr);
+  const sinH = Math.sin(hr);
+  // Hue rotation matrix in RGB (luminance-preserving approximation).
+  const m = [
+    0.213 + cosH * 0.787 - sinH * 0.213, 0.715 - cosH * 0.715 - sinH * 0.715, 0.072 - cosH * 0.072 + sinH * 0.928,
+    0.213 - cosH * 0.213 + sinH * 0.143, 0.715 + cosH * 0.285 + sinH * 0.14, 0.072 - cosH * 0.072 - sinH * 0.283,
+    0.213 - cosH * 0.213 - sinH * 0.787, 0.715 - cosH * 0.715 + sinH * 0.715, 0.072 + cosH * 0.928 + sinH * 0.072,
+  ];
+  return {
+    ...a,
+    frames: a.frames.map((f) => {
+      const out = f.rgba.slice();
+      for (let i = 0; i < out.length; i += 4) {
+        let r = out[i]!,
+          g = out[i + 1]!,
+          bl = out[i + 2]!;
+        if (e.hue) [r, g, bl] = [m[0]! * r + m[1]! * g + m[2]! * bl, m[3]! * r + m[4]! * g + m[5]! * bl, m[6]! * r + m[7]! * g + m[8]! * bl];
+        if (e.saturation || e.grayscale) {
+          const l = 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+          const s = e.grayscale ? 0 : sat;
+          r = l + (r - l) * s;
+          g = l + (g - l) * s;
+          bl = l + (bl - l) * s;
+        }
+        if (e.sepia) [r, g, bl] = [0.393 * r + 0.769 * g + 0.189 * bl, 0.349 * r + 0.686 * g + 0.168 * bl, 0.272 * r + 0.534 * g + 0.131 * bl];
+        if (c) {
+          r = (r - 128) * cf + 128;
+          g = (g - 128) * cf + 128;
+          bl = (bl - 128) * cf + 128;
+        }
+        if (b) {
+          r += b;
+          g += b;
+          bl += b;
+        }
+        if (e.invert) [r, g, bl] = [255 - r, 255 - g, 255 - bl];
+        out[i] = r;
+        out[i + 1] = g;
+        out[i + 2] = bl;
+      }
+      return { ...f, rgba: out };
+    }),
+  };
+}
+
+/** Rebuild the frame list from (source index, delay) pairs: delete, duplicate, reorder, retime. */
+export function pickFrames(a: Anim, list: Array<{ index: number; delay: number }>): Anim {
+  const frames = list.filter((p) => p.index >= 0 && p.index < a.frames.length).map((p) => ({ rgba: a.frames[p.index]!.rgba, delay: Math.max(MIN_DELAY_MS, roundCs(p.delay)) }));
+  if (!frames.length) throw new GifError('empty', 'Keep at least one frame.');
+  return { ...a, frames };
+}
+
+/** Overlay only on frames [start, end] (inclusive, indices of the current list). */
+export function overlayRange(a: Anim, layer: Uint8ClampedArray, start: number, end: number): Anim {
+  const lit = overlay(a, layer);
+  return { ...a, frames: a.frames.map((f, i) => (i >= start && i <= end ? lit.frames[i]! : f)) };
+}
+
 /** Slice a sprite sheet into frames, left to right, top to bottom. */
 export function fromSpriteSheet(rgba: Uint8ClampedArray, width: number, height: number, cols: number, rows: number, opts: { count?: number; delay?: number } = {}): Anim {
   const c = Math.max(1, Math.floor(cols));
@@ -444,11 +567,19 @@ function clampInt(v: number, lo: number, hi: number): number {
 // Edit plan: everything the studio can change, applied in a fixed order.
 
 export interface EditPlan {
+  /** Explicit frame list (source indices with delays): replaces trim when present. */
+  frames?: Array<{ index: number; delay: number }>;
   trim?: { start: number; end: number };
   crop?: Rect;
+  rotate?: 0 | 90 | 180 | 270;
+  flipH?: boolean;
+  flipV?: boolean;
   resize?: { width: number; height: number };
-  /** Applied after crop and resize; must match the output size. */
+  effects?: Effects;
+  /** Applied after crop, rotation and resize; must match the output size. */
   overlay?: Uint8ClampedArray;
+  /** Show the overlay only on frames [start, end] of the edited list (inclusive). */
+  overlayRange?: [number, number];
   skipEvery?: number;
   direction?: 'forward' | 'reverse' | 'boomerang';
   /** Replace every delay with this value (ms)… */
@@ -461,10 +592,14 @@ export interface EditPlan {
 export function applyPlan(a: Anim, plan: EditPlan): { anim: Anim; warnings: string[] } {
   const warnings: string[] = [];
   let out = a;
-  if (plan.trim) out = trim(out, plan.trim.start, plan.trim.end);
+  if (plan.frames?.length) out = pickFrames(out, plan.frames);
+  else if (plan.trim) out = trim(out, plan.trim.start, plan.trim.end);
   if (plan.crop) out = crop(out, plan.crop);
+  if (plan.rotate) out = rotate(out, plan.rotate);
+  if (plan.flipH || plan.flipV) out = flip(out, !!plan.flipH, !!plan.flipV);
   if (plan.resize) out = resize(out, plan.resize.width, plan.resize.height);
-  if (plan.overlay) out = overlay(out, plan.overlay);
+  if (plan.effects) out = applyEffects(out, plan.effects);
+  if (plan.overlay) out = plan.overlayRange ? overlayRange(out, plan.overlay, plan.overlayRange[0], plan.overlayRange[1]) : overlay(out, plan.overlay);
   if (plan.skipEvery && plan.skipEvery > 1) out = skipFrames(out, plan.skipEvery);
   if (plan.delay) out = setDelay(out, plan.delay);
   else if (plan.speed && plan.speed !== 1) {

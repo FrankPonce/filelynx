@@ -563,8 +563,10 @@ async function archives() {
     await put('archive/pax-long.tar', Buffer.concat([paxTar.subarray(0, paxTar.length - 1024), body]), { path: long });
   }
   // Committed fixtures that cannot be produced in CI (see static/ATTRIBUTION.md).
-  for (const name of await readdir(join(staticRoot, 'archive'))) {
-    await put(`archive/${name}`, await readFile(join(staticRoot, 'archive', name)), { static: true });
+  for (const dir of ['archive', 'media']) {
+    for (const name of await readdir(join(staticRoot, dir))) {
+      await put(`${dir}/${name}`, await readFile(join(staticRoot, dir, name)), { static: true });
+    }
   }
 }
 

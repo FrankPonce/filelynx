@@ -15,6 +15,7 @@ import {
   encodeAnimatedGifAsync,
   fromSpriteSheet,
   resample,
+  resize,
   type Anim,
   type EditPlan,
   type EncodeOptions,
@@ -25,13 +26,23 @@ import type { GifInfo, GifRequest, GifResponse } from './gif-protocol.js';
 declare const self: DedicatedWorkerGlobalScope;
 
 let source: Anim | null = null;
+/** Downscaled copy for the live preview (the player), kept in step with `source`. */
+let preview: Anim | null = null;
+let previewScale = 1;
+
+/** Preview size: at most 480 px, and at most ~40 M pixels across all frames. */
+function makePreview(a: Anim) {
+  const byArea = Math.sqrt(40_000_000 / Math.max(1, a.frames.length * a.width * a.height));
+  previewScale = Math.min(1, 480 / Math.max(a.width, a.height), byArea);
+  preview = previewScale < 1 ? resize(a, Math.max(1, Math.round(a.width * previewScale)), Math.max(1, Math.round(a.height * previewScale))) : a;
+}
 let limits: GifLimits = GIF_LIMITS.desktop;
 let cancelled = false;
 
 const post = (msg: GifResponse, transfer: Transferable[] = []) => self.postMessage(msg, transfer);
 
 function info(a: Anim): GifInfo {
-  return { width: a.width, height: a.height, frames: a.frames.length, delays: a.frames.map((f) => f.delay), loop: a.loop, duration: duration(a) };
+  return { width: a.width, height: a.height, frames: a.frames.length, delays: a.frames.map((f) => f.delay), loop: a.loop, duration: duration(a), previewScale };
 }
 
 self.onmessage = async (e: MessageEvent<GifRequest>) => {
@@ -49,17 +60,20 @@ self.onmessage = async (e: MessageEvent<GifRequest>) => {
         break;
       case 'load-gif':
         source = decodeAnimatedGif(msg.bytes, limits);
+        makePreview(source);
         post({ type: 'loaded', id: msg.id, info: info(source) });
         break;
       case 'load-frames':
         checkLimits(msg.width, msg.height, msg.frames.length, limits);
         source = { width: msg.width, height: msg.height, frames: msg.frames.map((f) => ({ rgba: new Uint8ClampedArray(f.rgba), delay: f.delay })), loop: 0 };
+        makePreview(source);
         post({ type: 'loaded', id: msg.id, info: info(source) });
         break;
       case 'load-sprite': {
         const a = fromSpriteSheet(new Uint8ClampedArray(msg.rgba), msg.width, msg.height, msg.cols, msg.rows, { count: msg.count, delay: msg.delay });
         checkLimits(a.width, a.height, a.frames.length, limits);
         source = a;
+        makePreview(source);
         post({ type: 'loaded', id: msg.id, info: info(source) });
         break;
       }
@@ -81,6 +95,34 @@ self.onmessage = async (e: MessageEvent<GifRequest>) => {
         const opts: EncodeOptions = { ...msg.encode, signal, onProgress: (ratio) => post({ type: 'progress', id: msg.id, ratio }) };
         const bytes = await encodeAnimatedGifAsync(anim, opts);
         post({ type: 'rendered', id: msg.id, bytes: bytes.buffer as ArrayBuffer, info: info(anim), warnings }, [bytes.buffer as ArrayBuffer]);
+        break;
+      }
+      case 'preview': {
+        if (!preview) throw new GifError('empty', 'Nothing loaded.');
+        const { anim, warnings } = applyPlan(preview, { ...msg.plan, overlay: msg.plan.overlay ? new Uint8ClampedArray(msg.plan.overlay) : undefined });
+        // Always copy: unedited frames share buffers with the cached preview, and transferring
+        // them would detach that cache. Preview frames are small, so copying is cheap.
+        const frames = anim.frames.map((f) => ({ rgba: f.rgba.slice().buffer as ArrayBuffer, delay: f.delay }));
+        const transfer = frames.map((f) => f.rgba);
+        post({ type: 'previewed', id: msg.id, width: anim.width, height: anim.height, frames, warnings }, transfer);
+        break;
+      }
+      case 'thumbs': {
+        if (!source) throw new GifError('empty', 'Nothing loaded.');
+        const s = Math.min(1, msg.maxSide / Math.max(source.width, source.height));
+        const w = Math.max(1, Math.round(source.width * s));
+        const h = Math.max(1, Math.round(source.height * s));
+        const frames = source.frames.map((f) => (s < 1 ? resample(f.rgba, source!.width, source!.height, w, h) : f.rgba.slice()).buffer as ArrayBuffer);
+        post({ type: 'thumbs', id: msg.id, width: w, height: h, frames }, frames);
+        break;
+      }
+      case 'render-video': {
+        cancelled = false;
+        if (!source) throw new GifError('empty', 'Nothing loaded.');
+        const { anim } = applyPlan(source, { ...msg.plan, overlay: msg.plan.overlay ? new Uint8ClampedArray(msg.plan.overlay) : undefined });
+        const { animToVideo } = await import('./gif-video.js');
+        const r = await animToVideo(anim, msg.container, msg.quality, msg.repeat, (ratio) => post({ type: 'progress', id: msg.id, ratio }), signal);
+        post({ type: 'video', id: msg.id, bytes: r.bytes.buffer as ArrayBuffer, mime: r.mime, codec: r.codec, width: r.width, height: r.height }, [r.bytes.buffer as ArrayBuffer]);
         break;
       }
       case 'frames-zip': {

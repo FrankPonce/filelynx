@@ -156,7 +156,7 @@ export type CaptionPosition = 'top' | 'bottom' | 'center';
  * Caption layer: bold white text with a dark outline, sized relative to the frame,
  * wrapped to the width. Returned as RGBA the size of the output frame.
  */
-export function captionLayer(text: string, width: number, height: number, position: CaptionPosition, scale = 1): ArrayBuffer | null {
+export function captionLayer(text: string, width: number, height: number, position: CaptionPosition, scale = 1, color = '#ffffff', outline = true): ArrayBuffer | null {
   const clean = text.trim();
   if (!clean) return null;
   const { ctx } = canvas2d(width, height);
@@ -184,10 +184,13 @@ export function captionLayer(text: string, width: number, height: number, positi
   const pad = size * 0.5;
   const top = position === 'top' ? pad + lh / 2 : position === 'bottom' ? height - pad - block + lh / 2 : (height - block) / 2 + lh / 2;
   ctx.lineWidth = Math.max(2, size / 7);
-  ctx.strokeStyle = 'rgba(0,0,0,0.9)';
-  ctx.fillStyle = '#fff';
+  // Outline in the opposite tone of the text, so it reads on any background.
+  const n = parseInt(color.slice(1), 16);
+  const light = 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 140;
+  ctx.strokeStyle = light ? 'rgba(0,0,0,0.9)' : 'rgba(255,255,255,0.9)';
+  ctx.fillStyle = color;
   lines.forEach((l, i) => {
-    ctx.strokeText(l, width / 2, top + i * lh);
+    if (outline) ctx.strokeText(l, width / 2, top + i * lh);
     ctx.fillText(l, width / 2, top + i * lh);
   });
   return ctx.getImageData(0, 0, width, height).data.buffer as ArrayBuffer;
