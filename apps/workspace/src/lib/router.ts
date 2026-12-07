@@ -1,7 +1,7 @@
 /** Minimal History-API router — the workspace has a handful of fixed views. */
 import { useSyncExternalStore } from 'react';
 
-export type ViewId = 'convert' | 'pdf-merge' | 'pdf-split' | 'pdf-organize' | 'images-to-pdf' | 'qr-generate' | 'qr-read';
+export type ViewId = 'convert' | 'pdf-merge' | 'pdf-split' | 'pdf-organize' | 'images-to-pdf' | 'qr-generate' | 'qr-read' | 'gif' | 'word-count' | 'char-count' | 'fancy-text';
 
 export const ROUTES: Record<ViewId, string> = {
   convert: '/',
@@ -11,6 +11,10 @@ export const ROUTES: Record<ViewId, string> = {
   'images-to-pdf': '/images-to-pdf',
   'qr-generate': '/qr/generate',
   'qr-read': '/qr/read',
+  gif: '/gif',
+  'word-count': '/text/words',
+  'char-count': '/text/characters',
+  'fancy-text': '/text/fancy',
 };
 
 function viewFromPath(path: string): ViewId {

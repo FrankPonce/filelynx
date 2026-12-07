@@ -1,0 +1,64 @@
+/* Boot skeleton: shown inside #root until React's first render replaces it.
+   Self-contained (no tokens): it must paint before the app's CSS and JS arrive. */
+.boot {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  grid-template-rows: 56px 1fr;
+  min-height: 100dvh;
+  background: #000;
+  --boot-line: rgb(255 255 255 / 0.08);
+  --boot-fill: rgb(255 255 255 / 0.06);
+  --boot-sheen: rgb(255 255 255 / 0.1);
+}
+html[data-theme='light'] .boot {
+  background: #fff;
+  --boot-line: rgb(0 0 0 / 0.08);
+  --boot-fill: rgb(0 0 0 / 0.05);
+  --boot-sheen: rgb(0 0 0 / 0.08);
+}
+.boot__top {
+  grid-column: 1 / -1;
+  border-bottom: 1px solid var(--boot-line);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+}
+.boot__rail {
+  border-right: 1px solid var(--boot-line);
+  padding: 24px 16px;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+.boot__main {
+  padding: 40px clamp(20px, 4vw, 56px);
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  max-width: 1100px;
+}
+.boot i {
+  display: block;
+  height: 12px;
+  background: linear-gradient(90deg, var(--boot-fill) 0 40%, var(--boot-sheen) 50%, var(--boot-fill) 60% 100%) 0 0 / 300% 100%;
+  animation: boot-sweep 1.4s linear infinite;
+}
+.boot__logo { width: 92px; height: 26px !important; }
+.boot__search { width: min(420px, 40vw); height: 34px !important; margin: 0 auto; }
+.boot__title { width: min(420px, 70%); height: 48px !important; }
+.boot__lede { width: min(560px, 90%); }
+.boot__drop { height: 240px !important; border: 1px dashed var(--boot-line); }
+.boot__rail i:nth-child(4n + 1) { width: 40%; height: 9px; }
+.boot__rail i:not(:nth-child(4n + 1)) { width: 80%; }
+@keyframes boot-sweep {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+@media (max-width: 1000px) {
+  .boot { grid-template-columns: 1fr; }
+  .boot__rail { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot i { animation: none; }
+}

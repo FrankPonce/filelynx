@@ -259,6 +259,13 @@
     "author": "Matt DesLauriers"
   },
   {
+    "name": "gifuct-js",
+    "version": "2.1.2",
+    "license": "MIT",
+    "homepage": "https://github.com/matt-way/gifuct-js",
+    "author": "Matt Way"
+  },
+  {
     "name": "immediate",
     "version": "3.0.6",
     "license": "MIT",
@@ -292,6 +299,13 @@
     "license": "MIT",
     "homepage": "https://github.com/juliangruber/isarray",
     "author": "Julian Gruber"
+  },
+  {
+    "name": "js-binary-schema-parser",
+    "version": "2.0.3",
+    "license": "MIT",
+    "homepage": "https://github.com/matt-way/jsBinarySchemaParser",
+    "author": "Matt Way"
   },
   {
     "name": "jsqr",

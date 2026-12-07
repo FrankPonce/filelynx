@@ -15,3 +15,4 @@ export * from './pages.js';
 export * from './options.js';
 export * from './validate.js';
 export * from './tools.js';
+export * from './text.js';

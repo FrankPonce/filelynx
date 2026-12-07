@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./qr": "./src/qr.ts",
+    "./gif": "./src/gif-client.ts",
     "./pdfjs": "./src/pdfjs.ts",
     "./bundle": "./src/bundle.ts",
     "./worker": "./src/worker.ts"
@@ -23,6 +24,7 @@
     "fflate": "0.8.3",
     "fonteditor-core": "2.6.3",
     "gifenc": "1.0.3",
+    "gifuct-js": "2.1.2",
     "jsqr": "1.4.0",
     "libarchive-wasm": "1.2.0",
     "mammoth": "1.13.1",

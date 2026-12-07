@@ -1,74 +1,323 @@
 # Roadmap
 
-Ordered by what moves FileLynx toward launch. "Launch" = the public site and workspace live on
-filelynx.app with the current catalogue, legal pages complete, and ads/consent decided.
-Anything that needs servers, money or credentials waits for explicit founder approval.
+FileLynx is **everything you do with files, on your own device**. This file is the single plan: what
+exists, what is next, what is researched but parked, and what is deliberately out. `docs/STATUS.md`
+records what is shipped and verified; this file records intent.
 
-## Now (launch blockers)
+## Principles (the filter every idea goes through)
 
-1. ✅ Archives published (own ZIP/TAR readers). Next: **eval-free WOFF2 codec** to re-enable WOFF2 under the strict CSP.
-2. **Landing pages** for every published conversion with an SEO slug (copy in `packages/content`).
-3. **Legal pages**: founder supplies entity details; `check:release` must pass.
-4. ✅ Deployed to Cloudflare Pages (filelynx.app, work.filelynx.app). Next: SEO/GEO pass — landing pages for every route, structured data, internal links, Search Console + Bing Webmaster submission.
-5. **CI**: typecheck, unit tests, e2e against the production build, dist audit, licence check.
-6. **Lint** config and a clean run.
+1. **It belongs if it helps someone create, convert, edit, inspect, organise, protect or share digital
+   content.** Calculators, speed tests, temp mail, astrology, typing tests: no, however much traffic they get.
+2. **On-device first.** If a browser can do it, it runs in the browser, with no upload. Cloud processing
+   is opt-in, labelled, and only for what genuinely cannot run locally.
+3. **Tested before published.** A tool or conversion goes live only when an automated test proves it with
+   real files and an independent checker.
+4. **Honest about loss.** Every tool says what is kept and what is lost (STL has no textures; a mesh never
+   becomes a parametric STEP model; PDF text editing is not magic).
+5. **Lazy everything.** Nobody converting a JPG downloads the 3D engine, OCR or video codecs.
+6. **Nothing that needs servers, money, credentials or a legal decision ships without founder approval.**
 
-## Next (core product)
+## Product surfaces (one engine, four front doors)
 
-- **Audio and video** (local, Mediabunny + WebCodecs; FFmpeg.wasm only as an LGPL-only build if ever needed):
-  remux/stream-copy first (MKV/MOV → MP4, extract audio, remove audio, trim), then re-encode
-  (MP4/WebM/MOV, MP3 via LAME module, WAV, FLAC, AAC/M4A, Opus/OGG), compress, resize, video → GIF,
-  frame extraction. Audio suite: trim, merge, split, volume, normalise, fades, mono/stereo, sample rate,
-  bitrate, metadata, waveform preview. Advanced settings stay collapsed.
-- **Background jobs**: progress in the tab title, warning before closing with unfinished jobs, optional
-  completion notifications, lifecycle handling (freeze/resume, reclaimed encoders), inputs kept in OPFS so
-  long jobs can restart after a reload. No audio-playback hacks.
-- **Command palette** that understands "png to webp", "pdf to jpg", "compress pdf", "url to qr"; aliases,
-  fuzzy matching, derived from the registry, no LLM.
-- **QR**: colours, error correction, margin, logo, sizes; **picture QR codes** (halftone: image + module
-  dots, verified by an independent decoder, dots enlarged until it scans).
-- **Pipelines and recipes**: chain operations, show stages compactly, warn on lossy steps, save recipes
-  locally, batch-apply.
-- **Merge/split/images-to-PDF/QR read in the Playwright loop**, axe accessibility run.
+| Surface | Audience | Who pays for compute | State |
+| --- | --- | --- | --- |
+| **Web** (filelynx.app + work.filelynx.app) | People and browser agents | The user's device | Live |
+| **Desktop** | Power users: big files, folders, offline | The user's device | Planned |
+| **Local CLI + MCP** (`@filelynx/mcp`, stdio) | Claude Code and other local agents, developers | The agent operator's machine | Planned |
+| **Cloud API + remote MCP** | Remote/autonomous agents | FileLynx, metered (credits or x402) | Research |
 
-## Later (expanding what FileLynx is)
+To get there, processing logic keeps moving out of the UI into shared packages. This has already
+started: text tools live in `@filelynx/core/text.ts`, and GIF Studio's engine is DOM-free and runs in
+Node tests. Browser-only engines (canvas, WebCodecs) will need Node adapters for the CLI/MCP.
 
-The home index grows from formats into verbs: **Convert · Edit · View · Scan · Record · Transfer · Protect · Create · Automate**.
+## Information architecture: ten categories
 
-| Feature | Notes | Server cost |
-| --- | --- | --- |
-| Transfer (temporary links) | Upload only on explicit choice; R2 private bucket, Worker auth, D1 metadata, unguessable tokens, server-enforced expiry (1–24 h), revocation, quotas, Turnstile, global kill switch, isolated download origin, optional client-side AES-GCM with key in the URL fragment, QR for the link | R2 free tier at launch scale; needs founder approval to provision |
-| Peer-to-peer transfer | WebRTC with QR pairing; signalling Worker; TURN may cost bandwidth | Minimal |
-| Text Studio | Word/character counter, readability, case converter, diff, sorting, find & replace, Markdown editor; grammar/spelling via Harper (Apache-2.0, WASM) or nspell; retext-simplify | None |
-| AI writing tools | Rewrite, formal/casual, summarise via Cloudflare Workers AI (Llama 3.x) on the free 10k-neuron daily allowance, per-visitor and global quotas, Turnstile. Clearly labelled as cloud processing, opt-in, separate from the local-only workspace | Free tier, hard-capped |
-| Viewer | Preview PSD, HEIC, EPUB, fonts, archives, CSV, Office, 3D models | None |
-| Scan | Phone camera → perspective correction → enhance → OCR (Tesseract.js) → PDF | None |
-| Record | Screen / camera / microphone recorder (getDisplayMedia + MediaRecorder), trim, share | None (storage only if shared) |
-| Protect | Metadata/EXIF/GPS removal, PDF redaction, face/plate blur, file encryption | None |
-| Create | Favicon/app-icon generator, barcode generator, screenshot beautifier, passport photo maker, meme/GIF maker, sprite sheets | None |
-| PDF/image editing | Annotate, sign, fill forms, compress PDF, crop/rotate/adjust images | None |
-| Background removal / upscaling | ONNX Runtime Web + WebGPU with commercially licensed models (e.g. IS-Net/U²-Net Apache-2.0, Real-ESRGAN BSD-3); weights need hosting (R2) — decision required | Hosting only |
-| Optional accounts | "No account required. More possibilities if you have one." Free account: synced presets, recipes, pinned tools, QR library, brand kit, transfer dashboard; Pro: larger transfers, more AI requests, no ads. Better Auth + D1 + passkeys/Google; never store users' files or document contents | D1 free tier; needs approval |
-| Founding member offer | Badge, monochrome themes, early access, Pro discount for the first 1,000 members | None |
-| Desktop app | Same design; native FFmpeg; large files; folder batches; tray; offline | None |
+The homepage and tools directory group everything into ten categories, so hundreds of tools never feel
+random. Each category below lists **Shipped**, **Next** (committed, buildable on-device), and **Later**.
+
+### 1. Documents: PDF, Office, OCR, signatures
+
+- **Shipped:** merge, split, organise (**drag to reorder**, rotate, extract, delete), images → PDF,
+  PDF → JPG/PNG/TXT, DOCX → HTML/Markdown/TXT.
+- **Next:**
+  - **Compress PDF:** re-encode embedded images with pdf-lib and the existing codecs.
+  - **Metadata viewer/editor:** Info dictionary and XMP via pdf-lib: title, author, subject, keywords,
+    dates, producer; strip everything with one click.
+  - **Sign:** draw, type or upload a signature, place it on any page as a vector or image stamp.
+    **Digital signatures** (PAdES, cryptographic) with the user's own certificate are feasible on-device
+    with an MIT signing library; that is a separate, later step.
+  - **Fill forms:** AcroForm fields via pdf-lib.
+  - **Unlock:** remove a password **you know**, and remove owner/permission restrictions (print/copy
+    locks) from documents you are entitled to modify, via qpdf compiled to WebAssembly (Apache-2.0). A
+    consent checkbox is required. FileLynx never guesses or cracks unknown passwords.
+  - **Protect:** add a password (qpdf, AES-256).
+  - **OCR → searchable PDF:** Tesseract.js (Apache-2.0), lazily loaded per language.
+  - **Watermark maker:** text or image, tiled or stamped, opacity and angle.
+- **Later (edit text in a PDF):**
+  - **Digital PDFs:** PDF.js gives each text run's position, size and font name. Edits use
+    cover-and-replace: the original run is covered and the new text is drawn with the embedded font
+    if it contains the needed glyphs, or the closest open font by metrics otherwise. This looks seamless
+    on plain backgrounds.
+  - **Scans:** OCR first, then the same cover-and-replace. The background fill samples the surrounding
+    paper, which looks clean on flat paper but not on textured or photographic backgrounds. True
+    inpainting needs a ~100–200 MB model, which is a stretch goal, not a promise.
+  - **Font matching for scans:** a small classifier, part of MicroAI research.
+- **Later (Office):**
+  - DOCX viewer (docx-preview, Apache-2.0).
+  - Markdown/HTML → DOCX (`docx`, MIT).
+  - Images or PDF pages → PPTX (PptxGenJS, MIT).
+  - PPTX → images/PDF: **text and images can be extracted locally, but faithful slide rendering needs
+    LibreOffice**. That means either LibreOffice WASM (a 100 MB+ download, MPL-2.0) or a cloud
+    container, so it is a decision for later. The same applies to pixel-faithful DOCX → PDF.
+  - Bank statement → CSV/XLSX: table extraction from text PDFs, with per-bank templates and
+    balance-check validation (the opening balance plus transactions must equal the closing balance).
+  - PDF table → Excel.
+  - Document comparison: text diff, and a visual PDF diff with pixelmatch (ISC).
+  - ATS résumé checker: rule-based (machine-readable text, headings, contact details, keywords from a
+    pasted job description), and it never claims to predict real ATS outcomes.
+
+### 2. Images: edit, compress, enhance, design
+
+- **Shipped:**
+  - Convert between PNG, JPG, WebP, AVIF, GIF, BMP, TIFF and ICO.
+  - Compress to a quality or target size, resize, rotate and flip.
+  - SVG → raster, raster → SVG (VTracer).
+  - **GIF Studio:**
+    - make a GIF from images;
+    - video → GIF;
+    - edit a GIF: trim, crop, resize, caption, speed, reverse, boomerang, loop, colours, frame skip,
+      frame differencing;
+    - GIF → PNG frames (ZIP);
+    - sprite sheet → GIF.
+- **Next:**
+  - Target-size landing pages ("compress image to 100 KB / 200 KB / 50 KB", "resize to 1920×1080 /
+    512×512"). Each is a real preset of the existing engine, not thin duplicate content.
+  - **Before/after comparison** slider with synchronised zoom.
+  - EXIF/GPS viewer and stripper.
+  - Colour picker and palette extractor.
+  - Image → pixel art; image → ASCII.
+  - Contact sheet; image DPI checker/setter.
+  - Coloring-page maker: edge detection and thresholding on the canvas, no AI.
+  - Favicon/app-icon pack.
+  - Passport photo maker with country size presets.
+  - Screenshot beautifier.
+- **Later:**
+  - Background removal and upscaling: ONNX Runtime Web + WebGPU with commercially licensed weights
+    (IS-Net/U²-Net Apache-2.0, Real-ESRGAN BSD-3). The weights need hosting, which is a decision.
+  - Watermark removal **only for content the user owns or may modify**, with that stated in the UI.
+  - GIF Studio: text with fonts and colours, stickers, filters, per-frame delay editing, drag-to-crop
+    on the preview.
+  - HEIC decoding: blocked on the HEVC licensing decision.
+
+### 3. Video and audio: convert, record, trim, extract
+
+- **Shipped:** video → GIF (browser decoder, exact-timestamp seeking).
+- **Next (Mediabunny + WebCodecs):**
+  - Remux / stream copy first: MKV/MOV → MP4, extract audio, remove audio, trim.
+  - Then re-encode to MP4, WebM and MOV; audio to MP3 (LAME as a separate LGPL module), WAV, FLAC,
+    AAC/M4A and Opus/OGG.
+  - Compress, resize, frame extraction.
+  - Audio suite: trim, merge, split, volume, normalise, fades, channels, sample rate, metadata,
+    waveform preview.
+  - Subtitle editor and converter: SRT, VTT, ASS.
+  - FFmpeg.wasm only as an LGPL-only build, if ever needed.
+- **Background jobs** (shared by all long tasks):
+  - progress in the tab title (GIF Studio already does this);
+  - a warning before closing during a job (GIF Studio already does this);
+  - optional completion notifications;
+  - freeze/resume handling;
+  - inputs kept in OPFS so a job survives a reload.
+- **Later:**
+  - Record: screen, camera or microphone (getDisplayMedia + MediaRecorder), then trim.
+  - Local transcription: Whisper-class models via WebGPU, if the weights are licensable and small enough.
+
+### 4. 3D and CAD: convert, view, optimise
+
+All of these run in the browser and are lazy-loaded only on 3D pages.
+
+- **Next:**
+  - **Viewer:** STL, OBJ, PLY, GLTF/GLB, FBX, DAE, 3MF via three.js loaders (MIT), with orbit,
+    wireframe, dimensions, triangle count, volume and surface area.
+  - **Conversions:** any loadable format → STL, OBJ, PLY, GLB/GLTF and USDZ via three.js exporters.
+    Each page states what is lost: STL drops textures and animation; OBJ drops animation.
+  - Render a model to PNG, a rotating GIF (GIF Studio's encoder) and a turntable video (once the video
+    engine lands).
+  - **Optimise:** glTF Transform + meshoptimizer (MIT), with simplification, quantisation and
+    Draco/Meshopt compression; resize/scale; texture extraction.
+  - SVG → 3D extrusion (three.js `ExtrudeGeometry`), which gives "SVG to STL".
+- **Later:**
+  - STEP/IGES import via occt-import-js. OpenCASCADE is LGPL-2.1, shipped as a separate WASM module
+    under our policy.
+  - Broader import via assimpjs: check its licence before adding.
+  - Mesh → STEP is **not offered**: it cannot reconstruct a parametric model, only wrap triangles.
+
+### 5. Text: write, rewrite, analyse
+
+- **Shipped:** word counter and character counter (graphemes, reading/speaking time, SMS segments,
+  platform limits, top words); fancy text generator (20 Unicode styles, with an accessibility warning).
+- **Next:**
+  - Case converter, sort/dedupe lines, find and replace (with regex), text diff, Markdown editor with
+    live preview.
+  - Lorem ipsum generator and random test-data generator (CSV/JSON).
+  - Spell and grammar checking via Harper (Apache-2.0, WASM, on-device).
+- **Later:** AI rewrite/summarise via Cloudflare Workers AI on the free daily allowance, opt-in and
+  labelled as cloud processing, with per-visitor (5/day, 2,000 characters) and global quotas plus
+  Turnstile. It needs approval to provision.
+
+### 6. Data and code: format, validate, compare
+
+- **Shipped:** CSV, TSV, JSON, YAML, XML and TOML conversions; JSON formatter and validator;
+  XLSX/XLS/ODS ⇄ CSV/JSON/XLSX/ODS.
+- **Next:**
+  - JSON/XML viewer (tree, search, JSONPath); CSV/Excel viewer (virtualised grid).
+  - Spreadsheet cleaner: duplicates, whitespace, normalise dates.
+  - JSON diff, CSV diff.
+  - Base64, URL encoding, hashes.
+
+### 7. File management: rename, archive, inspect
+
+- **Shipped:** ZIP, TAR, TAR.GZ, 7Z and RAR → ZIP/TAR (own readers, safe paths); true file-type
+  detection on every upload.
+- **Next:**
+  - **File inspector:** real type, size, hashes (SHA-256/1, MD5), magic bytes, structure warnings.
+    This also serves as the integrity tester and duplicate finder (hash many files, group identical ones).
+  - Bulk renamer: patterns, numbering, dates, case, preview before applying; downloads a ZIP, or uses
+    the File System Access API where available.
+  - Archive viewer (tree, extract single files); file splitter and joiner.
+  - EML viewer (MSG later: OLE parsing).
+  - **Viewers as a category:** every engine doubles as a viewer and landing page: STL/OBJ/FBX viewer,
+    DOCX viewer, HEIC viewer (blocked), PSD viewer (ag-psd, MIT), RAW viewer (LibRaw WASM: check the
+    licence), font tester, ZIP/RAR opener, CSV/Excel viewer, JSON/XML viewer.
+  - Unsupported files still get an information preview.
+
+### 8. Create: QR codes, barcodes, logos, résumés
+
+- **Shipped:** QR generator (links, text, Wi-Fi, contact, email, phone, SMS; colours, error
+  correction, logo; PNG/SVG/PDF; independent scan check before download) and QR reader.
+- **Next:**
+  - **Picture QR codes:** halftone, with the image under the module dots; verified by an independent
+    decoder, enlarging the dots until it scans.
+  - Barcode generator (EAN, UPC, Code 128, ITF); barcode scanning (ZXing, Apache-2.0); camera scanning.
+  - Signature maker (draw/type → transparent PNG/SVG, reused by PDF Sign).
+  - Invoice and receipt generator → PDF (templates saved locally; synced with an account later).
+  - Résumé builder → PDF/DOCX.
+- **Later:** local logo studio (a procedural SVG engine first, a tiny model later).
+
+### 9. Privacy: encrypt, redact, sanitise
+
+- **Next:**
+  - Metadata stripper for images, PDF and Office files.
+  - **Content Credentials (C2PA) inspector:** reads and verifies provenance manifests locally with
+    c2pa-js, including those OpenAI attaches to generated images. See "AI provenance" below.
+  - File encryption: AES-GCM with a password-derived key, in a documented container format, and a
+    decrypt tool that needs no account.
+  - PDF redaction that really removes content: rasterise the redacted page regions. Covering text with
+    a black box is not redaction, and the tool will say so.
+  - Face and licence-plate blur (on-device detection).
+
+### 10. Transfer: share files and temporary links
+
+- **Later (needs approval and infrastructure):**
+  - **Temporary links:** an R2 private bucket with Worker auth and D1 metadata; unguessable tokens;
+    expiry enforced by the server (1–24 h); revocation, quotas, Turnstile and a global kill switch; an
+    isolated download origin; optional client-side AES-GCM with the key in the URL fragment; QR for the
+    link. 25 MB / 24 h for guests; larger with an account. It is never a permanent file host.
+  - **Peer-to-peer:** WebRTC with QR pairing; signalling Worker; TURN bandwidth is the only cost.
+
+## Cross-cutting features
+
+- **Command palette (shipped):** understands "png to webp", "mp4 to gif", "reverse a gif", "word count".
+  Next: pipelines and saved recipes (chain steps, warn on lossy steps, batch apply, store locally).
+- **Previews everywhere:**
+  - Every format gets at least an information preview.
+  - Rich previews are lazy-loaded, never a prerequisite for converting, and sanitised or isolated for
+    active content (SVG, HTML, Office).
+  - Before/after comparison for compression, resizing and enhancement.
+- **Accounts (optional):** "No account required. More possibilities if you have one."
+  - Free: synced presets, recipes, pinned tools, QR library, brand kit, transfer dashboard.
+  - Pro: bigger transfers, more AI requests, no ads.
+  - Built on Better Auth + D1 + passkeys. Users' files and document contents are never stored.
+  - **Founding member offer:** a badge, monochrome themes, early access and a Pro discount for the
+    first 1,000 members.
+- **Internationalisation:** PDF and image searches are huge outside English (for example India). Localise
+  landing pages after the English set is complete, with hreflang. Translations must be human-reviewed.
+
+## Agents and developers
+
+- **Local MCP + CLI (first):**
+  - `claude mcp add --transport stdio filelynx -- npx -y @filelynx/mcp`.
+  - Tools derived from the registry: `convert_file`, `compress_image`, `merge_pdfs`, `extract_archive`,
+    `remove_metadata`, `generate_qr_code`, `inspect_file`, `batch_convert`.
+  - It runs on the operator's machine at zero cost to us. It is free, and it is how developers find us.
+- **Developers page:** `/developers` with install instructions, a machine-readable capability
+  manifest, `llms.txt` (exists) and examples. **Not advertised until the package is published.**
+- **Cloud API + remote MCP (research):**
+  - Free discovery tools (`list_formats`, `find_conversion_path`).
+  - Paid execution on Cloudflare Workers (gateway) + scale-to-zero Containers (FFmpeg/LibreOffice) +
+    private R2 (temporary I/O) + D1 (receipts).
+  - Payment by prepaid credits, and/or x402 via the Cloudflare Agents SDK (`withX402`, `paidTool`) with
+    a **swappable facilitator**. RelAI is **not** a dependency: its facilitator was reported
+    unresponsive in October 2026. Evaluate Coinbase CDP and PayAI first. Develop on testnet USDC.
+  - Required before any live pricing:
+    - benchmarked per-operation costs;
+    - payment verified server-side before execution;
+    - idempotency and replay protection;
+    - a refund policy;
+    - automatic deletion of inputs and outputs;
+    - sandboxing, SSRF and malicious-file protection;
+    - global budgets and a kill switch;
+    - accounting exports.
+  - No ads in the MCP or processing environments.
+
+## AI provenance (SynthID, C2PA): what is and is not possible
+
+- **SynthID (Google) image and audio detection** is not open source; Google offers it through its own
+  detector portal. **SynthID Text** has an open-source implementation (Hugging Face Transformers), but
+  detecting Gemini's watermarks needs Google's private keys, so nobody outside Google can check Gemini
+  text with it. FileLynx cannot offer a SynthID checker.
+- **OpenAI ("ChatGPT") images** carry **C2PA Content Credentials**: signed metadata, not an invisible
+  watermark. These can be read and verified on-device (c2pa-js), which is the planned *Content
+  Credentials inspector*.
+- **Removal:** FileLynx will not build or market a tool for stripping AI watermarks or provenance. It
+  exists to deceive people about where an image came from. General metadata removal stays a
+  privacy feature, described as such.
 
 ## Stretch goals (research)
 
-- **Gravital MicroAI**: tiny (≤ 5 MB per feature) browser-native models — MicroWrite, MicroCorrect, MicroLogo,
-  MicroExtract, MicroSummarize, MicroClassify, MicroIntent. Pipeline: distillation, pruning, low-bit
-  quantisation, vocabulary reduction, reproducible experiments, Pareto frontier of quality vs size. Always
-  compared against a deterministic baseline; ship the baseline if it wins. Training may use Verda credits;
-  inference stays on the user's device.
-- **Local logo studio**: procedural SVG engine first, tiny model second.
-- **Agent-facing API**: OpenAPI spec and MCP tools derived from the registry; free discovery
-  (`list_supported_formats`, `find_conversion_path`), metered execution via API keys / prepaid credits;
-  x402 micropayments only after provider eligibility, accounting and security are verified.
-- **Monetisation**: ads on the public site only, FileLynx Pro (cloud tools, larger transfers, no ads),
-  Supporter Pass via Creem (a real product, not a donation — Finnish fundraising rules), desktop licences.
+- **Gravital MicroAI:** tiny browser-native models (≤ 5 MB per feature): MicroWrite, MicroCorrect,
+  MicroLogo, MicroExtract, MicroSummarize, MicroClassify, MicroIntent, and a font classifier for PDF
+  editing.
+  - Built with distillation, pruning, low-bit quantisation and reproducible experiments, tracking the
+    quality-versus-size trade-off.
+  - Each is measured against a deterministic baseline, and the baseline ships if it wins.
+  - Training may use Verda credits; inference stays on-device.
+- **Inpainting** for seamless scanned-PDF edits and watermark removal on owned content: only if a model
+  under ~50 MB reaches acceptable quality.
+- **Desktop app:** the same design, native FFmpeg/LibreOffice, large files, folder batches, tray,
+  offline.
 
-## Explicit non-goals
+## Monetisation (decisions pending)
 
-- Uploading files for conversions a browser can do.
-- Unlimited anonymous file hosting.
+- **Ads:** a workspace banner is wanted. Plan:
+  - a sandboxed, cross-origin iframe on its own subdomain;
+  - workspace CSP `frame-src` for that origin only, with `connect-src 'self'` unchanged;
+  - house ads first;
+  - a network that permits iframes (Carbon or EthicalAds-style; AdSense restricts this);
+  - a consent banner if ads are personalised;
+  - update the copy that promises an ad-free workspace.
+  
+  **Waiting on:** the network choice and legal details.
+- **FileLynx Pro:** cloud tools, larger transfers, no ads.
+- **Supporter Pass** via Creem: a real product, not a donation (Finnish fundraising rules).
+- **Desktop licences;** agent execution credits.
+
+## Explicitly out
+
+- Uploading files for anything a browser can do.
+- Permanent or anonymous file hosting.
+- URL shorteners (abuse handling, hosting obligations).
+- Social media downloaders (platform terms, maintenance).
+- Tools unrelated to files: speed tests, calculators, timers, temp mail, chat, astrology, typing tests.
+- Cracking passwords; stripping AI provenance; removing watermarks from content the user does not own.
 - Offering a conversion before it is tested.
-- Shipping GPL/AGPL code in the apps.
+- Shipping GPL/AGPL code in the apps (LGPL only as separate, replaceable modules).

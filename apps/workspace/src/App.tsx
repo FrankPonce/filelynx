@@ -2,11 +2,17 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useState, type ReactNo
 import {
   ArrowLeftRight,
   Braces,
+  CaseSensitive,
   Command as CommandIcon,
+  Film,
+  Clapperboard,
+  Repeat,
   FileImage,
   FileStack,
   FileText,
-  Images,
+  Gauge,
+  Hash,
+    Images,
   LayoutGrid,
   Lock,
   Minimize2,
@@ -36,6 +42,9 @@ const PdfSplitView = lazy(() => import('./views/PdfViews').then((m) => ({ defaul
 const PdfOrganizeView = lazy(() => import('./views/PdfViews').then((m) => ({ default: m.PdfOrganizeView })));
 const QrGenerateView = lazy(() => import('./views/QrViews').then((m) => ({ default: m.QrGenerateView })));
 const QrReadView = lazy(() => import('./views/QrViews').then((m) => ({ default: m.QrReadView })));
+const GifStudioView = lazy(() => import('./views/GifStudioView').then((m) => ({ default: m.GifStudioView })));
+const WordCounterView = lazy(() => import('./views/TextViews').then((m) => ({ default: m.WordCounterView })));
+const FancyTextView = lazy(() => import('./views/TextViews').then((m) => ({ default: m.FancyTextView })));
 
 declare const __PUBLIC_SITE_ORIGIN__: string;
 
@@ -55,11 +64,18 @@ const NAV: NavItem[] = [
   { view: 'images-to-pdf', href: '/images-to-pdf', label: 'Images to PDF', icon: <Images />, group: 'PDF', keywords: ['jpg to pdf', 'png to pdf', 'photos'] },
   { view: 'pdf-merge', href: '/pdf/merge', label: 'Merge PDFs', icon: <FileStack />, group: 'PDF', keywords: ['merge', 'combine', 'join'] },
   { view: 'pdf-split', href: '/pdf/split', label: 'Split PDF', icon: <Scissors />, group: 'PDF', keywords: ['split', 'separate', 'pages'] },
-  { view: 'pdf-organize', href: '/pdf/organize', label: 'Organize pages', icon: <LayoutGrid />, group: 'PDF', keywords: ['rotate', 'delete', 'extract', 'pages'] },
+  { view: 'pdf-organize', href: '/pdf/organize', label: 'Organize pages', icon: <LayoutGrid />, group: 'PDF', keywords: ['reorder', 'rearrange', 'move', 'rotate', 'delete', 'extract', 'pages'] },
   { view: 'convert', href: '/?from=pdf&to=jpeg', label: 'PDF to image', icon: <FileImage />, group: 'PDF', keywords: ['pdf to jpg', 'pdf to png', 'render'] },
   { view: 'convert', href: '/?from=pdf&to=txt', label: 'PDF to text', icon: <FileText />, group: 'PDF', keywords: ['extract text', 'txt'] },
   { view: 'qr-generate', href: '/qr/generate', label: 'Create QR code', icon: <QrCode />, group: 'QR code', keywords: ['qr', 'generator', 'wifi', 'vcard', 'link'] },
   { view: 'qr-read', href: '/qr/read', label: 'Read QR code', icon: <ScanLine />, group: 'QR code', keywords: ['scan', 'decode', 'reader'] },
+  { view: 'gif', href: '/gif?mode=images', label: 'GIF maker', icon: <Film />, group: 'GIF Studio', keywords: ['gif', 'animation', 'animated', 'make gif', 'images to gif'] },
+  { view: 'gif', href: '/gif?mode=video', label: 'Video to GIF', icon: <Clapperboard />, group: 'GIF Studio', keywords: ['mp4 to gif', 'webm to gif', 'clip', 'video'] },
+  { view: 'gif', href: '/gif?mode=edit', label: 'Edit a GIF', icon: <Repeat />, group: 'GIF Studio', keywords: ['reverse gif', 'gif speed', 'crop gif', 'resize gif', 'caption', 'split gif', 'gif frames'] },
+  { view: 'gif', href: '/gif?mode=sprite', label: 'Sprite sheet to GIF', icon: <LayoutGrid />, group: 'GIF Studio', keywords: ['sprite', 'sheet', 'pixel art', 'animation'] },
+  { view: 'word-count', href: '/text/words', label: 'Word counter', icon: <Hash />, group: 'Text', keywords: ['word count', 'reading time', 'essay', 'count words'] },
+  { view: 'char-count', href: '/text/characters', label: 'Character counter', icon: <Gauge />, group: 'Text', keywords: ['character count', 'letters', 'tweet length', 'sms'] },
+  { view: 'fancy-text', href: '/text/fancy', label: 'Fancy text', icon: <CaseSensitive />, group: 'Text', keywords: ['fancy', 'bold text', 'italic', 'instagram bio', 'font', 'unicode'] },
   { view: 'convert', href: '/?from=json&to=json', label: 'Format JSON', icon: <Braces />, group: 'Data', keywords: ['json', 'minify', 'pretty', 'validate'] },
 ];
 
@@ -116,6 +132,15 @@ export function App() {
       const top = { boost: 100, keywords: [q.toLowerCase()] };
       if (intent.kind === 'qr-make') return [{ id: 'intent:qr-make', title: 'Create a QR code', group: 'QR code', icon: <QrCode />, run: () => navigate('/qr/generate'), ...top }];
       if (intent.kind === 'qr-read') return [{ id: 'intent:qr-read', title: 'Read a QR code from an image', group: 'QR code', icon: <ScanLine />, run: () => navigate('/qr/read'), ...top }];
+      if (intent.kind === 'gif') {
+        const nav = NAV.find((n) => n.href === `/gif?mode=${intent.mode}`)!;
+        return [{ id: `intent:gif:${intent.mode}`, title: nav.label, group: 'GIF Studio', icon: nav.icon, run: () => navigate(nav.href), ...top }];
+      }
+      if (intent.kind === 'count') {
+        const nav = NAV.find((n) => n.view === (intent.mode === 'characters' ? 'char-count' : 'word-count'))!;
+        return [{ id: `intent:count:${intent.mode}`, title: nav.label, group: 'Text', icon: nav.icon, run: () => navigate(nav.href), ...top }];
+      }
+      if (intent.kind === 'fancy') return [{ id: 'intent:fancy', title: 'Fancy text generator', group: 'Text', icon: <CaseSensitive />, run: () => navigate('/text/fancy'), ...top }];
       if (intent.kind === 'resize') return [{ id: 'intent:resize', title: 'Resize images', group: 'Images', icon: <Scaling />, run: () => navigate('/?preset=resize'), ...top }];
       if (intent.kind === 'compress') {
         if (intent.from === 'pdf') return [];
@@ -201,18 +226,34 @@ export function App() {
 
         <main id="main" className="main" tabIndex={-1}>
           {view === 'convert' ? <ConvertView key={current} params={params} /> : null}
-          <Suspense fallback={<p className="muted view-loading">Loading tool…</p>}>
+          <Suspense fallback={<ViewSkeleton />}>
             {view === 'pdf-merge' ? <PdfMergeView /> : null}
             {view === 'pdf-split' ? <PdfSplitView /> : null}
             {view === 'pdf-organize' ? <PdfOrganizeView /> : null}
             {view === 'images-to-pdf' ? <ImagesToPdfView /> : null}
             {view === 'qr-generate' ? <QrGenerateView /> : null}
             {view === 'qr-read' ? <QrReadView /> : null}
+            {view === 'gif' ? <GifStudioView key={current} params={params} /> : null}
+            {view === 'word-count' ? <WordCounterView focus="words" /> : null}
+            {view === 'char-count' ? <WordCounterView focus="characters" /> : null}
+            {view === 'fancy-text' ? <FancyTextView /> : null}
           </Suspense>
         </main>
       </div>
       <div className="sr-only" aria-live="polite" aria-atomic="true" ref={mountAnnouncer} />
       <CommandPalette open={palette} onClose={() => setPalette(false)} commands={commands} dynamic={intentCommands} />
     </RuntimeContext.Provider>
+  );
+}
+
+/** Placeholder while a tool's code loads: the shape of a tool page, no spinner (the lynx loader is for running jobs). */
+function ViewSkeleton() {
+  return (
+    <div className="view view-skeleton" aria-busy="true" aria-label="Loading tool">
+      <i className="view-skeleton__eyebrow" />
+      <i className="view-skeleton__title" />
+      <i className="view-skeleton__lede" />
+      <i className="view-skeleton__body" />
+    </div>
   );
 }

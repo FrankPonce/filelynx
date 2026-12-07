@@ -17,15 +17,17 @@ A Gravital Technologies product.
 | Family | Highlights |
 | --- | --- |
 | Images | PNG, JPG, WebP, AVIF, GIF, BMP, TIFF, ICO (and HEIC where the browser can decode it); resize, compress to a target size, rotate, flip; SVG → raster; raster → SVG tracing (VTracer) |
-| PDF | Merge, split, organise (rotate / reorder / delete / extract), pages → PNG/JPG, text extraction, images → PDF |
+| GIF Studio | Images → GIF, video → GIF, GIF editor (trim, crop, resize, caption, speed, reverse, boomerang, loop, colours), GIF → PNG frames, sprite sheet → GIF |
+| PDF | Merge, split, organise (drag to reorder, rotate, delete, extract), pages → PNG/JPG, text extraction, images → PDF |
 | Spreadsheets | XLSX, ODS, legacy XLS ⇄ CSV / TSV / JSON; XLS → XLSX; XLSX ⇄ ODS |
 | Documents | DOCX → HTML, Markdown, plain text; Markdown ⇄ HTML; HTML → text |
 | Data | CSV, TSV, JSON, YAML, XML, TOML conversions; JSON formatter |
 | Archives | ZIP, TAR, TAR.GZ, 7Z, RAR → ZIP / TAR / TAR.GZ |
 | Fonts | TTF / OTF ⇄ WOFF (lossless repackaging); WOFF2 pending an eval-free codec |
+| Text | Word counter, character counter (limits, SMS segments, reading time), fancy text generator |
 | QR codes | Generate (URL, text, Wi-Fi, contact, email, SMS, phone) with a scan check; read from images |
 
-122 operations are published. Each one has a fixture and automated tests, and every single-file conversion is run through the real UI by Playwright with the result checked by an independent decoder.
+122 conversions and 20 tools are published. Each has automated tests: every single-file conversion and every interactive tool runs through the real UI in Playwright (122 e2e tests), with the result checked by an independent decoder (libvips, pdf-lib, fflate…). The plan for everything else is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Principles
 
@@ -68,7 +70,7 @@ apps/
   desktop/        placeholder (future: desktop app)
 packages/
   core/           format registry, detection, conversion edges, routing, options, limits, validation
-  engines-browser/ adapters that perform conversions (raster, PDF, sheets, docx, markup, data, fonts, archives, vectorize, QR)
+  engines-browser/ adapters that perform conversions (raster, PDF, sheets, docx, markup, data, fonts, archives, vectorize, QR) and the GIF Studio engine + session worker
   content/        hand-written SEO copy for tool and conversion pages
   ui/             design tokens, base CSS, theme, brand marks and loader
   test-fixtures/  generated fixtures + a few committed static ones (see static/ATTRIBUTION.md)

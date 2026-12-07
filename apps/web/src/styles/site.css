@@ -110,8 +110,9 @@ h3 {
 /* Clear at the top of the page; acrylic once content passes underneath. */
 .site-header[data-scrolled] {
   background: var(--grain), var(--glass-sheen), var(--glass-tint);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  /* Unprefixed last: the minifier keeps only the last of the pair. */
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
   border-bottom-color: var(--glass-edge);
 }
 .site-header__inner {
@@ -185,8 +186,9 @@ h3 {
     right: 0;
     padding: 0 var(--s-6) var(--s-6);
     background: var(--grain), var(--glass-sheen), var(--glass-tint-strong);
-    backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+    /* Unprefixed last: the minifier keeps only the last of the pair. */
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
     border-bottom: var(--border-w) solid var(--glass-edge);
   }
   .site-nav.is-open {
@@ -353,14 +355,52 @@ h3 {
   }
 }
 
+/* Hero scene: full-bleed WebGL canvas behind the headline, faded in once ready and
+   dissolved into the page at the bottom. A veil keeps the headline readable over it. */
+.hero__scene,
+.hero__veil {
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * var(--header-h, 64px));
+  left: 50%;
+  width: 100vw;
+  max-width: none;
+  height: calc(100svh + var(--header-h, 64px));
+  translate: -50% 0;
+  pointer-events: none;
+}
+.hero__scene {
+  display: block;
+  /* The base reset caps canvas at 100% of its container; this one spans the viewport. */
+  max-width: none;
+  opacity: 0;
+  transition: opacity 1.6s var(--ease);
+  mask-image: linear-gradient(to bottom, #000 0 62%, transparent 96%);
+}
+.hero__scene.is-ready {
+  opacity: 1;
+}
+.hero__veil {
+  background: radial-gradient(46% 38% at 50% 42%, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.25) 70%, transparent);
+}
+html[data-theme='light'] .hero__veil {
+  background: radial-gradient(46% 38% at 50% 42%, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.3) 70%, transparent);
+}
+.hero__title,
+.hero__lede,
+.hero__actions {
+  position: relative;
+}
+
 .shot {
   width: 100%;
   margin: clamp(var(--s-12), 7vw, var(--s-20)) 0 0;
   padding: 0 10px 10px;
   border: var(--border-w) solid var(--glass-edge);
   background: var(--grain), var(--glass-sheen), var(--glass-tint);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  /* Unprefixed last: the minifier keeps only the last of the pair. */
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
   box-shadow: inset 0 1px 0 var(--glass-highlight), 0 40px 120px -40px rgb(0 0 0 / 0.9);
 }
 .shot__bar {
@@ -655,8 +695,9 @@ h3 {
   padding: clamp(var(--s-6), 4vw, var(--s-12));
   border: var(--border-w) solid var(--glass-edge);
   background: var(--grain), var(--glass-sheen), var(--glass-tint);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  /* Unprefixed last: the minifier keeps only the last of the pair. */
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
   box-shadow: inset 0 1px 0 var(--glass-highlight);
 }
 .pick::before {

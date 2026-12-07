@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FileArchive, Layers, RotateCcw, RotateCw, Scissors, Square, Trash2, Undo2, FileOutput, Download } from 'lucide-react';
+import { ArrowLeft, ArrowRight, FileArchive, Layers, RotateCcw, RotateCw, Scissors, Square, Trash2, Undo2, FileOutput, Download } from 'lucide-react';
 import { detectFormat, formatBytes, getEdge, readDetectSlices, sanitizeFilename, stripExtension } from '@filelynx/core';
 import { DropZone } from '../components/DropZone';
 import { OrderedList } from '../components/OrderedList';
@@ -262,7 +262,35 @@ export function PdfOrganizeView() {
   const { doc, error } = usePdfDoc(current, original?.name ?? '');
   const job = useJob();
 
-  useEffect(() => setSelected(new Set()), [current]);
+  // Pending order: display position → page index in the current document. Committed with "Apply order".
+  const [order, setOrder] = useState<number[] | null>(null);
+  const [dragFrom, setDragFrom] = useState<number | null>(null);
+  const [dropAt, setDropAt] = useState<number | null>(null);
+  useEffect(() => {
+    setSelected(new Set());
+    setOrder(null);
+  }, [current]);
+  const pageCount = doc ? Math.min(doc.numPages, 200) : 0;
+  const view = order ?? Array.from({ length: pageCount }, (_, i) => i);
+  const reordered = order !== null && order.some((p, i) => p !== i);
+
+  /** Move the given display positions as a block so they start at `to` (a gap index 0..n). */
+  const moveBlock = (positions: number[], to: number) => {
+    const set = new Set(positions);
+    const moving = view.filter((_, i) => set.has(i));
+    const rest = view.filter((_, i) => !set.has(i));
+    const before = positions.filter((p) => p < to).length;
+    const at = Math.max(0, Math.min(rest.length, to - before));
+    const next = [...rest.slice(0, at), ...moving, ...rest.slice(at)];
+    setOrder(next);
+    setSelected(new Set(moving.map((_, k) => at + k)));
+  };
+  const nudge = (dir: -1 | 1) => {
+    const pos = [...selected].sort((a, b) => a - b);
+    if (!pos.length) return;
+    const to = dir < 0 ? Math.max(0, pos[0]! - 1) : Math.min(view.length, pos[pos.length - 1]! + 2);
+    moveBlock(pos, to);
+  };
 
   const add = async (list: File[]) => {
     const r = await acceptPdfs(list.slice(0, 1));
@@ -274,6 +302,7 @@ export function PdfOrganizeView() {
   };
 
   const spec = useMemo(() => [...selected].sort((a, b) => a - b).map((i) => i + 1).join(','), [selected]);
+  const orderSpec = view.map((i) => i + 1).join(',');
 
   const apply = useCallback(
     async (edgeId: string, options: Record<string, unknown>) => {
@@ -298,7 +327,7 @@ export function PdfOrganizeView() {
 
   return (
     <div className="view">
-      <ToolHeader eyebrow="PDF" title="Organize pages" lede="Select pages, then rotate, extract or delete them. Your original file is never modified." />
+      <ToolHeader eyebrow="PDF" title="Organize pages" lede="Drag pages to reorder them, or select pages to rotate, extract or delete. Your original file is never modified." />
       {!original ? (
         <>
           <DropZone onFiles={(f) => void add(f)} accept="application/pdf,.pdf" multiple={false} title="Drop a PDF here" />
@@ -307,20 +336,28 @@ export function PdfOrganizeView() {
       ) : (
         <div className="tool">
           <div className="organize-bar" role="toolbar" aria-label="Page actions">
-            <span className="muted small organize-bar__count">{selected.size ? `${selected.size} selected` : 'Click pages to select · Shift-click for a range'}</span>
-            <button type="button" className="btn btn--sm" disabled={!selected.size || job.busy} onClick={() => void apply('pdf.rotate', { angle: 270, pages: spec })}>
+            <span className="muted small organize-bar__count">{selected.size ? `${selected.size} selected` : 'Click to select · Shift-click for a range · Drag to reorder'}</span>
+            <button type="button" className="btn btn--sm" disabled={!selected.size || job.busy || Math.min(...selected) === 0} onClick={() => nudge(-1)} aria-label="Move selected pages earlier">
+              <ArrowLeft aria-hidden />
+              Earlier
+            </button>
+            <button type="button" className="btn btn--sm" disabled={!selected.size || job.busy || Math.max(...selected) === view.length - 1} onClick={() => nudge(1)} aria-label="Move selected pages later">
+              <ArrowRight aria-hidden />
+              Later
+            </button>
+            <button type="button" className="btn btn--sm" disabled={!selected.size || job.busy || reordered} onClick={() => void apply('pdf.rotate', { angle: 270, pages: spec })}>
               <RotateCcw aria-hidden />
               Rotate left
             </button>
-            <button type="button" className="btn btn--sm" disabled={!selected.size || job.busy} onClick={() => void apply('pdf.rotate', { angle: 90, pages: spec })} data-testid="rotate-right">
+            <button type="button" className="btn btn--sm" disabled={!selected.size || job.busy || reordered} onClick={() => void apply('pdf.rotate', { angle: 90, pages: spec })} data-testid="rotate-right">
               <RotateCw aria-hidden />
               Rotate right
             </button>
-            <button type="button" className="btn btn--sm" disabled={!selected.size || job.busy} onClick={() => void apply('pdf.extract', { pages: spec })}>
+            <button type="button" className="btn btn--sm" disabled={!selected.size || job.busy || reordered} onClick={() => void apply('pdf.extract', { pages: spec })}>
               <FileOutput aria-hidden />
               Keep only selected
             </button>
-            <button type="button" className="btn btn--sm" disabled={!selected.size || job.busy || selected.size === doc?.numPages} onClick={() => void apply('pdf.delete', { pages: spec })}>
+            <button type="button" className="btn btn--sm" disabled={!selected.size || job.busy || reordered || selected.size === doc?.numPages} onClick={() => void apply('pdf.delete', { pages: spec })}>
               <Trash2 aria-hidden />
               Delete selected
             </button>
@@ -330,20 +367,52 @@ export function PdfOrganizeView() {
               Undo
             </button>
           </div>
+          {reordered ? (
+            <div className="organize-order" role="status">
+              <span>New page order: {orderSpec}</span>
+              <button type="button" className="btn btn--primary btn--sm" disabled={job.busy} onClick={() => void apply('pdf.extract', { pages: orderSpec })} data-testid="apply-order">
+                Apply order
+              </button>
+              <button type="button" className="btn btn--ghost btn--sm" disabled={job.busy} onClick={() => (setOrder(null), setSelected(new Set()))}>
+                Reset
+              </button>
+            </div>
+          ) : null}
           {error ? <Callout tone="danger">{error}</Callout> : null}
           {doc ? (
-            <div className="pagegrid" aria-label="Pages — select to edit">
-              {Array.from({ length: Math.min(doc.numPages, 200) }, (_, i) => (
+            <div className="pagegrid" aria-label="Pages — select to edit, drag to reorder" onDragEnd={() => (setDragFrom(null), setDropAt(null))}>
+              {view.map((page, pos) => (
                 <button
-                  key={`${history.length}-${i}`}
+                  key={`${history.length}-${page}`}
                   type="button"
-                  className={`pagegrid__item pagegrid__item--select${selected.has(i) ? ' is-selected' : ''}`}
-                  aria-pressed={selected.has(i)}
-                  aria-label={`Page ${i + 1}`}
-                  onClick={(e) => toggle(i, e.shiftKey)}
+                  draggable={!job.busy}
+                  className={`pagegrid__item pagegrid__item--select${selected.has(pos) ? ' is-selected' : ''}${dragFrom === pos ? ' is-dragging' : ''}${dropAt === pos ? ' is-drop-before' : ''}${dropAt === pos + 1 && pos === view.length - 1 ? ' is-drop-after' : ''}`}
+                  aria-pressed={selected.has(pos)}
+                  aria-label={`Page ${page + 1}${page !== pos ? `, now in position ${pos + 1}` : ''}`}
+                  onClick={(e) => toggle(pos, e.shiftKey)}
+                  onDragStart={(e) => {
+                    setDragFrom(pos);
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', String(pos));
+                  }}
+                  onDragOver={(e) => {
+                    if (dragFrom === null) return;
+                    e.preventDefault();
+                    const r = e.currentTarget.getBoundingClientRect();
+                    setDropAt(e.clientX > r.left + r.width / 2 ? pos + 1 : pos);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    if (dragFrom === null || dropAt === null) return;
+                    // Drag a selected page and the whole selection moves with it.
+                    const block = selected.has(dragFrom) ? [...selected].sort((a, b) => a - b) : [dragFrom];
+                    moveBlock(block, dropAt);
+                    setDragFrom(null);
+                    setDropAt(null);
+                  }}
                 >
-                  <PdfThumb doc={doc} page={i + 1} />
-                  <span className="pagegrid__num">{i + 1}</span>
+                  <PdfThumb doc={doc} page={page + 1} />
+                  <span className="pagegrid__num">{page !== pos ? `${pos + 1} · was ${page + 1}` : pos + 1}</span>
                 </button>
               ))}
             </div>

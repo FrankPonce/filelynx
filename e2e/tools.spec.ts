@@ -1,0 +1,163 @@
+/**
+ * Interactive tools (GIF Studio, text tools, PDF page order) through the real UI,
+ * with every download checked independently in Node: sharp/libvips for GIFs,
+ * pdf-lib for PDFs, fflate for ZIPs.
+ */
+import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
+import { PDFDocument } from 'pdf-lib';
+import { unzipSync } from 'fflate';
+
+const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages', 'test-fixtures', 'generated');
+const fixture = (p: string) => join(FIXTURES, p);
+
+async function download(page: Page, click: () => Promise<void>): Promise<{ name: string; bytes: Buffer }> {
+  const [d] = await Promise.all([page.waitForEvent('download'), click()]);
+  return { name: d.suggestedFilename(), bytes: readFileSync(await d.path()) };
+}
+
+async function gifMeta(bytes: Buffer) {
+  return sharp(bytes, { animated: true }).metadata();
+}
+
+test.describe('GIF Studio', () => {
+  test('images → animated GIF, in order, with the chosen timing', async ({ page }) => {
+    await page.goto('/gif?mode=images');
+    await page.locator('#gif-img-delay').fill('300');
+    await page.locator('input[type=file]').setInputFiles([fixture('image/logo-flat.png'), fixture('image/alpha-gradient.png'), fixture('image/photo-orientation-6.jpg')]);
+    await expect(page.getByText(/Source: .* 3 frames/)).toBeVisible();
+    await page.getByRole('button', { name: 'Make GIF' }).click();
+    await expect(page.locator('.gif__out')).toBeVisible({ timeout: 30_000 });
+    const out = await download(page, () => page.getByRole('button', { name: 'Download GIF' }).click());
+    expect(out.name).toMatch(/\.gif$/);
+    const m = await gifMeta(out.bytes);
+    expect(m.format).toBe('gif');
+    expect(m.pages).toBe(3);
+    expect(m.delay).toEqual([300, 300, 300]);
+    expect(m.loop).toBe(0);
+  });
+
+  test('edit: reverse, 2× speed, resize, play once', async ({ page }) => {
+    await page.goto('/gif?mode=edit');
+    await page.locator('input[type=file]').setInputFiles(fixture('image/animated.gif'));
+    await expect(page.getByText(/Source: 40×30 · 3 frames/)).toBeVisible();
+    await page.locator('#g-dir').selectOption('reverse');
+    await page.locator('#g-speed').selectOption('2');
+    await page.locator('#g-loop').selectOption('-1');
+    await page.getByRole('button', { name: 'Make GIF' }).click();
+    await expect(page.locator('.gif__out')).toBeVisible({ timeout: 30_000 });
+    const out = await download(page, () => page.getByRole('button', { name: 'Download GIF' }).click());
+    const m = await gifMeta(out.bytes);
+    expect(m.pages).toBe(3);
+    expect(m.delay).toEqual([100, 100, 100]);
+    expect(m.width).toBe(40);
+
+    // Reversed: the first output frame equals the last source frame (checked with libvips on both sides).
+    const src = await sharp(fixture('image/animated.gif'), { animated: true }).raw().toBuffer({ resolveWithObject: true });
+    const dst = await sharp(out.bytes, { animated: true }).raw().toBuffer({ resolveWithObject: true });
+    const frameBytes = 40 * 30 * src.info.channels;
+    const lastSrc = src.data.subarray(2 * frameBytes, 3 * frameBytes);
+    const firstDst = dst.data.subarray(0, frameBytes);
+    let diff = 0;
+    for (let i = 0; i < frameBytes; i++) diff = Math.max(diff, Math.abs(lastSrc[i]! - firstDst[i]!));
+    expect(diff).toBeLessThan(24);
+  });
+
+  test('split a GIF into PNG frames (ZIP)', async ({ page }) => {
+    await page.goto('/gif?mode=edit');
+    await page.locator('input[type=file]').setInputFiles(fixture('image/animated.gif'));
+    await expect(page.getByText(/3 frames/).first()).toBeVisible();
+    const out = await download(page, () => page.getByRole('button', { name: /frames as PNG/ }).click());
+    const files = unzipSync(new Uint8Array(out.bytes));
+    const names = Object.keys(files).sort();
+    expect(names).toHaveLength(3);
+    for (const n of names) {
+      const meta = await sharp(Buffer.from(files[n]!)).metadata();
+      expect(meta.format).toBe('png');
+      expect([meta.width, meta.height]).toEqual([40, 30]);
+    }
+  });
+
+  test('video → GIF (WebM recorded in the page)', async ({ page }) => {
+    await page.goto('/gif?mode=video');
+    // Record a 1.5 s WebM of a moving square in the page itself, then hand it to the file input.
+    await page.evaluate(async () => {
+      const c = document.createElement('canvas');
+      c.width = 160;
+      c.height = 90;
+      const x = c.getContext('2d')!;
+      const rec = new MediaRecorder(c.captureStream(30), { mimeType: 'video/webm' });
+      const chunks: Blob[] = [];
+      rec.ondataavailable = (e) => chunks.push(e.data);
+      rec.start();
+      const t0 = performance.now();
+      await new Promise<void>((done) => {
+        const draw = () => {
+          const t = (performance.now() - t0) / 1000;
+          x.fillStyle = '#123';
+          x.fillRect(0, 0, 160, 90);
+          x.fillStyle = '#fff';
+          x.fillRect((t * 80) % 160, 30, 20, 20);
+          if (t < 1.5) requestAnimationFrame(draw);
+          else done();
+        };
+        draw();
+      });
+      rec.stop();
+      await new Promise((r) => (rec.onstop = r));
+      const input = document.querySelector('input[type=file]') as HTMLInputElement;
+      const dt = new DataTransfer();
+      dt.items.add(new File([new Blob(chunks, { type: 'video/webm' })], 'clip.webm', { type: 'video/webm' }));
+      input.files = dt.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await page.getByRole('button', { name: 'Capture frames' }).click({ timeout: 15_000 });
+    await expect(page.getByText(/Source: 160×90/)).toBeVisible({ timeout: 30_000 });
+    await page.getByRole('button', { name: 'Make GIF' }).click();
+    await expect(page.locator('.gif__out')).toBeVisible({ timeout: 30_000 });
+    const out = await download(page, () => page.getByRole('button', { name: 'Download GIF' }).click());
+    const m = await gifMeta(out.bytes);
+    expect(m.width).toBe(160);
+    expect(m.pages).toBeGreaterThan(5);
+  });
+});
+
+test.describe('Text tools', () => {
+  test('word counter counts words, characters and sentences', async ({ page }) => {
+    await page.goto('/text/words');
+    await page.locator('#textc-input').fill('One two three. Four five!\n\nSix.');
+    await expect(page.locator('.textc__big')).toHaveText('6');
+    await expect(page.locator('.stats')).toContainText('Sentences3');
+    await expect(page.locator('.stats')).toContainText('Paragraphs2');
+  });
+
+  test('fancy text converts to Unicode styles', async ({ page }) => {
+    await page.goto('/text/fancy');
+    await page.locator('#fancy-input').fill('Ab1');
+    await expect(page.locator('.fancy__row', { hasText: 'Bold' }).first().locator('.fancy__out')).toHaveText('𝐀𝐛𝟏');
+  });
+});
+
+test('PDF organize: drag a page to a new position', async ({ page }) => {
+  await page.goto('/pdf/organize');
+  await page.locator('input[type=file]').setInputFiles(fixture('pdf/three-pages.pdf'));
+  const items = page.locator('.pagegrid__item');
+  await expect(items).toHaveCount(3);
+  // Drag page 1 onto the right half of page 3 → order 2, 3, 1.
+  const target = await items.nth(2).boundingBox();
+  await items.nth(0).dragTo(items.nth(2), { targetPosition: { x: target!.width - 4, y: 20 } });
+  await expect(page.locator('.organize-order')).toContainText('2,3,1');
+  await page.getByTestId('apply-order').click();
+  await expect(page.getByTestId('download-edited')).toBeEnabled({ timeout: 20_000 });
+  const out = await download(page, () => page.getByTestId('download-edited').click());
+  const doc = await PDFDocument.load(out.bytes);
+  // Source pages: A4 portrait, A4 landscape, US Letter.
+  expect(doc.getPages().map((p) => [Math.round(p.getWidth()), Math.round(p.getHeight())])).toEqual([
+    [842, 595],
+    [612, 792],
+    [595, 842],
+  ]);
+});

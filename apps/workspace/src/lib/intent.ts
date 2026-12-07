@@ -26,7 +26,9 @@ export function resolveFormat(token: string): string | null {
 }
 
 export interface Intent {
-  kind: 'convert' | 'qr-make' | 'qr-read' | 'compress' | 'resize';
+  kind: 'convert' | 'qr-make' | 'qr-read' | 'compress' | 'resize' | 'gif' | 'count' | 'fancy';
+  /** For gif: which studio mode. For count: words or characters. */
+  mode?: string;
   from?: string;
   to?: string;
 }
@@ -39,6 +41,14 @@ export function parseIntent(raw: string): Intent | null {
   if (!q) return null;
   if (/^(scan|read|decode)\s+(a\s+)?qr|^qr( code)?\s+(to|into)\s+(text|txt|link|url)/.test(q)) return { kind: 'qr-read' };
   if (/(^|\s)(url|link|text|wifi|wi-fi|contact|vcard|email|phone|sms)\s+(to|into)\s+qr|^(make|create|generate)\s+(a\s+)?qr|^qr( code)? (generator|maker)/.test(q)) return { kind: 'qr-make' };
+  // GIF Studio and text tools come before compress/resize so "resize a gif" opens the GIF editor.
+  if (/^(video|mp4|webm|mov|movie|clip|screen ?recording)s?\s+(to|into|->|2)\s+(an?\s+)?gif/.test(q)) return { kind: 'gif', mode: 'video' };
+  if (/^(images?|photos?|pictures?|pics|frames|screenshots?)\s+(to|into|->|2)\s+(an?\s+)?(animated\s+)?gif|^(gif|animated gif|animation)\s+(maker|creator|generator)|^(an?\s+)?(animated\s+)?gif$/.test(q)) return { kind: 'gif', mode: 'images' };
+  if (/^(reverse|speed up|slow down|crop|resize|caption|edit|split|trim|optimi[sz]e|compress|loop)\s+(an?\s+|the\s+|my\s+)?gifs?\b|^gif\s+(editor|speed|reverser|frames|splitter|to frames|cropper|resizer|compressor)/.test(q)) return { kind: 'gif', mode: 'edit' };
+  if (/^sprite\s*sheets?/.test(q)) return { kind: 'gif', mode: 'sprite' };
+  if (/^(count\s+)?(words?|word count(er)?)$|word count|reading time|essay length/.test(q)) return { kind: 'count', mode: 'words' };
+  if (/^(count\s+)?(characters?|chars?|letters?)$|character count|char count|tweet length/.test(q)) return { kind: 'count', mode: 'characters' };
+  if (/fancy (text|font)|bold text|italic text|(instagram|bio) (bio )?font|cool text|text styles?/.test(q)) return { kind: 'fancy' };
   const compress = /^(compress|shrink|reduce|optimi[sz]e)\s+(.+)$/.exec(q);
   if (compress) return { kind: 'compress', from: resolveFormat(compress[2]!.replace(/^(an?|the)\s+/, '').replace(/s$/, '')) ?? undefined };
   if (/^(resize|scale)\b/.test(q)) return { kind: 'resize' };

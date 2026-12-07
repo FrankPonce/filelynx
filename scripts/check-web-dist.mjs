@@ -49,6 +49,9 @@ for (const file of html) {
 for (const f of files.filter((f) => f.endsWith('.css'))) {
   if (/@import\s+url\(["']?https?:/i.test(readFileSync(f, 'utf8'))) fail(f, 'remote @import');
   if (/url\(["']?https?:/i.test(readFileSync(f, 'utf8'))) fail(f, 'remote url() in CSS');
+  // The minifier keeps only the last of a prefixed/unprefixed pair; Chrome ignores the -webkit- one.
+  const css = readFileSync(f, 'utf8');
+  if (/-webkit-backdrop-filter/.test(css) && !/(^|[^-])backdrop-filter:/.test(css)) fail(f, 'only -webkit-backdrop-filter survived minification (glass disappears in Chrome)');
 }
 
 const headers = existsSync(join(dist, '_headers')) ? readFileSync(join(dist, '_headers'), 'utf8') : '';

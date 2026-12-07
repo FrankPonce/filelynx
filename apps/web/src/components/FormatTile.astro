@@ -8,8 +8,11 @@ interface Props {
 }
 const { label } = Astro.props;
 
-type Kind = 'image' | 'pdf' | 'doc' | 'table' | 'braces' | 'tree' | 'font' | 'archive' | 'qr';
+type Kind = 'image' | 'video' | 'pdf' | 'doc' | 'table' | 'braces' | 'tree' | 'font' | 'archive' | 'qr';
 const KIND: Record<string, Kind> = {
+  MP4: 'video',
+  WEBM: 'video',
+  MOV: 'video',
   DOCX: 'doc',
   MD: 'doc',
   HTML: 'doc',
@@ -55,6 +58,8 @@ const kind = KIND[label.toUpperCase()] ?? 'pdf';
         </>
       ) : kind === 'pdf' ? (
         <path class="tile__stroke" d="M4 5h16M4 9.5h16M4 14h16M4 18.5h9" />
+      ) : kind === 'video' ? (
+        <path d="M3 5h18v14H3Zm2 2v2h2V7Zm0 4v2h2v-2Zm0 4v2h2v-2ZM17 7v2h2V7Zm0 4v2h2v-2Zm0 4v2h2v-2ZM10 9v6l5-3Z" fill-rule="evenodd" />
       ) : kind === 'doc' ? (
         <path class="tile__stroke" d="M4 5h11M4 10h16M4 14h16M4 18.5h12" />
       ) : kind === 'font' ? (

@@ -30,6 +30,17 @@ describe('parseIntent', () => {
     ['scan qr', { kind: 'qr-read' }],
     ['compress png', { kind: 'compress', from: 'png' }],
     ['resize photos', { kind: 'resize' }],
+    ['mp4 to gif', { kind: 'gif', mode: 'video' }],
+    ['video into gif', { kind: 'gif', mode: 'video' }],
+    ['images to gif', { kind: 'gif', mode: 'images' }],
+    ['gif maker', { kind: 'gif', mode: 'images' }],
+    ['reverse a gif', { kind: 'gif', mode: 'edit' }],
+    ['gif speed', { kind: 'gif', mode: 'edit' }],
+    ['sprite sheet to gif', { kind: 'gif', mode: 'sprite' }],
+    ['word count', { kind: 'count', mode: 'words' }],
+    ['character counter', { kind: 'count', mode: 'characters' }],
+    ['instagram bio font', { kind: 'fancy' }],
+    ['png to gif', { kind: 'convert', from: 'png', to: 'gif' }],
   ])('%s', (q, expected) => expect(parseIntent(q)).toEqual(expected));
 
   it('ignores sentences it cannot map', () => expect(parseIntent('hello there')).toBeNull());

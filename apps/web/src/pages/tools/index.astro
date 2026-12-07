@@ -13,12 +13,14 @@ const allTools = TOOLS.filter(isToolPublished);
 
 const groups = [
   { id: 'image', title: 'Images', text: 'Convert, compress and resize photos and graphics.' },
+  { id: 'gif', title: 'GIF Studio', text: 'Make, edit, reverse, speed up and split animated GIFs.' },
   { id: 'pdf', title: 'PDF', text: 'Combine, split and rearrange documents, or turn pages into images and text.' },
   { id: 'document', title: 'Documents', text: 'Word, Markdown, HTML and plain text.' },
   { id: 'sheet', title: 'Spreadsheets', text: 'Excel and LibreOffice workbooks to and from CSV and JSON.' },
   { id: 'data', title: 'Data', text: 'Move tables and configuration between formats.' },
   { id: 'font', title: 'Fonts', text: 'Repackage desktop and web fonts without touching the outlines.' },
   { id: 'archive', title: 'Archives', text: 'Open ZIP, TAR, 7Z and RAR files and repack them.' },
+  { id: 'text', title: 'Text', text: 'Count words and characters, and style text with Unicode.' },
   { id: 'qr', title: 'QR codes', text: 'Create static codes and read codes from images.' },
 ] as const;
 type Family = (typeof groups)[number]['id'];
@@ -45,7 +47,7 @@ const unplaced = pages.filter((p) => !pageFamily(p));
 if (unplaced.length) throw new Error(`No tools-page family for adapter(s): ${[...new Set(unplaced.map((p) => p.edge.adapter))].join(', ')}`);
 ---
 
-<Base title="All tools" description="Every FileLynx tool and tested conversion: images, PDF, documents, spreadsheets, data, fonts, archives and QR codes. Each runs in your browser without uploading your files.">
+<Base title="All tools" description="Every FileLynx tool and tested conversion: images, GIFs, PDF, documents, spreadsheets, data, fonts, archives, text and QR codes. Each runs in your browser without uploading your files.">
   <div class="page">
     <Breadcrumbs items={[{ label: 'Tools' }]} />
     <PageHead title="Tools" lede="Each tool below runs entirely in your browser. Only conversions that pass automated tests with real sample files are listed." />

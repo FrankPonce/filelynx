@@ -44,7 +44,12 @@ file → detectFormat (core/detect.ts: magic bytes + structure; extension only a
 - **vtracer-wasm** takes VTracer's *converter* units: angles in radians, colour precision as bits lost (8 − n), speckle as area (n²). See `vectorize.ts`.
 - **SheetJS**: write dates as serials (no `cellDates` on write), `bookSST: true`; ODS output is repackaged so `mimetype` is first and stored (`conformOdf`).
 - **mammoth** wants `{ buffer }` in Node and `{ arrayBuffer }` in browsers.
-- **libarchive-wasm** loses non-ASCII file names (C locale); archive edges are unpublished until fixed. It can trap on non-archive input — signatures are checked first.
+- **libarchive-wasm** loses non-ASCII file names (C locale), so ZIP/TAR use FileLynx's own readers and libarchive is only used for 7Z/RAR (with a warning). It can trap on non-archive input — signatures are checked first.
+- **CSS minifier keeps only the last of a prefixed/unprefixed pair**: write `-webkit-backdrop-filter` first and `backdrop-filter` last, or Chrome loses the glass in production only. `check-web-dist.mjs` fails the build if it happens again.
+- **`pnpm licenses` is a built-in pnpm command**; the notices generator is `pnpm run licenses`.
+- **Base reset caps `canvas` at `max-width: 100%`**: full-bleed canvases need `max-width: none`.
+- **The built-in browser pane, when hidden, renders WebGL in software** and throttles frames: judge the hero scene in a real browser, not from pane screenshots.
+- **Tools without conversion edges** (GIF Studio, text tools) have `edgeIds: []`; they are published only with e2e coverage in `e2e/tools.spec.ts`.
 - **Timezones**: the dev machine is UTC+2; generate spreadsheet dates with local constructors (SheetJS uses local time).
 - **Windows**: use PowerShell for pnpm (`$env:Path = "$env:APPDATA\npm;$env:Path"`). Git Bash's `tar` is GNU; use `C:\Windows\System32\tar.exe` (bsdtar) for 7z/RAR.
 

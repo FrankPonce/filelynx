@@ -1,30 +1,32 @@
 # Implementation status
 
-Last updated: 2026-12-06. Legend: ✅ done and verified · 🟡 partial · ⛔ blocked · ⏳ planned (not started).
+Last updated: 2026-12-07. Legend: ✅ done and verified · 🟡 partial · ⛔ blocked · ⏳ planned (not started).
 Test numbers are from real runs on the development machine (Windows 11, Node 22.23.5, Chromium via Playwright 1.65.2).
 
 ## Verification snapshot
 
 | Check | Result |
 | --- | --- |
-| Unit tests (`pnpm test`) | **185 passed** |
-| End-to-end (`pnpm test:e2e`, production build) | **115 / 115 passed** — every published single-file conversion through the real UI, download checked by an independent decoder. Also run against the **live deployment** (work.filelynx.app, real CSP) — see Deployment |
+| Unit tests (`pnpm test`) | **221 passed** (13 files), including GIF engine output checked with libvips and text/fancy-text tables |
+| End-to-end (`pnpm test:e2e`, production build) | **122 / 122 passed** — every published single-file conversion (115) plus GIF Studio, text tools and PDF drag-reorder (7), downloads checked independently (sharp/libvips, pdf-lib, fflate). Also **122 / 122 against the live deployment** (work.filelynx.app, real CSP) |
 | Type check (`pnpm -r typecheck`, `astro check`) | 0 errors |
-| Public site build + dist audit (`check:dist`) | 101 pages (79 conversion guides), OK (no inline script/style, no third-party requests, CSP present) |
+| Public site build + dist audit (`check:dist`) | 110 pages (79 conversion guides, 21 tool pages incl. landing pages under /tools/), OK (no inline script/style, no third-party requests, CSP present, unprefixed `backdrop-filter` survives minification) |
 | Release audit (`check:release`) | ❌ fails by design: founder placeholders on privacy, terms, contact, accessibility pages |
 | Lint (`pnpm lint`, typescript-eslint) | Clean |
-| CI | `.github/workflows/ci.yml`: install, fixtures, typecheck, lint, unit, build, dist audit, matrix freshness, e2e (not yet run on GitHub — no remote configured) |
+| CI | `.github/workflows/ci.yml`: install, fixtures, typecheck, lint, unit, build, dist audit, matrix freshness, e2e — repository: github.com/FrankPonce/filelynx (public, PolyForm Noncommercial 1.0.0) |
 
 ## Product surface
 
 | Area | Status | Notes |
 | --- | --- | --- |
-| Public site (filelynx.app) | ✅ | Astro static site: home, tools, 79 conversion landing pages (hand-written, one per published route with a slug), 10 tool pages, formats, pricing, desktop, about, privacy/terms/contact/accessibility (drafts), licences, 404, sitemap, robots, llms.txt |
+| Public site (filelynx.app) | ✅ | Astro static site: home (three.js hero: a tunnel of monochrome file cards with depth of field, bloom and scroll/pointer parallax; lazy, paused off-screen, still frame for reduced motion, skipped on Save-Data/no WebGL), tools (grouped by engine family), 79 conversion landing pages (hand-written, one per published route with a slug), 20 tool pages, formats, pricing, desktop, about, privacy/terms/contact/accessibility (drafts), licences, 404, sitemap, robots, llms.txt |
 | Visual identity | ✅ | White on black, no accent, square, uppercase Figtree headings, traced logo, lynx loader, acrylic glass, scroll reveals |
-| Workspace (work.filelynx.app) | ✅ | Drop/paste/pick files, real-format detection, target picker with multi-step routes, options panel, batch queue, ZIP download, "use as input" chaining |
-| PDF tools | ✅ | Merge, split, organise (rotate/reorder/extract/delete), images → PDF |
+| Workspace (work.filelynx.app) | ✅ | Static boot skeleton until the app loads, skeletons for lazy tool views (the lynx loader only for running jobs); drop/paste/pick files, real-format detection, target picker with multi-step routes, options panel, batch queue, ZIP download, "use as input" chaining |
+| PDF tools | ✅ | Merge, split, organise (drag to reorder or Earlier/Later buttons, rotate, extract, delete; reorder is the tested `pdf.extract` edge with a permutation), images → PDF |
 | QR tools | ✅ | Generator (URL/text/Wi-Fi/vCard/email/SMS/phone, PNG/SVG, scan check) and reader |
-| Command palette (Ctrl+K) | ✅ | Understands "png to webp", "word to markdown", "url to qr", "compress png", "scan qr"; aliases, one-typo tolerance, every registry conversion and multi-step route; no LLM |
+| GIF Studio | ✅ | Images → GIF, video → GIF (browser decoder, exact-timestamp seeking, clips ≤ 60 s), GIF editor (trim, crop presets/custom, resize, caption, speed 0.25–4× or fixed delay, reverse, boomerang, loop count, colours, frame skip, frame differencing), GIF → PNG frames ZIP, sprite sheet → GIF. Session worker holds frames; cancellable; tab-title progress; leave-page warning. gifuct-js (MIT) decode, gifenc (MIT) encode |
+| Text tools | ✅ | Word counter, character counter (graphemes, UTF-8 bytes, sentences, paragraphs, reading/speaking time, SMS segments GSM-7/UCS-2, platform limits, top words; draft kept in sessionStorage), fancy text generator (20 Unicode styles incl. the out-of-block letters) |
+| Command palette (Ctrl+K) | ✅ | Understands "png to webp", "word to markdown", "url to qr", "compress png", "scan qr", "mp4 to gif", "reverse a gif", "word count", "instagram font"; aliases, one-typo tolerance, every registry conversion and multi-step route; no LLM |
 | Light theme | ✅ | Opt-in via toggle; black on white |
 | Accessibility | 🟡 | Keyboard, focus, reduced motion, labels; no automated axe run yet |
 
@@ -45,14 +47,14 @@ Test numbers are from real runs on the development machine (Windows 11, Node 22.
 | Audio / video | ⏳ | — | Planned: Mediabunny (MPL-2.0) + WebCodecs |
 | QR decode | ✅ | image → text | jsQR (Apache-2.0) |
 
-Full list: [CONVERSION_MATRIX.md](CONVERSION_MATRIX.md) (120 published, 17 unpublished).
+Full list: [CONVERSION_MATRIX.md](CONVERSION_MATRIX.md) (122 published, 15 unpublished).
 
 ## Partially done
 
 - **Landing pages** ✅ — every published route with an SEO slug has hand-written copy (79 pages). Next: Search Console / Bing submission, structured data review, internal linking from the formats page.
-- **Home "What it does"** 🟡 — shows Images, PDF, Data, QR; will grow into Convert / Edit / View / Scan / Record / Transfer / Protect / Create / Automate as those exist.
+- **Home "What it does"** 🟡 — shows Images, GIF Studio, PDF, Documents, Spreadsheets, Data, Fonts, Archives, Text, QR; the target structure is the ten categories in ROADMAP.md.
 - **Workspace screenshots** 🟡 — regenerate with `pnpm shots` after visual changes (needs the workspace dev server).
-- **Licences file** 🟡 — `pnpm licenses` must be re-run for the new dependencies (fonteditor-core has no `license` field in package.json; its LICENSE file is MIT).
+- **Licences file** ✅ — regenerated with `pnpm run licenses` (note: plain `pnpm licenses` runs pnpm's built-in command). Five packages ship no licence file; their package.json declares MIT/BSD.
 
 ## Blocked (needs a decision or a fix)
 

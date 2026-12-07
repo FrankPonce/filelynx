@@ -1,4 +1,5 @@
 import type { ToolCopy } from './types.js';
+import { MORE_TOOL_COPY } from './tools-more.js';
 
 /** Copy for tool landing pages, keyed by tool id from packages/core/src/tools.ts. */
 export const TOOL_COPY: Record<string, ToolCopy> = {
@@ -79,12 +80,15 @@ export const TOOL_COPY: Record<string, ToolCopy> = {
   },
   'pdf-organize': {
     toolId: 'pdf-organize',
-    heading: 'Rotate, extract or delete PDF pages',
-    description: 'Rotate pages, delete the ones you do not need or keep only a selection, with page previews and undo. Your original PDF is never modified.',
+    heading: 'Reorder, rotate, extract or delete PDF pages',
+    description: 'Drag PDF pages into a new order, rotate them, delete the ones you do not need or keep only a selection, with page previews and undo. Your original PDF is never modified.',
     intent: 'For fixing sideways scans, removing blank pages or pulling out the pages you need.',
-    steps: ['Open the tool and add a PDF.', 'Click pages to select them (Shift-click selects a range).', 'Rotate, delete or keep the selection, then download the edited PDF.'],
+    steps: ['Open the tool and add a PDF.', 'Drag pages to reorder them, or click pages to select them (Shift-click selects a range).', 'Apply the new order, rotate, delete or keep the selection, then download the edited PDF.'],
     notes: ['Every change is applied to a new copy, with undo.', 'Rotation changes the page’s rotation setting; the content itself is not re-rendered.'],
-    faq: [{ q: 'Can I reorder pages?', a: 'Not in this tool yet. Split the PDF and merge the parts in the order you want.' }],
+    faq: [
+      { q: 'Can I reorder pages?', a: 'Yes. Drag a page to its new position (drag one of several selected pages to move them together), or use Earlier and Later with the keyboard. Then choose Apply order.' },
+      { q: 'Does reordering change the pages themselves?', a: 'No. Pages are copied into a new document in the new order without being re-rendered, so text, vectors and images stay exactly as they were.' },
+    ],
     related: ['pdf-merge', 'pdf-split', 'pdf-to-png'],
   },
   'qr-generator': {
@@ -143,4 +147,5 @@ export const TOOL_COPY: Record<string, ToolCopy> = {
     faq: [{ q: 'Can I paste JSON instead of uploading a file?', a: 'Not yet; the formatter works on files. Pasting text is planned.' }],
     related: ['json-to-yaml', 'json-to-csv', 'yaml-to-json'],
   },
+  ...MORE_TOOL_COPY,
 };

@@ -10,10 +10,17 @@
     <meta name="description" content="Private, local file conversion workspace. Files are processed in your browser." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script src="/theme-init.js"></script>
+    <link rel="stylesheet" href="/boot.css" />
   </head>
   <body>
     <noscript>The FileLynx workspace needs JavaScript to process files locally in your browser.</noscript>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot" aria-busy="true" aria-label="Loading the FileLynx workspace">
+        <div class="boot__top"><i class="boot__logo"></i><i class="boot__search"></i></div>
+        <div class="boot__rail"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="boot__main"><i class="boot__lede"></i><i class="boot__title"></i><i class="boot__lede"></i><i class="boot__drop"></i></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
