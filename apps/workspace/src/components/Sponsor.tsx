@@ -53,7 +53,7 @@ const pick = HOUSE[Math.floor(Math.random() * HOUSE.length)]!;
 const adFree = false;
 
 /**
- * A Perch Ads space: 200×150 in the sidebar, a wide banner at the foot of Home. Perch's script
+ * A Perch Ads space: 235×120 across the full sidebar, a 728×60 sticky bar at the foot of Home. Perch's script
  * builds the ad next to its own <script> tag, so the tag is created here with createElement
  * (React would not run it).
  */
