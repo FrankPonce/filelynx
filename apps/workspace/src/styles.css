@@ -3253,6 +3253,81 @@ input[type='range'].clipplayer__volume {
   width: 13px;
   height: 13px;
 }
+/* Perch Ads space in the sidebar: no card, the ad runs the full width of the sidebar (235px),
+   a small label above and Perch's credit line tight underneath. Height is reserved so the tool
+   list does not jump when the ad arrives. */
+.sponsor__perch {
+  display: flex;
+  justify-content: center;
+  min-height: 138px;
+}
+.sponsor--perch {
+  gap: 3px;
+  margin: 0;
+  padding: 6px 0 4px;
+  border: 0;
+  border-top: var(--border-w) solid var(--border);
+  background: none;
+}
+.sponsor--perch .sponsor__label {
+  padding-inline: var(--s-3);
+  font-size: 8px;
+  letter-spacing: 0.14em;
+}
+.sponsor--perch .sponsor__perch > div > div:last-child {
+  margin-top: 2px !important;
+  padding-right: 6px;
+}
+/* Perch banner at the foot of Home: centred, its own width (728px on desktop), never wider than the page. */
+/* Sticky: docks to the foot of the window as a glass bar while Home scrolls, then settles under
+   the categories at the end, so it is always in view on Home without ever covering content. */
+.sponsor--perch-home {
+  position: sticky;
+  bottom: var(--s-3);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 4px;
+  overflow-x: auto;
+  border: var(--border-w) solid var(--glass-edge);
+  border-radius: 0;
+  background: var(--grain), var(--glass-sheen), var(--glass-tint-strong);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 -12px 40px rgb(0 0 0 / 0.35);
+}
+/* Compact: the label runs up the left side; on wide screens Perch's "Ads by" credit sits to the
+   right of the ad (bottom-aligned), so the bar is only as tall as the ad plus an even margin. */
+.sponsor--perch-home .sponsor__label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 8px;
+  letter-spacing: 0.14em;
+}
+.sponsor--perch-home .sponsor__perch {
+  min-height: 80px;
+  align-items: center;
+}
+@media (min-width: 1000px) {
+  .sponsor--perch-home .sponsor__perch {
+    min-height: 60px;
+  }
+  /* Perch builds [ad box][credit line] in one container; lay them side by side. */
+  .sponsor--perch-home .sponsor__perch > div {
+    display: inline-flex !important;
+    align-items: flex-end;
+    gap: 10px;
+    width: auto !important;
+  }
+  .sponsor--perch-home .sponsor__perch > div > div:last-child {
+    margin-top: 0 !important;
+  }
+}
 /* AdSense unit in the sidebar: a fixed box so nothing shifts when the ad arrives. */
 .sponsor__ad {
   display: block;
@@ -3313,8 +3388,10 @@ input[type='range'].clipplayer__volume {
   color: var(--muted) !important;
 }
 
-/* Never squeeze the tool list: hide the sidebar card on short or narrow screens. */
-@media (max-height: 760px), (max-width: 960px) {
+/* The card always shows (the ad is paid for); the tool list above it scrolls in what is left.
+   Only a window too short to use the list at all (under 480px, e.g. a zoomed phone in landscape)
+   drops it. On narrow screens the sidebar is a full-height drawer. */
+@media (max-height: 480px) {
   .sponsor--sidebar {
     display: none;
   }
@@ -3470,6 +3547,7 @@ input[type='range'].clipplayer__volume {
   background: var(--surface);
   color: var(--text);
   text-align: left;
+  text-decoration: none; /* links since the category pages; never underlined */
   font: inherit;
   cursor: pointer;
   transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);

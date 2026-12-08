@@ -1,5 +1,9 @@
 {
-  "$comment": "Ads on filelynx.app and in the workspace sidebar. Keep provider \"off\" until AdSense approves the site AND the European consent message is published (AdSense > Privacy & messaging). Then set provider to \"adsense\", paste the ad unit ids into slots, rebuild and deploy. See docs/ADS.md.",
+  "$comment": "Ads. \"perchads\": Perch Ads spaces (cookie-free, no consent needed), live when an id is set. \"provider\": Google AdSense on the public site and workspace; keep \"off\" until AdSense approves the site AND the European consent message is published, then set \"adsense\" and fill \"slots\". A Perch space takes precedence over AdSense in the same slot. See docs/ADS.md.",
+  "perchads": {
+    "workspaceSidebar": "7mh89cj87k",
+    "workspaceHome": "2erjykfuv5"
+  },
   "provider": "off",
   "client": "ca-pub-6209562676644579",
   "slots": {

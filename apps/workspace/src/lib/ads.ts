@@ -1,9 +1,10 @@
 /**
- * Google AdSense in the workspace: only the sidebar slot, only when switched on in
- * ads.config.json (the build then adds Google's script and widens the CSP for it). Ads never
- * see file contents: files are read and converted in this tab and nothing uploads them.
+ * Ads in the workspace: the sidebar slot only. A Perch Ads space (cookie-free) when one is set in
+ * ads.config.json, otherwise Google AdSense once switched on; the build widens the CSP for
+ * exactly that service. Ads never see file contents: files are read and converted in this tab
+ * and nothing uploads them.
  */
-declare const __ADS__: { on: boolean; client: string; sidebarSlot: string };
+declare const __ADS__: { on: boolean; client: string; sidebarSlot: string; perchSidebar: string; perchHome: string };
 
 export const ADS = __ADS__;
 

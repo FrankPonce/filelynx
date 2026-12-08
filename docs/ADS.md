@@ -1,4 +1,17 @@
-# Ads (Google AdSense)
+# Ads
+
+## Perch Ads (live)
+
+The workspace sidebar shows a Perch Ads space (200×150): `perchads.workspaceSidebar` in
+[`ads.config.json`](../ads.config.json). Perch's embed sets no cookies and does not track, so no
+consent message is needed. The workspace build allows exactly `www.perchads.com` (script and API)
+and `*.perchads.com` (ad images) in its CSP. Remove the id to turn it off. `perchads.workspaceHome` takes a second space (a 728×90 banner) for the foot of Home; empty, Home keeps its house promotion. A Perch space takes the
+sidebar even when AdSense is on.
+
+Perch spaces can *auto-accept* ads (an advertiser's ad goes live within minutes, unreviewed). Turn on
+manual review in the Perch dashboard to approve each ad before it shows.
+
+# Google AdSense
 
 Ads run on **filelynx.app** (an inline slot on guide pages) and in the **workspace sidebar**.
 Everything is built but **off** until AdSense approves the site. One file controls it:

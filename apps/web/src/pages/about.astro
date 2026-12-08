@@ -1,13 +1,13 @@
 ---
 import Prose from '../layouts/Prose.astro';
-import { AD_PROVIDER, OPERATOR } from '../lib/site';
+import { OPERATOR, WORKSPACE_ADS } from '../lib/site';
 ---
 
 <Prose title="About FileLynx" crumb="About" description="FileLynx is a Gravital Technologies product: file conversion that runs on your device, offers only tested conversions and explains what each one changes.">
   <p>FileLynx is a file converter built on a simple idea: most conversions do not need a server, so your files should not have to travel to one.</p>
   <h2>Principles</h2>
   <ul>
-    <li><strong>Local first.</strong> Every tool available today runs in your browser. {AD_PROVIDER === 'adsense' ? 'Files are opened only in a separate workspace site, which has no code that uploads them.' : 'The workspace that touches your files is a separate site with no third-party code.'}</li>
+    <li><strong>Local first.</strong> Every tool available today runs in your browser. {WORKSPACE_ADS ? 'Files are opened only in a separate workspace site, which has no code that uploads them.' : 'The workspace that touches your files is a separate site with no third-party code.'}</li>
     <li><strong>Only what works.</strong> A conversion is offered only after it passes automated tests with real sample files, and every result is checked before you can download it. FileLynx never renames a file and calls it converted.</li>
     <li><strong>Say what changes.</strong> Each conversion lists what carries over and what is lost — transparency, metadata, pages, precision — before you start.</li>
     <li><strong>No dark patterns.</strong> No fake download buttons, no forced accounts, no watermarks.</li>

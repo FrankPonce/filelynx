@@ -7,7 +7,7 @@ import Pillars from '../components/Pillars.astro';
 import Stats from '../components/Stats.astro';
 import { HOME_FAQ } from '@filelynx/content';
 import { siteStats } from '../lib/stats';
-import { AD_PROVIDER, WORKSPACE_ORIGIN, workspaceUrl } from '../lib/site';
+import { WORKSPACE_ADS, WORKSPACE_ORIGIN, workspaceUrl } from '../lib/site';
 
 const stats = siteStats();
 const wsHost = new URL(WORKSPACE_ORIGIN).host;
@@ -82,7 +82,7 @@ const jsonLd = [
       <div class="split__body">
         <p>FileLynx does the work inside your browser tab. Nothing is sent to a server, so there is nothing to store, leak or delete afterwards.</p>
         {
-          AD_PROVIDER === 'adsense' ? (
+          WORKSPACE_ADS ? (
             <p>
               The converter runs on its own address, <strong>{wsHost}</strong>. It has no code that uploads files, and the only outside code it loads is the ad in its sidebar.
             </p>

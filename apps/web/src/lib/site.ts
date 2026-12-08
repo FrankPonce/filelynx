@@ -34,6 +34,10 @@ export const AD_PROVIDER = requested as AdProvider;
 export const ADSENSE_CLIENT = adsConfig.client;
 /** AdSense ad unit for the inline slot on guide pages (empty until created in AdSense). */
 export const ADSENSE_SITE_SLOT = adsConfig.slots.siteInline;
+/** Perch Ads space in the workspace sidebar (cookie-free; live when set). */
+export const PERCH_SIDEBAR = adsConfig.perchads?.workspaceSidebar ?? '';
+/** Does the workspace load any outside ad code? (Perch Ads, or AdSense once on.) */
+export const WORKSPACE_ADS = AD_PROVIDER === 'adsense' || !!PERCH_SIDEBAR;
 
 export function workspaceUrl(path = '/'): string {
   return `${WORKSPACE_ORIGIN}${path}`;

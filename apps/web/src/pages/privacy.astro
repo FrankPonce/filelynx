@@ -1,8 +1,10 @@
 ---
 import Prose from '../layouts/Prose.astro';
-import { AD_PROVIDER, LEGAL_UPDATED, OPERATOR, WORKSPACE_ORIGIN } from '../lib/site';
+import { AD_PROVIDER, LEGAL_UPDATED, OPERATOR, PERCH_SIDEBAR, WORKSPACE_ADS, WORKSPACE_ORIGIN } from '../lib/site';
 const ws = new URL(WORKSPACE_ORIGIN).host;
 const ads = AD_PROVIDER === 'adsense';
+const perch = !!PERCH_SIDEBAR;
+const sidebarAds = perch ? 'Perch Ads' : 'Google’s advertising service';
 ---
 
 <Prose
@@ -17,8 +19,8 @@ const ads = AD_PROVIDER === 'adsense';
   <h2>Your files</h2>
   <p>All tools currently offered run in your browser on <strong>{ws}</strong>. When you add a file, it is read into your browser’s memory and converted in a background worker on your device. File contents, file names and the results are <strong>not transmitted</strong> to FileLynx or to any third party. They are discarded when you close or reload the tab.</p>
   {
-    ads ? (
-      <p>The workspace has no code that uploads files. Its Content Security Policy allows its own application code and, for the ad in its sidebar, Google’s advertising service only. Google’s ad code runs on the page but is never given your files, their names or their contents.</p>
+    WORKSPACE_ADS ? (
+      <p>The workspace has no code that uploads files. Its Content Security Policy allows its own application code and, for the ad in its sidebar, {sidebarAds} only. The ad code runs on the page but is never given your files, their names or their contents.</p>
     ) : (
       <p>The workspace enforces this technically: its Content Security Policy allows connections only to its own origin, which serves the application code and nothing else, and it loads no advertising, analytics, tracking, remote fonts or third-party scripts.</p>
     )
@@ -30,7 +32,7 @@ const ads = AD_PROVIDER === 'adsense';
     ads ? (
       <p>The public site (filelynx.app) is a set of static pages. FileLynx itself sets no cookies and uses no analytics. The ads described below are the only outside service on either site.</p>
     ) : (
-      <p>The public site (filelynx.app) is a set of static pages. It sets no cookies and uses no analytics or advertising at present. We plan to show Google AdSense ads on the public site and in the workspace sidebar; this notice will be updated before they start, and visitors in the EEA, the UK and Switzerland will be asked for consent before any advertising cookies are used.</p>
+      <p>The public site (filelynx.app) is a set of static pages. It sets no cookies and uses no analytics or advertising at present. We plan to show Google AdSense ads on the public site; this notice will be updated before they start, and visitors in the EEA, the UK and Switzerland will be asked for consent before any advertising cookies are used.</p>
     )
   }
   <p>Your theme choice (light, dark or system) is stored in your browser’s local storage on each site and never sent anywhere.</p>
@@ -40,7 +42,7 @@ const ads = AD_PROVIDER === 'adsense';
       <>
         <h2>Advertising (Google AdSense)</h2>
         <p>
-          FileLynx is free and paid for by ads from Google AdSense, provided by Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. Ads appear in a marked slot on guide pages and in the workspace sidebar, labelled “Advertisement”.
+          FileLynx is free and paid for by ads from Google AdSense, provided by Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. Ads appear in a marked slot on guide pages{perch ? '' : ' and in the workspace sidebar'}, labelled “Advertisement”.
         </p>
         <p>
           To show an ad, Google’s ad code runs in your browser and receives technical data such as your IP address, browser and device details, the address of the page and cookie or similar identifiers. It never receives your files: they are converted in your browser tab and nothing uploads them.
@@ -51,6 +53,20 @@ const ads = AD_PROVIDER === 'adsense';
         <p>You can change or withdraw your choice at any time with “Privacy and cookie settings” in the footer of this site or in the workspace sidebar.</p>
         <p>
           Google is an independent controller for its own use of this data; see <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how Google uses information from sites that use its services</a> and <a href="https://policies.google.com/privacy" rel="noopener">Google’s privacy policy</a>. You can turn off ad personalisation in <a href="https://myadcenter.google.com/" rel="noopener">My Ad Center</a>. Google may process data outside the EU under the EU–U.S. Data Privacy Framework and standard contractual clauses.
+        </p>
+      </>
+    ) : null
+  }
+
+  {
+    perch ? (
+      <>
+        <h2>Advertising in the workspace (Perch Ads)</h2>
+        <p>
+          The workspace sidebar shows one ad slot, labelled “Advertisement”, from <a href="https://www.perchads.com/" rel="noopener">Perch Ads</a>. Its script loads from perchads.com, fetches the current ad for this slot and reports how many times the slot was on screen, as counts only. It sets no cookies, stores nothing on your device and does not track or profile visitors, so it needs no consent.
+        </p>
+        <p>
+          Like any web request, loading the ad gives Perch Ads’ servers your IP address and browser details. Perch Ads never receives your files. The legal basis is our legitimate interest in funding a free service with a simple ad (Article 6(1)(f) GDPR). See the <a href="https://www.perchads.com/privacy" rel="noopener">Perch Ads privacy policy</a>.
         </p>
       </>
     ) : null
