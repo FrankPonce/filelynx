@@ -1,11 +1,11 @@
 ---
 /**
- * Ad placement abstraction for public pages only (never the workspace).
+ * Ad placement on public pages (ads.config.json, see lib/site.ts).
  * - off (default): renders nothing — no reserved space, no requests.
  * - house: a labelled FileLynx promotion with fixed dimensions (no layout shift).
- * Third-party networks are rejected at build time in lib/site.ts until approved.
+ * - adsense: a labelled Google AdSense unit, once its ad unit id is set; site.js fills it.
  */
-import { AD_PROVIDER } from '../lib/site';
+import { ADSENSE_CLIENT, ADSENSE_SITE_SLOT, AD_PROVIDER } from '../lib/site';
 
 interface Props {
   placement: 'inline' | 'sidebar';
@@ -23,6 +23,11 @@ const { placement, house = { title: 'QR code generator', text: 'Static QR codes 
         <span class="adslot__title">{house.title}</span>
         <span class="adslot__text">{house.text}</span>
       </a>
+    </aside>
+  ) : AD_PROVIDER === 'adsense' && ADSENSE_SITE_SLOT ? (
+    <aside class={`adslot adslot--${placement} adslot--ad`} aria-label="Advertisement">
+      <p class="adslot__label">Advertisement</p>
+      <ins class="adsbygoogle adslot__ad" data-ad-client={ADSENSE_CLIENT} data-ad-slot={ADSENSE_SITE_SLOT} data-ad-format="auto" data-full-width-responsive="true" />
     </aside>
   ) : null
 }

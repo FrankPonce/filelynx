@@ -1,12 +1,44 @@
-import { defineConfig } from 'vite';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { adsConfig, widenHeaders } from '../../scripts/ads.mjs';
+
+const ads = adsConfig();
+const adsOn = ads.provider === 'adsense';
 
 /**
- * The workspace is the private processing origin (work.filelynx.app).
- * No third-party scripts, fonts, analytics or ads are ever bundled here.
+ * Google AdSense, only when switched on in ads.config.json: adds Google's script and the
+ * ownership tag to index.html and widens dist/_headers for Google's domains. Off, the
+ * workspace keeps its strict same-origin policy and loads nothing from anyone else.
+ */
+function adsPlugin(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'filelynx-ads',
+    configResolved(c) {
+      outDir = resolve(c.root, c.build.outDir);
+    },
+    transformIndexHtml(html) {
+      if (!adsOn) return html;
+      return html.replace(
+        '<meta name="referrer" content="no-referrer" />',
+        `<meta name="referrer" content="strict-origin-when-cross-origin" />\n    <meta name="google-adsense-account" content="${ads.client}" />\n    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ads.client}" crossorigin="anonymous"></script>`,
+      );
+    },
+    closeBundle() {
+      const file = join(outDir, '_headers');
+      if (adsOn && existsSync(file)) writeFileSync(file, widenHeaders(readFileSync(file, 'utf8')));
+    },
+  };
+}
+
+/**
+ * The workspace is the private processing origin (work.filelynx.app). Bundled code is
+ * first-party only; the one outside script it may load is Google AdSense (see adsPlugin).
  */
 export default defineConfig(({ mode }) => ({
-  plugins: [react()],
+  plugins: [react(), adsPlugin()],
   build: {
     target: 'es2022',
     sourcemap: true,
@@ -19,6 +51,7 @@ export default defineConfig(({ mode }) => ({
     exclude: ['@jsquash/avif', '@jsquash/webp', '@filelynx/engines-browser'],
   },
   define: {
+    __ADS__: JSON.stringify({ on: adsOn, client: ads.client, sidebarSlot: ads.slots.workspaceSidebar ?? '' }),
     // Production builds link back to the live site; dev links to the local Astro server.
     __PUBLIC_SITE_ORIGIN__: JSON.stringify(process.env.PUBLIC_SITE_ORIGIN ?? (mode === 'production' ? 'https://filelynx.app' : 'http://localhost:4321')),
   },

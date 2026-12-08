@@ -389,8 +389,9 @@ test('video to GIF: our player, drag the playhead to peek, exact times', async (
   await page.mouse.down();
   await page.mouse.move(bar.x + bar.width * 0.75, bar.y + bar.height / 2, { steps: 5 });
   await page.mouse.up();
-  expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
-  expect(await video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(1.3);
+  // The player settles on the next frame or two after the drop; wait for it rather than racing it.
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(1.3);
   await expect(page.locator('.trim__labels')).toContainText('2.0 s clip');
   // Exact times.
   await page.getByTestId('exact-times').locator('summary').click();

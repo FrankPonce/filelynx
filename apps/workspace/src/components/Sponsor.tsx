@@ -1,9 +1,12 @@
+import { useEffect, useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import { ADS, fillAd } from '../lib/ads';
 
 /**
  * Sponsorship slots in the workspace: a small card pinned to the bottom of the sidebar and a
- * horizontal card on Home. First-party only: content is text plus a link, rendered by
- * FileLynx; no advertiser script ever runs in the workspace (its CSP forbids it anyway).
+ * horizontal card on Home. House promotions are text plus a link, rendered by FileLynx.
+ * With ads switched on (ads.config.json), the sidebar slot shows a Google AdSense unit
+ * instead; Home always keeps a house promotion.
  *
  * Each slot is configured at build time: VITE_SPONSOR_SIDEBAR / VITE_SPONSOR_HOME =
  * "house" (FileLynx's own promotions, the default) or "off". Third-party sponsors would be
@@ -49,8 +52,21 @@ const pick = HOUSE[Math.floor(Math.random() * HOUSE.length)]!;
 /** Paid customers would see no sponsorship. There are no accounts yet, so this is always false. */
 const adFree = false;
 
+/** A Google AdSense unit (sidebar only), clearly labelled. */
+function AdUnit({ slot }: { slot: string }) {
+  const ref = useRef<HTMLModElement>(null);
+  useEffect(() => fillAd(ref.current), []);
+  return (
+    <aside className="sponsor sponsor--sidebar sponsor--ad" aria-label="Advertisement">
+      <p className="sponsor__label">Advertisement</p>
+      <ins ref={ref} className="adsbygoogle sponsor__ad" data-ad-client={ADS.client} data-ad-slot={slot} data-ad-format="rectangle" data-full-width-responsive="false" />
+    </aside>
+  );
+}
+
 export function Sponsor({ placement }: { placement: SponsorPlacement }) {
   if (adFree || MODE[placement] === 'off') return null;
+  if (placement === 'sidebar' && ADS.on && ADS.sidebarSlot) return <AdUnit slot={ADS.sidebarSlot} />;
   const p = placement === 'home' ? HOUSE.find((h) => h !== pick) ?? pick : pick;
   return (
     <aside className={`sponsor sponsor--${placement}`} aria-label={p.label}>

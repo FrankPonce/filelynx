@@ -1,0 +1,9 @@
+{
+  "$comment": "Ads on filelynx.app and in the workspace sidebar. Keep provider \"off\" until AdSense approves the site AND the European consent message is published (AdSense > Privacy & messaging). Then set provider to \"adsense\", paste the ad unit ids into slots, rebuild and deploy. See docs/ADS.md.",
+  "provider": "off",
+  "client": "ca-pub-6209562676644579",
+  "slots": {
+    "workspaceSidebar": "",
+    "siteInline": ""
+  }
+}

@@ -30,7 +30,8 @@ for (const file of html) {
     const srcAttr = /\ssrc=["']([^"']+)/i.exec(attrs)?.[1];
     if (isData) continue;
     if (!srcAttr) fail(file, 'inline <script> (blocked by script-src \'self\')');
-    else if (/^(https?:)?\/\//i.test(srcAttr)) fail(file, `third-party script ${srcAttr}`);
+    // The one allowed outside script: Google AdSense, which also serves Google's consent message.
+    else if (/^(https?:)?\/\//i.test(srcAttr) && !srcAttr.startsWith('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-')) fail(file, `third-party script ${srcAttr}`);
   }
   if (/<style[\s>]/i.test(src)) fail(file, 'inline <style> (blocked by style-src \'self\')');
   if (/\sstyle=["']/i.test(src)) fail(file, 'style="" attribute (blocked by style-src \'self\')');

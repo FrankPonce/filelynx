@@ -1,4 +1,5 @@
 import type { ConversionEdge } from '@filelynx/core';
+import adsConfig from '../../../../ads.config.json';
 
 export const SITE_NAME = 'FileLynx';
 
@@ -11,19 +12,28 @@ export const OPERATOR = {
   site: 'https://frankponce.dev/',
 } as const;
 /** Publication date of the current privacy notice and terms. Change it with any material edit. */
-export const LEGAL_UPDATED = '7 December 2026';
+export const LEGAL_UPDATED = '8 December 2026';
 // `astro dev` points at the local workspace dev server; builds default to production.
 const DEFAULT_WORKSPACE = import.meta.env.DEV ? 'http://localhost:5173' : 'https://work.filelynx.app';
 export const WORKSPACE_ORIGIN = (import.meta.env.PUBLIC_WORKSPACE_ORIGIN ?? DEFAULT_WORKSPACE).replace(/\/$/, '');
 
-export type AdProvider = 'off' | 'house';
-const requested = (import.meta.env.PUBLIC_AD_PROVIDER ?? 'off').toLowerCase();
-if (!['off', 'house'].includes(requested)) {
-  // Third-party ad networks (AdSense, Adsterra…) are deliberately not implemented: they need
-  // founder approval, account review, a certified CMP and a CSP change. Fail the build loudly.
-  throw new Error(`PUBLIC_AD_PROVIDER="${requested}" is not implemented. Allowed: off, house. See docs/DECISIONS.md.`);
+/**
+ * Advertising: the public site's inline slot and, in the workspace build, the sidebar slot.
+ * Set in ads.config.json at the repo root (shared with the workspace build).
+ * "adsense" turns on, together: Google's AdSense script, Google's certified consent message
+ * for EEA/UK/Swiss visitors (published in AdSense → Privacy & messaging), the "Privacy and
+ * cookie settings" link and the advertising section of the privacy notice. Keep it "off"
+ * until AdSense has approved the site and the consent message is published.
+ */
+export type AdProvider = 'off' | 'house' | 'adsense';
+const requested = (import.meta.env.PUBLIC_AD_PROVIDER ?? adsConfig.provider ?? 'off').toLowerCase();
+if (!['off', 'house', 'adsense'].includes(requested)) {
+  throw new Error(`PUBLIC_AD_PROVIDER="${requested}" is not implemented. Allowed: off, house, adsense. See docs/DECISIONS.md.`);
 }
 export const AD_PROVIDER = requested as AdProvider;
+export const ADSENSE_CLIENT = adsConfig.client;
+/** AdSense ad unit for the inline slot on guide pages (empty until created in AdSense). */
+export const ADSENSE_SITE_SLOT = adsConfig.slots.siteInline;
 
 export function workspaceUrl(path = '/'): string {
   return `${WORKSPACE_ORIGIN}${path}`;

@@ -132,7 +132,7 @@ export function resolveLink(ref: string): { title: string; href: string; route?:
 }
 
 export const HOME_FAQ: Faq[] = [
-  { q: 'Are my files uploaded?', a: 'No. Every tool on FileLynx today runs in your browser, in a separate workspace at work.filelynx.app that has no ads, analytics or third-party scripts. Files are read into memory, converted and discarded when you close the tab.' },
+  { q: 'Are my files uploaded?', a: 'No. Every tool on FileLynx today runs in your browser, in a separate workspace at work.filelynx.app. Files are read into memory, converted on your device and discarded when you close the tab; nothing uploads them.' },
   { q: 'Is FileLynx free?', a: 'Yes. All current tools are free with no account and no watermark. Paid features would be optional cloud tools that cannot run in a browser; none exist yet.' },
   { q: 'Why does FileLynx only offer some conversions for my file?', a: 'FileLynx reads the real format from the file’s contents and only offers conversions that have passed automated tests with real sample files. It does not rename files or pretend a conversion worked.' },
   { q: 'What are the size limits?', a: 'On desktop, images up to 25 MB and 40 megapixels, PDFs up to 50 MB and 200 pages, and data files up to 25 MB. Phones have lower limits because they have less memory.' },

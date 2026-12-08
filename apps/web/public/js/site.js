@@ -1,4 +1,4 @@
-// FileLynx public site: theme toggle, mobile menu, route picker. No tracking, no network.
+// FileLynx public site: theme toggle, mobile menu, route picker, privacy settings. Sends nothing itself.
 (function () {
   'use strict';
   var KEY = 'filelynx.theme';
@@ -225,7 +225,33 @@
     els.forEach(function (el) { io.observe(el); });
   }
 
+  // "Privacy and cookie settings": reopens Google's consent message (served with AdSense).
+  function initPrivacySettings() {
+    var btns = document.querySelectorAll('[data-privacy-settings]');
+    Array.prototype.forEach.call(btns, function (b) {
+      b.addEventListener('click', function () {
+        var fc = (window.googlefc = window.googlefc || {});
+        fc.callbackQueue = fc.callbackQueue || [];
+        fc.callbackQueue.push(function () {
+          if (typeof window.googlefc.showRevocationMessage === 'function') window.googlefc.showRevocationMessage();
+        });
+      });
+    });
+  }
+
+  // Fill AdSense units (only present when ads are switched on).
+  function initAds() {
+    var units = document.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])');
+    Array.prototype.forEach.call(units, function () {
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (e) {}
+    });
+  }
+
   initTheme();
+  initPrivacySettings();
+  initAds();
   initMenu();
   initPicker();
   initReveal();

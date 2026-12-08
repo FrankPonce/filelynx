@@ -6,7 +6,7 @@ import '@filelynx/ui/base.css';
 import '../styles/site.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { SITE_NAME } from '../lib/site';
+import { ADSENSE_CLIENT, AD_PROVIDER, SITE_NAME } from '../lib/site';
 
 interface Props {
   title: string;
@@ -40,6 +40,9 @@ const markdownUrl = !noindex && canonicalUrl.endsWith("/") ? `${new URL(canonica
     <link rel="ai-catalog" type="application/json" href="/.well-known/ai-catalog.json" />
     <link rel="describedby" type="application/json" href="/capabilities.json" />
     {noindex ? <meta name="robots" content="noindex" /> : null}
+    <!-- AdSense site ownership. The ad script (with Google's consent message) loads only when ads are switched on. -->
+    <meta name="google-adsense-account" content={ADSENSE_CLIENT} />
+    {AD_PROVIDER === 'adsense' ? <script is:inline async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`} crossorigin="anonymous" /> : null}
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />

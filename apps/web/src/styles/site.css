@@ -264,6 +264,64 @@ h3 {
 .site-footer__cols a:hover {
   color: var(--text);
 }
+.site-footer__linkbtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.site-footer__linkbtn:hover {
+  color: var(--text);
+}
+
+/* Google's consent message (AdSense, EEA/UK/CH visitors), dressed as FileLynx acrylic: the
+   same glass as the header, Figtree, two equal outlined buttons. Google renders it in the
+   page under .fc-consent-root; wording and choices stay exactly as Google serves them. */
+.fc-consent-root .fc-dialog-overlay {
+  background: rgb(0 0 0 / 0.35) !important;
+}
+.fc-consent-root .fc-dialog {
+  border: var(--border-w) solid var(--glass-edge) !important;
+  border-radius: 14px !important;
+  background: var(--grain), var(--glass-sheen), var(--glass-tint-strong) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4) !important;
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 24px 60px rgb(0 0 0 / 0.45) !important;
+  color: var(--text) !important;
+  font-family: var(--font-sans) !important;
+}
+.fc-consent-root .fc-dialog *,
+.fc-consent-root .fc-button-label {
+  font-family: var(--font-sans) !important;
+}
+.fc-consent-root .fc-dialog-headline,
+.fc-consent-root .fc-dialog-body,
+.fc-consent-root .fc-dialog p {
+  color: var(--text) !important;
+}
+.fc-consent-root .fc-button {
+  border: var(--border-w) solid var(--border-strong) !important;
+  border-radius: 8px !important;
+  background: var(--glass-sheen), var(--glass-tint) !important;
+  color: var(--text) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+}
+.fc-consent-root .fc-button:hover {
+  border-color: var(--text) !important;
+}
+.fc-consent-root .fc-button .fc-button-background {
+  background: transparent !important;
+}
+.fc-consent-root .fc-button-label {
+  color: var(--text) !important;
+  font-weight: 650 !important;
+}
+.fc-consent-root a {
+  color: var(--muted) !important;
+}
 .site-footer__base {
   display: flex;
   justify-content: space-between;
@@ -1313,6 +1371,10 @@ html[data-theme='light'] .hero__veil {
 
 /* ---------- ad slot (house mode only) ---------- */
 
+.adslot__ad {
+  display: block;
+  min-height: 100px;
+}
 .adslot {
   margin-top: var(--s-12);
   min-height: 112px;

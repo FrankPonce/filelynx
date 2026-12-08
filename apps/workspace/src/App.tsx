@@ -47,6 +47,7 @@ import { ThemeToggle, useTheme } from './components/ThemeToggle';
 import { mountAnnouncer } from './lib/announce';
 import { navigate, useRoute, type ViewId } from './lib/router';
 import { RuntimeContext } from './lib/runtime';
+import { ADS, openPrivacySettings } from './lib/ads';
 import { CATEGORY_FORMATS } from './lib/formatTools';
 import { registerWebMcp } from './lib/webmcp';
 import { recordRecent, useFavourites, useRecent } from './lib/prefs';
@@ -357,6 +358,11 @@ export function App() {
             <a href={__PUBLIC_SITE_ORIGIN__} className="rail__site">
               filelynx.app
             </a>
+            {ADS.on ? (
+              <button type="button" className="rail__site rail__linkbtn" onClick={openPrivacySettings}>
+                Privacy and cookie settings
+              </button>
+            ) : null}
           </div>
           </div>
           <Sponsor placement="sidebar" />

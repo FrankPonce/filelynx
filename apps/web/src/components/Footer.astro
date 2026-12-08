@@ -2,7 +2,7 @@
 import LaunchArrow from './LaunchArrow.astro';
 import Logo from './Logo.astro';
 import { toolPages } from '@filelynx/content';
-import { workspaceUrl } from '../lib/site';
+import { AD_PROVIDER, workspaceUrl } from '../lib/site';
 
 const tools = toolPages();
 const year = new Date().getUTCFullYear();
@@ -43,6 +43,15 @@ const year = new Date().getUTCFullYear();
         <p class="site-footer__h">Trust</p>
         <ul>
           <li><a href="/privacy/">Privacy</a></li>
+          {
+            AD_PROVIDER === 'adsense' ? (
+              <li>
+                <button type="button" class="site-footer__linkbtn" data-privacy-settings>
+                  Privacy and cookie settings
+                </button>
+              </li>
+            ) : null
+          }
           <li><a href="/terms/">Terms</a></li>
           <li><a href="/accessibility/">Accessibility</a></li>
           <li><a href="/developers/">Developers and AI agents</a></li>

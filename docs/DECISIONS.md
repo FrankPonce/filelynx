@@ -53,7 +53,7 @@ Newest first within each section.
 
 | Topic | Current default |
 | --- | --- |
-| Ads | `PUBLIC_AD_PROVIDER=off`; only `house` is implemented. Any network throws at build until approved (needs consent banner and CSP change). Never on the workspace. |
+| Ads | **Decided (founder, 2026-12-08): Google AdSense on the public site (inline slot on guide pages) and in the workspace sidebar.** Built but off: one switch in `ads.config.json` turns on, together, the AdSense script, Google's certified consent message (EEA/UK/CH), the “Privacy and cookie settings” links, the privacy notice's advertising section and the CSP widening for Google's domains (`scripts/ads.mjs`). Stays off until AdSense approves the site and the consent message is published. Files are still never uploaded; the workspace has no upload code. Checklist: `docs/ADS.md`. |
 | AI crawlers and agents | **Decided (founder, 2026-12-06, widened 2026-12-07): full access.** The public robots.txt allows `*` and lists the main AI crawlers explicitly; Cloudflare "Bot Preference Sync" is off so robots.txt stays as written in `robots.txt.ts`. The workspace allows crawling too but sends `noindex` (it is an app shell, not content). |
 | HEIC | Native decode only (Safari). Bundled libheif needs a legal decision (LGPL-3.0 + HEVC patents). |
 | Pricing | Free now; Pro and Desktop "not on sale". No prices invented. |
