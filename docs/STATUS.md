@@ -1,7 +1,28 @@
 # Implementation status
 
-Last updated: 2026-12-07. Legend: ✅ done and verified · 🟡 partial · ⛔ blocked · ⏳ planned (not started).
+Last updated: 2026-12-08. Legend: ✅ done and verified · 🟡 partial · ⛔ blocked · ⏳ planned (not started).
 Test numbers are from real runs on the development machine (Windows 11, Node 22.23.5, Chromium via Playwright 1.65.2).
+
+## Handoff (2026-12-08): where things stand
+
+Latest full run: 299 unit tests and 203 e2e tests passing; both apps deployed from main (`b07a5f5` and earlier).
+
+Shipped on 2026-12-08:
+- **Workspace Home** (`/`, no sidebar) with drop-anywhere suggestions, favourites, recent, a Convert anything card and the ten categories. Category pages (`/tools?c=…&f=…`) split by format; the sidebar keeps cross-format tools only.
+- **Document scanner** (`/scan`, `apps/workspace/src/lib/scan.ts`). OCR is not done yet.
+- **Word to PDF on the device** (`packages/engines-browser/src/docx-pdf/`): own DOCX reader, Word-like layout engine and TrueType embedder; fonts Carlito/Caladea/Arimo/Tinos/Cousine fetched per script subset. About 270 KB on first use. Not reproduced: floating shapes (placed inline), charts, SmartArt, columns.
+- **PDF to Markdown** (`packages/engines-browser/src/pdf-markdown.ts`), image and animated-GIF previews in Convert, GIF option for videos (hands off to GIF Studio).
+- **Ads** (`docs/ADS.md`, one config: `ads.config.json`): Perch Ads live in the workspace sidebar (235x120) and as a sticky bar on Home (728x60); cookie-free, no consent message; CSP widened only for perchads.com by `scripts/ads.mjs`. Google AdSense is built but **off** until AdSense approves filelynx.app (meta tag and ads.txt are live) and the founder publishes the EU consent message.
+- Warm off-white light theme; PNG/ICO favicons; README restyled.
+
+Next up (founder-approved direction):
+- **PPTX to PDF**, same lightweight approach as Word (render slides, e.g. pptx-svg, then PDF). No LibreOffice, no server.
+- **OCR** for scanned PDFs and the scanner (Tesseract.js with self-hosted language data).
+- Switch AdSense on after approval: the founder sends the two ad-unit ids, then follow `docs/ADS.md`.
+- Founder tasks: Search Console reindex and sitemap, DNSSEC DS at Namecheap, Perch manual ad review (spaces auto-accept now).
+- `marketing/medium/` (untracked) holds screenshots for a Medium post; the draft itself is a Claude doc, not in the repo.
+
+Gotchas: run pnpm from PowerShell with `$env:APPDATA\npm` on PATH (Git Bash's pnpm shim is broken); Git Bash heredocs eat backslashes and run backticks, so write code and Markdown through the file tools or Node; `wrangler dev` loses its assets when `vite build` empties `dist`, so restart it on a new port after a rebuild.
 
 ## Verification snapshot
 
