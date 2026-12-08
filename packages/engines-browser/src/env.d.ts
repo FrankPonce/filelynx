@@ -63,3 +63,8 @@ declare module 'opentype.js' {
 declare module 'fonteditor-core' {
   export const woff2: unknown;
 }
+
+/** Vite's import.meta.glob (used for self-hosted font files, resolved at build time). */
+interface ImportMeta {
+  glob(pattern: string | string[], options?: { query?: string; import?: string; eager?: boolean }): Record<string, unknown>;
+}

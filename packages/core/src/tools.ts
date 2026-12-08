@@ -200,6 +200,17 @@ export const TOOLS: readonly Tool[] = [
     keywords: ['pdf to text', 'extract text', 'pdf to txt'],
   },
   {
+    id: 'docx-to-pdf',
+    title: 'Word to PDF',
+    verb: 'Convert a Word document to PDF',
+    summary: 'Lay out a DOCX as a PDF on the device: fonts, tables, images, headers and page numbers.',
+    category: 'pdf',
+    publicPath: '/convert/docx-to-pdf/',
+    workspacePath: '/?from=docx&to=pdf',
+    edgeIds: ['convert.docx.pdf'],
+    keywords: ['word to pdf', 'docx to pdf', 'doc to pdf', 'convert word to pdf'],
+  },
+  {
     id: 'pdf-to-markdown',
     title: 'PDF to Markdown',
     verb: 'Convert a PDF to Markdown',

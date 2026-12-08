@@ -35,6 +35,7 @@ records the policy and the notable cases. The complete, generated list (99 packa
 | React, lucide-react | MIT / ISC | Workspace only |
 | Astro | MIT | Build-time only for the public site |
 | Figtree, Geist Mono | SIL OFL 1.1 | Self-hosted |
+| Carlito, Caladea, Arimo, Tinos, Cousine (via Fontsource) | SIL OFL 1.1 | Self-hosted; metric-compatible stand-ins for Calibri, Cambria, Arial, Times New Roman and Courier New in Word → PDF. Each script subset is fetched only when a document uses it. |
 | zod | MIT | |
 
 ## Build and test only (not shipped)

@@ -169,6 +169,7 @@ export const SheetWriteOptionsSchema = z.object({
   detectTypes: z.boolean().default(true),
 });
 export const DocxOptionsSchema = z.object({ images: z.enum(['embed', 'drop']).default('embed') });
+export const DocxPdfOptionsSchema = z.object({});
 export const MdHtmlOptionsSchema = z.object({ fullDocument: z.boolean().default(true) });
 export const HtmlMdOptionsSchema = z.object({ headingStyle: z.enum(['atx', 'setext']).default('atx') });
 export const HtmlTxtOptionsSchema = z.object({});
@@ -211,6 +212,7 @@ export const OPTION_SCHEMAS = {
   'sheet-read': SheetReadOptionsSchema,
   'sheet-write': SheetWriteOptionsSchema,
   docx: DocxOptionsSchema,
+  'docx-pdf': DocxPdfOptionsSchema,
   'md-html': MdHtmlOptionsSchema,
   'html-md': HtmlMdOptionsSchema,
   'html-txt': HtmlTxtOptionsSchema,

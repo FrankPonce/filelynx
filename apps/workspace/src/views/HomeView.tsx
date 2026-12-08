@@ -55,6 +55,8 @@ function actionsFor(files: Dropped[], canConvert: boolean): Action[] {
   } else if (only && cat(only) === 'video') {
     out.push({ label: 'Extract audio (MP3)', href: `/?from=${only}&to=mp3`, via: 'queue' }, { label: 'Compress or trim', href: `/?from=${only}&to=${only}`, via: 'queue' });
     if (files.length === 1) out.push({ label: 'Make a GIF', href: '/gif?mode=video', via: 'handoff' });
+  } else if (only === 'docx') {
+    out.push({ label: 'Word to PDF', href: '/?from=docx&to=pdf', via: 'queue' }, { label: 'To Markdown', href: '/?from=docx&to=md', via: 'queue' });
   } else if (only === 'gif' && files.length === 1) {
     out.push({ label: 'Edit the GIF', href: '/gif?mode=edit', via: 'handoff' });
   } else if (formats.every((f) => cat(f) === 'image')) {

@@ -15,7 +15,7 @@ const { GIFEncoder, quantize, applyPalette } = gifenc;
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import QRCode from 'qrcode';
 import * as XLSX from 'xlsx';
-import { Document, HeadingLevel, Packer, Paragraph, Table, TableCell, TableRow, TextRun, ExternalHyperlink } from 'docx';
+import { AlignmentType, Document, ExternalHyperlink, Footer, Header, HeadingLevel, ImageRun, LevelFormat, Packer, PageBreak, PageNumber, Paragraph, ShadingType, Table, TableCell, TableRow, TabStopType, TextRun, WidthType } from 'docx';
 import { readFile, readdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { gzipSync, zipSync, zlibSync } from 'fflate';
@@ -354,6 +354,62 @@ async function office() {
     ],
   });
   await put('office/sample.docx', await Packer.toBuffer(doc), { headings: ['Quarterly report', 'Highlights'], tableRows: 3, bold: '12%', link: 'https://example.com/report' });
+
+  // A longer report for Word → PDF: header and footer with page numbers, Calibri body,
+  // justified text across pages, numbered and nested lists, a table with a repeated header
+  // row, shading and a merged cell, a picture, a dot-leader tab, a page break, Cyrillic.
+  const logo = await sharp({ create: { width: 160, height: 80, channels: 3, background: { r: 40, g: 110, b: 200 } } }).png().toBuffer();
+  const lorem =
+    'FileLynx lays out this paragraph on the device, line by line, using the same letter widths as the Office font it replaces. The text is long enough to wrap several times, so justification, line spacing and page breaks are all exercised by the test.';
+  const cell = (text, opts = {}) => new TableCell({ children: [new Paragraph({ children: [new TextRun({ text, bold: !!opts.bold })] })], ...opts.cell });
+  const report = new Document({
+    title: 'Annual report',
+    styles: { default: { document: { run: { font: 'Calibri', size: 22 }, paragraph: { spacing: { after: 160, line: 259 } } } } },
+    numbering: {
+      config: [
+        {
+          reference: 'steps',
+          levels: [
+            { level: 0, format: LevelFormat.DECIMAL, text: '%1.', alignment: AlignmentType.START, style: { paragraph: { indent: { left: 720, hanging: 360 } } } },
+            { level: 1, format: LevelFormat.LOWER_LETTER, text: '%2)', alignment: AlignmentType.START, style: { paragraph: { indent: { left: 1440, hanging: 360 } } } },
+          ],
+        },
+      ],
+    },
+    sections: [
+      {
+        headers: { default: new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun('Annual report 2026')] })] }) },
+        footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: ['Page ', PageNumber.CURRENT, ' of ', PageNumber.TOTAL_PAGES] })] })] }) },
+        children: [
+          new Paragraph({ text: 'Annual report', heading: HeadingLevel.TITLE }),
+          new Paragraph({ children: [new ImageRun({ type: 'png', data: logo, transformation: { width: 120, height: 60 } })] }),
+          new Paragraph({ text: 'Summary', heading: HeadingLevel.HEADING_1 }),
+          ...Array.from({ length: 6 }, (_, i) => new Paragraph({ alignment: AlignmentType.JUSTIFIED, children: [new TextRun(`${i + 1}. ${lorem}`)] })),
+          new Paragraph({ text: 'Steps', heading: HeadingLevel.HEADING_1 }),
+          new Paragraph({ text: 'Collect the numbers', numbering: { reference: 'steps', level: 0 } }),
+          new Paragraph({ text: 'Check them twice', numbering: { reference: 'steps', level: 1 } }),
+          new Paragraph({ text: 'Publish the report', numbering: { reference: 'steps', level: 0 } }),
+          new Paragraph({ tabStops: [{ type: TabStopType.RIGHT, position: 9000, leader: 'dot' }], children: [new TextRun('Contents'), new TextRun('	7')] }),
+          new Paragraph({ children: [new TextRun({ text: 'E = mc' }), new TextRun({ text: '2', superScript: true }), new TextRun({ text: ' and H' }), new TextRun({ text: '2', subScript: true }), new TextRun('O. Сводка за год.')] }),
+          new Paragraph({ children: [new TextRun('Read more at '), new ExternalHyperlink({ link: 'https://filelynx.app/', children: [new TextRun({ text: 'filelynx.app', style: 'Hyperlink' })] }), new TextRun('.')] }),
+          new Table({
+            width: { size: 9000, type: WidthType.DXA },
+            columnWidths: [3000, 3000, 3000],
+            rows: [
+              new TableRow({ tableHeader: true, children: [cell('Region', { bold: true, cell: { shading: { type: ShadingType.CLEAR, fill: 'D9E2F3', color: 'auto' } } }), cell('Quarter', { bold: true }), cell('Revenue', { bold: true })] }),
+              new TableRow({ children: [cell('North', { cell: { rowSpan: 2 } }), cell('Q1'), cell('100')] }),
+              new TableRow({ children: [cell('Q2'), cell('112')] }),
+              ...Array.from({ length: 30 }, (_, i) => new TableRow({ children: [cell(`Region ${i + 2}`), cell(`Q${(i % 4) + 1}`), cell(String(90 + i))] })),
+            ],
+          }),
+          new Paragraph({ children: [new PageBreak()] }),
+          new Paragraph({ text: 'Appendix', heading: HeadingLevel.HEADING_1 }),
+          new Paragraph('The last page.'),
+        ],
+      },
+    ],
+  });
+  await put('office/report.docx', await Packer.toBuffer(report), { pagesAtLeast: 3, texts: ['Annual report', 'Page 1 of', 'Сводка', 'Appendix', 'Region 31'] });
 }
 
 async function text() {

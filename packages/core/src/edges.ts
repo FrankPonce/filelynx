@@ -23,6 +23,7 @@ export type AdapterId =
   | 'data'
   | 'sheet'
   | 'docx'
+  | 'docx-pdf'
   | 'markup'
   | 'vectorize'
   | 'font'
@@ -820,6 +821,17 @@ function documentEdges(): ConversionEdge[] {
     doc('docx', 'html', 'docx', 'worker', 'docx', ['Headings, paragraphs, bold and italic, lists, tables, links and images'], docxLost, 'office/sample.docx', 'docx-to-html'),
     doc('docx', 'md', 'docx', 'main', 'docx', ['Headings, paragraphs, bold and italic, lists, tables and links'], [...docxLost, 'Images (Markdown cannot embed them in one file)'], 'office/sample.docx', 'docx-to-markdown'),
     doc('docx', 'txt', 'docx', 'worker', 'docx', ['All text, in reading order'], ['All formatting, tables become plain lines, images'], 'office/sample.docx', 'docx-to-txt'),
+    doc(
+      'docx',
+      'pdf',
+      'docx-pdf',
+      'worker',
+      'docx-pdf',
+      ['Page size and margins, fonts (or metric-compatible equivalents), bold, italic, underline and colour, line spacing, alignment, tabs, lists, tables with borders and shading, images, headers and footers with page numbers, links; text stays selectable'],
+      ['Floating text boxes and shapes (placed in line), charts and SmartArt, multiple columns, tracked changes (shown accepted), comments', 'Footnotes are gathered at the end of the document'],
+      'office/sample.docx',
+      'docx-to-pdf',
+    ),
     doc('md', 'html', 'markup', 'worker', 'md-html', ['Headings, emphasis, lists, tables, code blocks and links (GitHub-flavoured Markdown)'], ['Nothing; raw HTML in the Markdown is kept as written'], 'text/sample.md', 'markdown-to-html'),
     doc('html', 'md', 'markup', 'main', 'html-md', ['Headings, emphasis, lists, tables, links and code'], ['Scripts, styles, forms and layout', 'Anything Markdown cannot express (colours, columns)'], 'text/sample.html', 'html-to-markdown'),
     doc('html', 'txt', 'markup', 'main', 'html-txt', ['Visible text, in reading order'], ['All markup, scripts and styles'], 'text/sample.html', 'html-to-txt'),

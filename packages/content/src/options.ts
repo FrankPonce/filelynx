@@ -49,6 +49,7 @@ export const OPTION_DOCS: Record<string, OptionDoc[]> = {
     { name: 'Sheet name', detail: 'Up to 31 characters, without \\ / ? * [ ] : (the rules Excel uses).' },
     { name: 'Store numbers and dates as values', detail: 'On by default: 12.5 becomes a number and 2024-01-15 a date. Text such as 007 always stays text.' },
   ],
+  'docx-pdf': [{ name: 'No settings needed', detail: 'Page size, margins, fonts and spacing come from the document itself. Office fonts are drawn with open fonts of the same letter widths.' }],
   docx: [{ name: 'Keep images', detail: 'For HTML: embed the document’s images inside the HTML file (on by default). Markdown never includes images.' }],
   'md-html': [{ name: 'Complete web page', detail: 'On: a full HTML document with a title and simple, readable styling. Off: only the HTML fragment, for pasting into another page.' }],
   'html-md': [{ name: 'Heading style', detail: 'ATX headings (# Title) by default.' }],

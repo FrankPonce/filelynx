@@ -22,6 +22,8 @@ export async function loadAdapter(id: AdapterId): Promise<AdapterFn> {
       return (await import('./sheet.js')).sheetAdapter;
     case 'docx':
       return (await import('./docx.js')).docxAdapter;
+    case 'docx-pdf':
+      return (await import('./docx-pdf/index.js')).docxPdfAdapter;
     case 'markup':
       return (await import('./markup.js')).markupAdapter;
     case 'vectorize':

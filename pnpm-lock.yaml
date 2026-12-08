@@ -164,6 +164,21 @@ importers:
       '@filelynx/core':
         specifier: workspace:*
         version: link:../core
+      '@fontsource/arimo':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/caladea':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/carlito':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/cousine':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/tinos':
+        specifier: 5.3.1
+        version: 5.3.1
       '@joplin/turndown-plugin-gfm':
         specifier: 1.0.71
         version: 1.0.71
@@ -795,8 +810,23 @@ packages:
   '@fontsource-variable/geist@5.3.0':
     resolution: {integrity: sha512-j0m+vLQuG5XAYoHtGCVu0spvlGreR3EzpECUVzkFmI1mTVnAO38l/NEPDCFgZ177JxzYJCLSmTQibIiYPilGrA==}
 
+  '@fontsource/arimo@5.3.1':
+    resolution: {integrity: sha512-lmRWOGRXT8x7GdxZF0OGdxVNyRdwhXWn9ovwkW5qiFacvBSbNqOdvdyaZU7T4OtTNEBctjoowK49ZNoyqWsOMA==}
+
+  '@fontsource/caladea@5.3.1':
+    resolution: {integrity: sha512-ED2GovsGAl5b3jzLw5+Oml+zyiaXwQi87yRO6wz5IYLi/gbK8XtRNs2d8R13h514PyKxh7ftnTq9hKu72f4cQw==}
+
+  '@fontsource/carlito@5.3.1':
+    resolution: {integrity: sha512-mKfNBvuexGg2pQ67sQQf5TdlIk3K9+MoVh/p/6Rnp8h28tl/C/0FO8nDbfTEWRPnXy3wWXYZ2RTTgmZ4L/I4mQ==}
+
+  '@fontsource/cousine@5.3.1':
+    resolution: {integrity: sha512-uwmubVPWWAgbwvanGrzApCdO51/jZeoHZ54rS7AFMXPgqYA+OD3Atq3IzT8UOoB6IsdzrwltX7Dsc59X+L5AiA==}
+
   '@fontsource/geist-mono@5.3.1':
     resolution: {integrity: sha512-Zln23k+Zpo++dJfjTYZ0rJ9fBmWoNBP2b2F60kkeViwTzx1J0EmpEvSMpP4IBrpxJvNTnp3AVCCjgZA4hffS5g==}
+
+  '@fontsource/tinos@5.3.1':
+    resolution: {integrity: sha512-bXnM8Sg4+g2ooAqgxq4MJOypjiYuI0vxNUFdw1pMXHDrAynqwDi+oaRRGDMbe0FidsGO51dg65LqhLXsNngdAA==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3575,7 +3605,17 @@ snapshots:
 
   '@fontsource-variable/geist@5.3.0': {}
 
+  '@fontsource/arimo@5.3.1': {}
+
+  '@fontsource/caladea@5.3.1': {}
+
+  '@fontsource/carlito@5.3.1': {}
+
+  '@fontsource/cousine@5.3.1': {}
+
   '@fontsource/geist-mono@5.3.1': {}
+
+  '@fontsource/tinos@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

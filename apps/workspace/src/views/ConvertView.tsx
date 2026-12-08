@@ -422,6 +422,9 @@ function introFor(preset: string | null, from: string | null, to: string | null)
   if (from === 'pdf' && to === 'txt') {
     return { eyebrow: 'PDF', title: 'PDF to text', lede: 'Extract the text of a PDF as plain UTF-8 text, page by page. Scanned PDFs have no text to extract.', drop: 'Drop a PDF here', accept: 'application/pdf,.pdf', generic: false };
   }
+  if (from === 'docx' && to === 'pdf') {
+    return { eyebrow: 'Documents', title: 'Word to PDF', lede: 'Lay out Word documents as PDFs in this tab: page size, fonts, tables, images, headers and page numbers. Nothing is uploaded.', drop: 'Drop Word documents here', accept: '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document', generic: false };
+  }
   if (from === 'json' && to === 'json') {
     return { eyebrow: 'Data', title: 'Format JSON', lede: 'Validate, pretty-print, sort the keys of, or minify JSON. Syntax errors are shown with their position.', drop: 'Drop a JSON file here', accept: '.json,application/json', generic: false };
   }

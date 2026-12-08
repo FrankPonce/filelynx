@@ -52,6 +52,8 @@ export function engineFor(edge: ConversionEdge): string {
       return 'SheetJS Community Edition';
     case 'docx':
       return edge.to === 'md' ? 'mammoth (Word to HTML), then turndown (HTML to Markdown)' : 'mammoth';
+    case 'docx-pdf':
+      return 'FileLynx’s own Word layout engine and PDF writer (pdf-lib), with Carlito, Caladea, Arimo, Tinos and Cousine fonts';
     case 'markup':
       return edge.from === 'md' ? 'marked (GitHub-flavoured Markdown)' : edge.to === 'md' ? 'turndown with GitHub-flavoured tables' : 'The browser’s HTML parser (inert: no scripts run)';
     case 'font':

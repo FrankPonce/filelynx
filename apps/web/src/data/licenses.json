@@ -21,6 +21,41 @@
     "author": "Google Inc."
   },
   {
+    "name": "@fontsource/arimo",
+    "version": "5.3.1",
+    "license": "OFL-1.1",
+    "homepage": "https://fontsource.org/fonts/arimo",
+    "author": "Google Inc."
+  },
+  {
+    "name": "@fontsource/caladea",
+    "version": "5.3.1",
+    "license": "OFL-1.1",
+    "homepage": "https://fontsource.org/fonts/caladea",
+    "author": "Google Inc."
+  },
+  {
+    "name": "@fontsource/carlito",
+    "version": "5.3.1",
+    "license": "OFL-1.1",
+    "homepage": "https://fontsource.org/fonts/carlito",
+    "author": "Google Inc."
+  },
+  {
+    "name": "@fontsource/cousine",
+    "version": "5.3.1",
+    "license": "OFL-1.1",
+    "homepage": "https://fontsource.org/fonts/cousine",
+    "author": "Google Inc."
+  },
+  {
+    "name": "@fontsource/tinos",
+    "version": "5.3.1",
+    "license": "OFL-1.1",
+    "homepage": "https://fontsource.org/fonts/tinos",
+    "author": "Google Inc."
+  },
+  {
     "name": "@joplin/turndown-plugin-gfm",
     "version": "1.0.71",
     "license": "MIT",
@@ -40,6 +75,13 @@
     "license": "Apache-2.0",
     "homepage": "https://github.com/jamsinclair/jSquash#readme",
     "author": "Jamie Sinclair"
+  },
+  {
+    "name": "@mediabunny/mp3-encoder",
+    "version": "1.66.5",
+    "license": "MPL-2.0",
+    "homepage": "https://mediabunny.dev/guide/extensions/mp3-encoder",
+    "author": "Vanilagy"
   },
   {
     "name": "@mixmark-io/domino",
@@ -84,6 +126,20 @@
     "author": "photopea"
   },
   {
+    "name": "@types/dom-mediacapture-transform",
+    "version": "0.1.12",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/dom-mediacapture-transform",
+    "author": null
+  },
+  {
+    "name": "@types/dom-webcodecs",
+    "version": "0.1.13",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/dom-webcodecs",
+    "author": null
+  },
+  {
     "name": "@types/react",
     "version": "19.3.3",
     "license": "MIT",
@@ -96,6 +152,20 @@
     "license": "MIT",
     "homepage": "https://github.com/xmldom/xmldom",
     "author": null
+  },
+  {
+    "name": "@zxing/library",
+    "version": "0.21.3",
+    "license": "MIT",
+    "homepage": "https://zxing-js.github.io/library/",
+    "author": null
+  },
+  {
+    "name": "@zxing/text-encoding",
+    "version": "0.9.0",
+    "license": "(Unlicense OR Apache-2.0)",
+    "homepage": "https://github.com/inexorabletash/text-encoding",
+    "author": "Joshua Bell"
   },
   {
     "name": "ansi-regex",
@@ -371,6 +441,13 @@
     "author": "Christopher Jeffrey"
   },
   {
+    "name": "mediabunny",
+    "version": "1.66.5",
+    "license": "MPL-2.0",
+    "homepage": "https://mediabunny.dev/",
+    "author": "Vanilagy"
+  },
+  {
     "name": "option",
     "version": "0.2.4",
     "license": "BSD-2-Clause",
@@ -558,6 +635,13 @@
     "license": "MIT",
     "homepage": "https://github.com/NaturalIntelligence/strnum#readme",
     "author": "Amit Gupta"
+  },
+  {
+    "name": "ts-custom-error",
+    "version": "3.3.1",
+    "license": "MIT",
+    "homepage": "https://github.com/adriengibrat/ts-custom-error#readme",
+    "author": "Adrien Gibrat"
   },
   {
     "name": "tslib",

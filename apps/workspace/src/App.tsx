@@ -128,6 +128,7 @@ const NAV: NavItem[] = [
   { view: 'char-count', href: '/text/characters', label: 'Character counter', icon: <Gauge />, group: 'Text', keywords: ['character count', 'letters', 'tweet length', 'sms'] },
   { view: 'fancy-text', href: '/text/fancy', label: 'Fancy text', icon: <CaseSensitive />, group: 'Text', keywords: ['fancy', 'bold text', 'italic', 'instagram bio', 'font', 'unicode'] },
   { view: 'scan', href: '/scan', label: 'Scan a document', icon: <ScanText />, group: 'Documents', keywords: ['scanner', 'scan', 'camera', 'photo to pdf', 'straighten', 'document scanner', 'receipt'] },
+  { view: 'convert', href: '/?from=docx&to=pdf', label: 'Word to PDF', icon: <FileText />, group: 'Documents', keywords: ['word to pdf', 'docx to pdf', 'doc to pdf', 'convert word', 'print to pdf'] },
   { view: 'convert', href: '/?from=docx&to=md', label: 'DOCX to Markdown', icon: <FileText />, group: 'Documents', keywords: ['word to markdown', 'docx to html', 'docx to text'] },
   { view: 'convert', href: '/?from=csv&to=json', label: 'Data converter', icon: <Braces />, group: 'Data', keywords: ['csv to json', 'json to yaml', 'xml', 'toml', 'tsv'] },
   { view: 'convert', href: '/?from=xlsx&to=csv', label: 'Spreadsheet converter', icon: <Sheet />, group: 'Data', keywords: ['excel to csv', 'xlsx', 'ods', 'xls'] },

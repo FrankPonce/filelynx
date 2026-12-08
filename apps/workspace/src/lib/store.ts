@@ -229,7 +229,7 @@ function withTrim(item: QueueItem, schemaId: string, options: Record<string, unk
 /* ---------------- running ---------------- */
 
 // Heavy jobs run one at a time: big decode buffers, WASM codecs, or (media) a whole file in memory plus encoders.
-const HEAVY = new Set(['raster', 'svg-raster', 'pdf-render', 'pdf-text', 'image-pdf', 'pdf-lib', 'media', 'vectorize', 'archive']);
+const HEAVY = new Set(['raster', 'svg-raster', 'pdf-render', 'pdf-text', 'image-pdf', 'pdf-lib', 'media', 'vectorize', 'archive', 'docx-pdf']);
 
 function running(): QueueItem[] {
   return state.items.filter((i) => i.state === 'processing' || i.state === 'validating');

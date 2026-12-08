@@ -408,6 +408,22 @@ export const MORE_COPY: Record<string, ConvertCopy> = {
   },
 
   /* ---------- documents ---------- */
+  'docx-to-pdf': {
+    edgeId: 'convert.docx.pdf',
+    description: 'Convert Word to PDF in your browser, free with no signup. Page layout, fonts, tables, images, headers and page numbers kept. Nothing uploaded.',
+    intent: 'Use this to send, print or archive a Word document as a PDF that looks the same everywhere, without uploading it to a converter site.',
+    notes: [
+      'FileLynx lays the document out on your device: page size and margins, paragraph and line spacing, lists, tables, images, headers and footers with page numbers. Text in the PDF stays selectable and searchable.',
+      'Calibri, Cambria, Arial, Times New Roman and Courier New are drawn with open fonts that have exactly the same letter widths (Carlito, Caladea, Arimo, Tinos, Cousine), so lines break where Word breaks them. Only the fonts a document uses are downloaded, usually well under 200 KB.',
+      'Not reproduced exactly: floating text boxes and shapes (placed in line), charts, SmartArt and multi-column layouts. FileLynx tells you when a document uses any of these.',
+    ],
+    faq: [
+      { q: 'Will it look exactly like Word?', a: 'For typical letters, reports, CVs and essays, very close. Documents with floating shapes, charts or columns differ, and FileLynx says so after converting.' },
+      { q: 'Does it work with .doc files?', a: 'No, only .docx. Open a .doc in Word or LibreOffice and save it as .docx first.' },
+      PRIVATE,
+    ],
+    related: ['docx-to-html', 'docx-to-markdown', 'pdf-to-markdown'],
+  },
   'docx-to-html': {
     edgeId: 'convert.docx.html',
     description: 'Convert Word DOCX to clean HTML in your browser. Headings, lists, tables, links and images kept; no Word styling junk. No upload.',

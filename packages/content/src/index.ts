@@ -47,6 +47,8 @@ function errorFamily(edge: ConversionEdge): keyof typeof COMMON_ERRORS {
       return 'image-pdf';
     case 'data':
       return 'data';
+    case 'docx-pdf':
+      return 'docx';
     case 'sheet':
     case 'docx':
     case 'markup':

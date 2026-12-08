@@ -277,6 +277,8 @@ export function OptionsPanel({ edge, values, onChange, emphasis }: Props) {
             ) : null}
           </>
         );
+      case 'docx-pdf':
+        return <p className="muted small">Uses the document’s own page size, margins and fonts. Office fonts are drawn with open fonts that have the same letter widths, fetched only when used.</p>;
       case 'docx':
         return edge.to === 'html' ? (
           <Check label="Keep images" hint="Images are embedded in the HTML file itself." checked={v.images !== 'drop'} onChange={(b) => onChange({ images: b ? 'embed' : 'drop' })} />
