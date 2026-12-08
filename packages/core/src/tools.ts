@@ -200,6 +200,17 @@ export const TOOLS: readonly Tool[] = [
     keywords: ['pdf to text', 'extract text', 'pdf to txt'],
   },
   {
+    id: 'pdf-to-markdown',
+    title: 'PDF to Markdown',
+    verb: 'Convert a PDF to Markdown',
+    summary: 'Rebuild a PDF’s headings, lists and paragraphs as Markdown.',
+    category: 'pdf',
+    publicPath: '/convert/pdf-to-markdown/',
+    workspacePath: '/?from=pdf&to=md',
+    edgeIds: ['convert.pdf.md'],
+    keywords: ['pdf to markdown', 'pdf to md', 'pdf to notes'],
+  },
+  {
     id: 'qr-generator',
     title: 'QR code generator',
     verb: 'Create a QR code',

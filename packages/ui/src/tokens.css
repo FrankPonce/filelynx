@@ -107,15 +107,16 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #ffffff;
-  --surface: #ffffff;
-  --elevated: #f5f5f5;
-  --sunken: #ffffff;
-  --border: #e5e5e5;
-  --border-strong: #c4c4c4;
+  /* Warm paper rather than pure white: easier on the eyes, same black ink. */
+  --bg: #f6f4ef;
+  --surface: #fbfaf7;
+  --elevated: #efece6;
+  --sunken: #fbfaf7;
+  --border: #e3dfd6;
+  --border-strong: #c3beb2;
   --text: #000000;
-  --muted: #525252;
-  --subtle: #6b6b6b;
+  --muted: #524f48;
+  --subtle: #69655d;
   --accent: #000000;
   --accent-strong: #000000;
   --accent-ink: #ffffff;
@@ -128,8 +129,8 @@
   --danger: #b42318;
   --danger-soft: rgb(180 35 24 / 0.07);
   --grid-line: rgb(0 0 0 / 0.06);
-  --glass-tint: rgb(255 255 255 / 0.6);
-  --glass-tint-strong: rgb(255 255 255 / 0.78);
+  --glass-tint: rgb(251 250 247 / 0.6);
+  --glass-tint-strong: rgb(251 250 247 / 0.78);
   --glass-edge: rgb(0 0 0 / 0.08);
   --glass-highlight: rgb(255 255 255 / 0.7);
   --glow: rgb(0 0 0 / 0.07);

@@ -14,6 +14,7 @@ import {
   stripExtension,
 } from '@filelynx/core';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
+import { documentToMarkdown, toLines, type Line, type TextRun } from './pdf-markdown.js';
 import { encodeCanvas } from './raster.js';
 import type { AdapterFn, EngineInput, EngineOutput } from './types.js';
 import { throwIfAborted } from './types.js';
@@ -129,7 +130,7 @@ export const pdfRenderAdapter: AdapterFn = async (edge, inputs, options, ctx) =>
   }
 };
 
-export const pdfTextAdapter: AdapterFn = async (_edge, inputs, options, ctx) => {
+export const pdfTextAdapter: AdapterFn = async (edge, inputs, options, ctx) => {
   const input = inputs[0];
   if (!input) throw new ConversionError('invalid_options', 'No input file.');
   const o = PdfTextOptionsSchema.parse(options);
@@ -137,11 +138,26 @@ export const pdfTextAdapter: AdapterFn = async (_edge, inputs, options, ctx) => 
   try {
     const parts: string[] = [];
     const empty: number[] = [];
+    const markdown = edge.to === 'md';
+    const mdPages: Line[][] = [];
     for (let i = 1; i <= doc.numPages; i++) {
       throwIfAborted(ctx.signal);
       ctx.progress((i - 1) / doc.numPages, `Reading page ${i}`);
       const page = await doc.getPage(i);
       const content = await page.getTextContent();
+      if (markdown) {
+        const runs: TextRun[] = [];
+        for (const item of content.items) {
+          if (!('str' in item)) continue;
+          const [a, b, c, d, x, y] = item.transform as number[];
+          runs.push({ str: item.str, x: x!, y: y!, size: Math.hypot(c!, d!) || Math.hypot(a!, b!), hasEOL: item.hasEOL });
+        }
+        const lines = toLines(runs);
+        if (!lines.length) empty.push(i);
+        mdPages.push(lines);
+        page.cleanup();
+        continue;
+      }
       let text = '';
       for (const item of content.items) {
         if (!('str' in item)) continue;
@@ -158,6 +174,16 @@ export const pdfTextAdapter: AdapterFn = async (_edge, inputs, options, ctx) => 
     }
     if (empty.length) {
       ctx.warn(`Page${empty.length === 1 ? '' : 's'} ${empty.join(', ')} had no embedded text — probably scanned images. OCR is not available yet.`);
+    }
+    if (markdown) {
+      return [
+        {
+          name: `${stripExtension(sanitizeFilename(input.name))}.md`,
+          formatId: 'md',
+          mime: 'text/markdown',
+          bytes: new TextEncoder().encode(documentToMarkdown(mdPages, o.pageSeparators)),
+        },
+      ];
     }
     return [
       {

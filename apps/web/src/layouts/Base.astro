@@ -42,7 +42,11 @@ const markdownUrl = !noindex && canonicalUrl.endsWith("/") ? `${new URL(canonica
     {noindex ? <meta name="robots" content="noindex" /> : null}
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={fullTitle} />

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useHandoff } from '../lib/handoff';
 import { ArrowLeft, ArrowRight, FileArchive, Layers, RotateCcw, RotateCw, Scissors, Square, Trash2, Undo2, FileOutput, Download } from 'lucide-react';
 import { detectFormat, formatBytes, getEdge, readDetectSlices, sanitizeFilename, stripExtension } from '@filelynx/core';
 import { DropZone } from '../components/DropZone';
@@ -98,6 +99,7 @@ export function PdfMergeView() {
     setFiles((f) => [...f, ...r.ok]);
     job.reset();
   };
+  useHandoff(add);
   const onBroken = useCallback((id: string, isBroken: boolean) => {
     setBroken((prev) => {
       if (prev.has(id) === isBroken) return prev;
@@ -176,6 +178,7 @@ export function PdfSplitView() {
     if (r.ok[0]) setFile(r.ok[0]);
     job.reset();
   };
+  useHandoff(add);
   return (
     <div className="view">
       <ToolHeader eyebrow="PDF" title="Split a PDF" lede="Save every page as its own PDF, or split by ranges such as 1-3, 4-6." />
@@ -300,6 +303,7 @@ export function PdfOrganizeView() {
       setHistory([]);
     }
   };
+  useHandoff(add);
 
   const spec = useMemo(() => [...selected].sort((a, b) => a - b).map((i) => i + 1).join(','), [selected]);
   const orderSpec = view.map((i) => i + 1).join(',');

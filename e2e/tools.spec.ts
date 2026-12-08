@@ -97,6 +97,12 @@ test.describe('GIF Studio', () => {
     expect([v.width, v.height]).toEqual([30, 40]);
   });
 
+  test('Convert anything previews a dropped GIF in the player, and a still image as is', async ({ page }) => {
+    await page.goto('/convert');
+    await page.locator('input[type=file]').first().setInputFiles(fixture('image/animated.gif'));
+    await expect(page.getByTestId('queue-image').getByTestId('gif-player')).toHaveAttribute('data-playing', /true|false/);
+  });
+
   test('split a GIF into PNG frames (ZIP)', async ({ page }) => {
     await page.goto('/gif?mode=edit');
     await page.locator('input[type=file]').setInputFiles(fixture('image/animated.gif'));
@@ -201,7 +207,7 @@ test.describe('PDF editing', () => {
   test('compress PDF shrinks the photo and keeps the page', async ({ page }) => {
     await page.goto('/pdf/compress');
     await upload(page, 'pdf/photo.pdf');
-    await page.getByRole('button', { name: 'Compress PDF' }).click();
+    await page.getByRole('button', { name: 'Compress PDF', exact: true }).click();
     await expect(page.getByTestId('compress-result')).toBeVisible({ timeout: 45_000 });
     const out = await download(page, () => page.getByTestId('download').click());
     const src = readFileSync(fixture('pdf/photo.pdf'));

@@ -1,5 +1,6 @@
 # Cloudflare headers (Workers Static Assets) for the private workspace origin (work.filelynx.app).
 # Strict: same-origin scripts/workers/WASM only, no third-party connections, no framing.
+# camera=(self): the document scanner may use the camera on this origin only (frames stay in the page).
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests
   Cross-Origin-Opener-Policy: same-origin
@@ -7,7 +8,7 @@
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=(), browsing-topics=()
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=(), browsing-topics=()
   X-Robots-Tag: noindex
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
 

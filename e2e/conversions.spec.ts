@@ -21,7 +21,7 @@ const cases = EDGES.filter((e) => isPublished(e) && e.inputs === 'single' && SIN
 
 async function convert(page: Page, edge: ConversionEdge): Promise<{ name: string; bytes: Uint8Array }> {
   const rel = edge.fixtureIds[0]!;
-  await page.goto('/');
+  await page.goto('/convert');
   await page.getByTestId('file-input').setInputFiles(join(FIXTURES, rel));
   const row = page.getByTestId('queue-row').first();
   await expect(row.getByTestId('target-select')).toBeVisible();

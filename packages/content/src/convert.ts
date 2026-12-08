@@ -237,7 +237,22 @@ export const CONVERT_COPY: Record<string, ConvertCopy> = {
       { q: 'Why is the output empty or “no text found”?', a: 'The PDF contains pictures of text (a scan or a photo). Text recognition (OCR) is needed and is planned but not available.' },
       { q: 'Does it keep formatting?', a: 'No. Output is plain text. Fonts, bold, tables and images are not represented.' },
     ],
-    related: ['pdf-to-jpg', 'pdf-to-png', 'csv-to-json'],
+    related: ['pdf-to-markdown', 'pdf-to-jpg', 'pdf-to-png'],
+  },
+  'pdf-to-markdown': {
+    edgeId: 'convert.pdf.md',
+    description: 'Convert PDF to Markdown in your browser: headings, lists and paragraphs are rebuilt from the text layer. Free, no signup, nothing uploaded.',
+    intent: 'Use this to move a PDF into a notes app, a wiki, GitHub or an AI prompt as clean, structured text.',
+    notes: [
+      'Headings are detected from type that is clearly larger than the body text, up to three levels.',
+      'Lines starting with •, – or a number become Markdown lists. Words hyphenated across lines are joined again.',
+      'Bold, italics, tables and multi-column layouts are not reconstructed. Scanned PDFs report “no text found”: OCR is not available yet.',
+    ],
+    faq: [
+      { q: 'How is this different from PDF to text?', a: 'PDF to text keeps the raw lines. PDF to Markdown rebuilds headings, lists and paragraphs so the result reads as a document.' },
+      { q: 'Is my PDF uploaded?', a: 'No. The PDF is read by pdf.js inside your browser tab.' },
+    ],
+    related: ['pdf-to-text', 'docx-to-markdown', 'markdown-to-html'],
   },
   'csv-to-json': {
     edgeId: 'convert.csv.json',

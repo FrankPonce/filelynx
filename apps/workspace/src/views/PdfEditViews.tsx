@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { useHandoff } from '../lib/handoff';
 import { Download, Eraser, PenLine, Trash2, Type as TypeIcon, Upload } from 'lucide-react';
 import { formatBytes, getEdge, stripExtension } from '@filelynx/core';
 import { readPdfMetadata, type PdfMetadataInfo } from '@filelynx/engines-browser/pdf-edit';
@@ -18,6 +19,7 @@ export function usePdfIntake() {
     setRejected(r.rejected);
     if (r.ok[0]) setPdf(r.ok[0]);
   };
+  useHandoff(add);
   return { pdf, setPdf, rejected, add };
 }
 

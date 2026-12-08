@@ -8,5 +8,7 @@ writeFileSync(dir + 'filelynx-mark-white.svg', markSvg('#ffffff'));
 writeFileSync(dir + 'filelynx-lockup.svg', lockupSvg('#000000'));
 writeFileSync(dir + 'filelynx-lockup-white.svg', lockupSvg('#ffffff'));
 writeFileSync(dir + 'favicon.svg', faviconSvg());
+// Fixed black on transparent, for the raster favicons (scripts/brand-icons.mjs).
+writeFileSync(dir + 'favicon-black.svg', faviconSvg('#000000'));
 for (const app of ['apps/web/public/favicon.svg', 'apps/workspace/public/favicon.svg']) copyFileSync(dir + 'favicon.svg', app);
 console.log('brand files written');

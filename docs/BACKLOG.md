@@ -44,6 +44,17 @@ agent runtime).
 - [x] DNS-AID: SVCB `_index._agents.filelynx.app` (→ filelynx.app, h2/h3, 443) and TXT
       `_catalog._agents.filelynx.app` (ai-catalog URL); DNSSEC signing enabled in Cloudflare,
       DS at the registrar pending (founder).
+- [x] Workspace Home (launcher without sidebar: smart drop zone with handoff to tools, quick
+      actions, ten categories, favourites and recent tools in localStorage); converter at /convert.
+- [x] Document scanner (/scan): camera (camera=(self) only) or photos; automatic page-edge
+      detection with draggable corners; perspective straightening; colour, greyscale or adaptive
+      black-and-white; multi-page PDF or images. All on-device, own code (lib/scan.ts, unit-tested).
+- [x] Drop zones: page-stack illustration that fans out on hover/drag; Home uses a compact strip
+      and accepts drops anywhere on the page.
+- [ ] OCR (Tesseract.js, self-hosted languages): text from scans and searchable PDFs.
+- [x] Sponsorship slots in the workspace (sidebar card, Home card), first-party house promos only.
+- [x] Favicons: transparent PNG/ICO (black mark), theme-aware SVG, Apple icon, web manifest;
+      WebSite structured data with alternateName "File Lynx".
 - [x] SEO titles/descriptions lead with "Free, no sign-up, private" (lib/seo.ts).
 - [x] Agent readiness: Content Signals (ai-train/search/ai-input = yes), RFC 8288 Link
       headers, Markdown twin of every page (`index.md`) + `Accept: text/markdown` on key pages
@@ -57,8 +68,6 @@ agent runtime).
 
 ### Workspace navigation
 - [ ] Collapsible sidebar groups (remember open/closed per group in localStorage).
-- [ ] **Recent** tools (last 5 used) at the top of the sidebar, stored locally.
-- [ ] **Favourites**: star a tool; favourites pinned at the top; stored locally.
 - [ ] Split **Video** and **Audio** into separate groups (Astra's proposal).
 - [ ] Keep the command palette prominent; consider showing its shortcut in the empty state.
 
@@ -122,6 +131,9 @@ agent runtime).
       publisher ID, consent management, ads.txt and a CSP change on the public site only.
 
 ## For the founder to do (outside the code)
+
+- [ ] **Search Console → URL Inspection → filelynx.app → Request indexing**, so Google picks up
+      the new title ("Free File Converter, No Sign-up, Private"), description and favicon sooner.
 
 - [ ] **DNSSEC at Namecheap** (finishes DNS-AID): Domain List → filelynx.app → Manage →
       Advanced DNS → DNSSEC → add DS: Key Tag `2371`, Algorithm `13`, Digest Type `2`, Digest

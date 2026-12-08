@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
+import { useHandoff } from '../lib/handoff';
 import { Download, Files, FileText, Link2, Link2Off, RotateCcw, RotateCw, Undo2, X } from 'lucide-react';
 import { getEdge, stripExtension } from '@filelynx/core';
 import { DropZone } from '../components/DropZone';
@@ -430,6 +431,7 @@ export function PdfRotateView() {
     setItems((p) => [...p, ...r.ok.map((f) => ({ ...f, angle: 0 }))]);
     setResults([]);
   };
+  useHandoff(add);
   const turn = (id: string | null, d: number) => {
     setItems((p) => p.map((f) => (id === null || f.id === id ? { ...f, angle: f.angle + d } : f)));
     setResults([]);

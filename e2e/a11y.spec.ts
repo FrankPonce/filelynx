@@ -25,7 +25,7 @@ async function audit(page: Page) {
   expect(summary, summary.join('\n')).toEqual([]);
 }
 
-const SCREENS = ['/', '/?preset=compress', '/pdf/merge', '/pdf/crop', '/pdf/rotate', '/qr/generate', '/barcode', '/gif?mode=video', '/text/words'];
+const SCREENS = ['/', '/convert', '/?preset=compress', '/pdf/merge', '/pdf/crop', '/pdf/rotate', '/qr/generate', '/barcode', '/gif?mode=video', '/text/words', '/scan'];
 
 for (const path of SCREENS) {
   test(`axe: ${path}`, async ({ page }) => {
@@ -36,7 +36,7 @@ for (const path of SCREENS) {
 }
 
 test('axe: convert queue with a file', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/convert');
   await page.locator('input[type=file]').first().setInputFiles(join(FIXTURES, 'image/logo-flat.png'));
   await expect(page.getByTestId('queue-row')).toBeVisible();
   await audit(page);

@@ -1,10 +1,11 @@
 /** Minimal History-API router — the workspace has a handful of fixed views. */
 import { useSyncExternalStore } from 'react';
 
-export type ViewId = 'convert' | 'pdf-merge' | 'pdf-split' | 'pdf-organize' | 'images-to-pdf' | 'qr-generate' | 'qr-read' | 'gif' | 'word-count' | 'char-count' | 'fancy-text' | 'pdf-compress' | 'pdf-watermark' | 'pdf-metadata' | 'pdf-sign' | 'barcode' | 'pdf-rotate' | 'pdf-page-numbers' | 'pdf-crop';
+export type ViewId = 'home' | 'convert' | 'pdf-merge' | 'pdf-split' | 'pdf-organize' | 'images-to-pdf' | 'qr-generate' | 'qr-read' | 'gif' | 'word-count' | 'char-count' | 'fancy-text' | 'pdf-compress' | 'pdf-watermark' | 'pdf-metadata' | 'pdf-sign' | 'barcode' | 'pdf-rotate' | 'pdf-page-numbers' | 'pdf-crop' | 'scan' | 'category';
 
 export const ROUTES: Record<ViewId, string> = {
-  convert: '/',
+  home: '/',
+  convert: '/convert',
   'pdf-merge': '/pdf/merge',
   'pdf-split': '/pdf/split',
   'pdf-organize': '/pdf/organize',
@@ -23,10 +24,14 @@ export const ROUTES: Record<ViewId, string> = {
   'pdf-rotate': '/pdf/rotate',
   'pdf-page-numbers': '/pdf/page-numbers',
   'pdf-crop': '/pdf/crop',
+  scan: '/scan',
+  category: '/tools',
 };
 
-function viewFromPath(path: string): ViewId {
+function viewFromPath(path: string, params?: URLSearchParams): ViewId {
   const clean = path.replace(/\/+$/, '') || '/';
+  // The root is Home, except links that open the converter ready to go (?from, ?to, ?preset).
+  if (clean === '/' && params && (params.has('from') || params.has('to') || params.has('preset'))) return 'convert';
   const hit = (Object.entries(ROUTES) as Array<[ViewId, string]>).find(([, p]) => p === clean);
   return hit ? hit[0] : 'convert';
 }
@@ -34,11 +39,13 @@ function viewFromPath(path: string): ViewId {
 const listeners = new Set<() => void>();
 window.addEventListener('popstate', () => listeners.forEach((l) => l()));
 
-export function navigate(to: string) {
+/** `replace` swaps the address without a new history entry or scrolling (tabs, filters). */
+export function navigate(to: string, opts: { replace?: boolean } = {}) {
   if (to === location.pathname + location.search) return;
-  history.pushState(null, '', to);
+  if (opts.replace) history.replaceState(null, '', to);
+  else history.pushState(null, '', to);
   listeners.forEach((l) => l());
-  window.scrollTo({ top: 0 });
+  if (!opts.replace) window.scrollTo({ top: 0 });
 }
 
 export function useRoute(): { view: ViewId; params: URLSearchParams } {
@@ -50,5 +57,5 @@ export function useRoute(): { view: ViewId; params: URLSearchParams } {
     () => location.pathname + location.search,
   );
   const url = new URL(key, location.origin);
-  return { view: viewFromPath(url.pathname), params: url.searchParams };
+  return { view: viewFromPath(url.pathname, url.searchParams), params: url.searchParams };
 }

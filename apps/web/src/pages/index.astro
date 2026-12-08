@@ -13,7 +13,7 @@ const stats = siteStats();
 const wsHost = new URL(WORKSPACE_ORIGIN).host;
 
 const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'FileLynx', url: Astro.site?.href },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'FileLynx', alternateName: ['File Lynx', 'filelynx.app'], url: Astro.site?.href },
   {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',

@@ -39,7 +39,8 @@ random. Each category below lists **Shipped**, **Next** (committed, buildable on
 
 - **Shipped:** compress, sign (visual), watermark, metadata viewer/editor, merge, split, organise
   (**drag to reorder**, rotate, extract, delete), **rotate (many PDFs at once)**, **page numbers**,
-  **crop**, images → PDF, PDF → JPG/PNG/TXT, DOCX → HTML/Markdown/TXT.
+  **crop**, **document scanner** (camera or photos: edges, straightening, scanner look → PDF),
+  images → PDF, PDF → JPG/PNG/TXT, DOCX → HTML/Markdown/TXT.
 - **Next:**
   - **Digital signatures** (PAdES, cryptographic) with the user's own certificate: feasible on-device
     with an MIT signing library; the visual signature already ships.
@@ -294,6 +295,14 @@ The bar is "everything they do that is relevant, on-device, in a calmer UI". ✅
 - **Internationalisation:** PDF and image searches are huge outside English (for example India). Localise
   landing pages after the English set is complete, with hreflang. Translations must be human-reviewed.
 
+## Workspace Home (shipped 2026-12-08)
+
+`work.filelynx.app/` opens a launcher (no sidebar): a universal drop zone that detects real formats
+and offers only actions that exist (files are handed to the chosen tool), favourites and recent
+tools (stored in the browser only), quick actions, and the ten categories built from the sidebar's
+tool list (categories with nothing shipped show as Coming). The converter moved to `/convert`; all
+deep links (`/?from=…&to=…`, `/?preset=…`, tool paths) still open their tool directly.
+
 ## Agents and developers
 
 - **Local MCP + CLI (first):**
@@ -307,6 +316,16 @@ The bar is "everything they do that is relevant, on-device, in a calmer UI". ✅
   Cloudflare Search for Agents; **WebMCP** tools on both sites. Hosting moved to Workers so default
   HTTP clients are no longer blocked (error 1010). The MCP server, CLI and API are listed as planned
   and are **not advertised as available until published.**
+- **Paid "Context API" for agents (proposed, not started).** Strategy: dual-market (humans and
+  agents), agent-first engineering. Evidence so far: a real but small market for paid agent calls,
+  much of it marketplace testing; the opportunity is in turning files into reliable, source-grounded
+  context. First experiment, if approved: five operations on `api.filelynx.app` (document →
+  Markdown, image OCR, PDF tables → JSON/CSV, structured extraction with page citations,
+  transcription), prepaid credits (Creem) first and x402 in test mode, Workers AI free allowance
+  plus eligible Verda credits, run for 30–60 days measuring independent repeat buyers.
+  **Blocked on founder decisions:** Stripe machine-payment eligibility for a Finnish account,
+  Creem account and API keys, which Verda credits may be used commercially, and approval to stand
+  up the API subdomain and its storage.
 - **Cloud API + remote MCP (research):**
   - Free discovery tools (`list_formats`, `find_conversion_path`).
   - Paid execution on Cloudflare Workers (gateway) + scale-to-zero Containers (FFmpeg/LibreOffice) +
@@ -380,9 +399,16 @@ unless it passes the principles above and, where noted, a founder decision.
 
 ## Monetisation (decisions pending)
 
-- **Ads.** Current direction (Dec 2026): **public site only** (e.g. beside the FAQ, editorial pages),
-  styled dark, clearly labelled; the workspace stays ad-free unless the founder decides otherwise.
-  AdSense (plus Perch for direct sponsors) preferred; Adsterra rejected. The earlier workspace plan:
+- **Ads (revised 2026-12-08).** Most time is spent in the workspace, so it gets **two sponsorship
+  slots**, built and live with FileLynx's own promotions only: a small card pinned to the bottom of
+  the desktop sidebar (hidden on short or narrow screens) and a horizontal card on Workspace Home.
+  Each slot can be turned off at build time (`VITE_SPONSOR_SIDEBAR`, `VITE_SPONSOR_HOME`).
+  **No advertiser JavaScript ever runs in the workspace** (its CSP forbids it): third-party
+  sponsors appear as vetted first-party text cards. Preferred: direct sponsors and EthicalAds or
+  Carbon (text ads, dark-friendly); AdSense only on the public site, where its script may run.
+  Adsterra rejected. Ads never refresh on tool switches, and paid customers (once accounts exist)
+  see none. Privacy disclosures are updated before any third-party sponsor goes live.
+  The earlier iframe plan, kept for reference:
   - a sandboxed, cross-origin iframe on its own subdomain;
   - workspace CSP `frame-src` for that origin only, with `connect-src 'self'` unchanged;
   - house ads first;

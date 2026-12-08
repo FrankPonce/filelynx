@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useHandoff } from '../lib/handoff';
 import { FileText, Images as ImagesIcon, RectangleHorizontal, RectangleVertical, Scan } from 'lucide-react';
 import { IMAGE_INPUTS, detectFormat, formatBytes, getEdge, readDetectSlices, sanitizeFilename } from '@filelynx/core';
 import { DropZone } from '../components/DropZone';
@@ -44,6 +45,7 @@ export function ImagesToPdfView() {
     setImages((i) => [...i, ...ok].slice(0, 100));
     job.reset();
   };
+  useHandoff(add);
 
   return (
     <div className="view">

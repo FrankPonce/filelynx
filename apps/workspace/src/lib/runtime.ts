@@ -85,7 +85,7 @@ export function targetLabel(t: Target): string {
     if (edge.action === 'image.transform') label = `${to} (same format, resize or compress)`;
     else if (edge.action === 'media.transform') label = getFormat(edge.to)?.category === 'audio' ? `${to} (same format, trim)` : `${to} (same format: trim, compress, resize or remove audio)`;
     else if (edge.action === 'pdf.to-image') label = `${to} (one image per page)`;
-    else if (edge.action === 'pdf.to-text') label = 'Text (.txt)';
+    else if (edge.action === 'pdf.to-text') label = edge.to === 'md' ? 'Markdown (.md): headings, lists, paragraphs' : 'Text (.txt)';
     else if (edge.action === 'data.format') label = 'JSON (format or minify)';
     else if (edge.action === 'image.to-pdf') label = `${to} (one page per image)`;
   } else {

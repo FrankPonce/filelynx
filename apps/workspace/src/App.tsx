@@ -1,12 +1,19 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowLeftRight,
+  ArrowRight,
   Barcode,
   Braces,
   CaseSensitive,
   Command as CommandIcon,
   Film,
   Clapperboard,
+  ChevronDown,
+  ScanText,
+  FileArchive,
+  House,
+  Sheet,
+  Type,
   AudioLines,
   Music,
   Video,
@@ -40,7 +47,14 @@ import { ThemeToggle, useTheme } from './components/ThemeToggle';
 import { mountAnnouncer } from './lib/announce';
 import { navigate, useRoute, type ViewId } from './lib/router';
 import { RuntimeContext } from './lib/runtime';
+import { CATEGORY_FORMATS } from './lib/formatTools';
 import { registerWebMcp } from './lib/webmcp';
+import { recordRecent, useFavourites, useRecent } from './lib/prefs';
+import { Sponsor } from './components/Sponsor';
+import { FavButton, HomeView } from './views/HomeView';
+import { CategoryView } from './views/CategoryView';
+import { CategoryGlyph } from './components/CategoryGlyph';
+import { CATEGORIES } from './lib/categories';
 import { conversionCommands, parseIntent } from './lib/intent';
 import { getFormat, type CapabilityId } from '@filelynx/core';
 import { clearAll, useQueue } from './lib/store';
@@ -61,6 +75,7 @@ const PdfMetadataView = lazy(() => import('./views/PdfEditViews').then((m) => ({
 const PdfSignView = lazy(() => import('./views/PdfEditViews').then((m) => ({ default: m.PdfSignView })));
 const PdfRotateView = lazy(() => import('./views/PdfPageViews').then((m) => ({ default: m.PdfRotateView })));
 const PdfPageNumbersView = lazy(() => import('./views/PdfPageViews').then((m) => ({ default: m.PdfPageNumbersView })));
+const ScanView = lazy(() => import('./views/ScanView').then((m) => ({ default: m.ScanView })));
 const PdfCropView = lazy(() => import('./views/PdfPageViews').then((m) => ({ default: m.PdfCropView })));
 const BarcodeView = lazy(() => import('./views/BarcodeViews').then((m) => ({ default: m.BarcodeView })));
 const GifStudioView = lazy(() => import('./views/GifStudioView').then((m) => ({ default: m.GifStudioView })));
@@ -78,8 +93,11 @@ interface NavItem {
   keywords: string[];
 }
 
+const FORMAT_ICONS = { convert: <ArrowRight />, compress: <Minimize2 />, trim: <Scissors /> };
+
 const NAV: NavItem[] = [
-  { view: 'convert', href: '/', label: 'Convert anything', icon: <ArrowLeftRight />, group: 'General', keywords: ['convert', 'png', 'jpg', 'webp', 'avif', 'csv', 'json', 'yaml', 'svg', 'tiff', 'heic'] },
+  { view: 'home', href: '/', label: 'Home', icon: <House />, group: 'General', keywords: ['home', 'start', 'launcher', 'all tools'] },
+  { view: 'convert', href: '/convert', label: 'Convert anything', icon: <ArrowLeftRight />, group: 'General', keywords: ['convert', 'png', 'jpg', 'webp', 'avif', 'csv', 'json', 'yaml', 'svg', 'tiff', 'heic'] },
   { view: 'convert', href: '/?preset=compress', label: 'Compress images', icon: <Minimize2 />, group: 'Images', keywords: ['compress', 'smaller', 'kb', 'optimize'] },
   { view: 'convert', href: '/?preset=resize', label: 'Resize images', icon: <Scaling />, group: 'Images', keywords: ['resize', 'scale', 'dimensions'] },
   { view: 'convert', href: '/?from=mov&to=mp4', label: 'Video converter', icon: <Video />, group: 'Video & audio', keywords: ['mov to mp4', 'webm to mp4', 'mp4 to webm', 'convert video'] },
@@ -109,11 +127,17 @@ const NAV: NavItem[] = [
   { view: 'word-count', href: '/text/words', label: 'Word counter', icon: <Hash />, group: 'Text', keywords: ['word count', 'reading time', 'essay', 'count words'] },
   { view: 'char-count', href: '/text/characters', label: 'Character counter', icon: <Gauge />, group: 'Text', keywords: ['character count', 'letters', 'tweet length', 'sms'] },
   { view: 'fancy-text', href: '/text/fancy', label: 'Fancy text', icon: <CaseSensitive />, group: 'Text', keywords: ['fancy', 'bold text', 'italic', 'instagram bio', 'font', 'unicode'] },
+  { view: 'scan', href: '/scan', label: 'Scan a document', icon: <ScanText />, group: 'Documents', keywords: ['scanner', 'scan', 'camera', 'photo to pdf', 'straighten', 'document scanner', 'receipt'] },
+  { view: 'convert', href: '/?from=docx&to=md', label: 'DOCX to Markdown', icon: <FileText />, group: 'Documents', keywords: ['word to markdown', 'docx to html', 'docx to text'] },
+  { view: 'convert', href: '/?from=csv&to=json', label: 'Data converter', icon: <Braces />, group: 'Data', keywords: ['csv to json', 'json to yaml', 'xml', 'toml', 'tsv'] },
+  { view: 'convert', href: '/?from=xlsx&to=csv', label: 'Spreadsheet converter', icon: <Sheet />, group: 'Data', keywords: ['excel to csv', 'xlsx', 'ods', 'xls'] },
+  { view: 'convert', href: '/?from=rar&to=zip', label: 'Archive converter', icon: <FileArchive />, group: 'Files', keywords: ['rar to zip', '7z to zip', 'zip to tar', 'tar.gz', 'extract'] },
+  { view: 'convert', href: '/?from=ttf&to=woff', label: 'Font converter', icon: <Type />, group: 'Files', keywords: ['ttf to woff', 'otf', 'woff2 to ttf', 'web font'] },
   { view: 'convert', href: '/?from=json&to=json', label: 'Format JSON', icon: <Braces />, group: 'Data', keywords: ['json', 'minify', 'pretty', 'validate'] },
 ];
 
 export function App() {
-  const { view } = useRoute();
+  const { view, params } = useRoute();
   const theme = useTheme();
   const [palette, setPalette] = useState(false);
   const [runtime, setRuntime] = useState<RuntimeCapabilities | null>(null);
@@ -215,7 +239,51 @@ export function App() {
     [commands],
   );
 
-  const groups = [...new Set(NAV.map((n) => n.group))];
+  // Sidebar sections are the ten categories. The one you are in is open, the rest collapsed;
+  // it follows navigation, and you can open others by hand.
+  const fromParam = params.get('from');
+  const activeCat =
+    view === 'category'
+      ? (params.get('c') ?? '')
+      : (CATEGORIES.find((c) => c.groups.includes(NAV.find((n) => n.href === current)?.group ?? ''))?.id ??
+        (fromParam ? Object.keys(CATEGORY_FORMATS).find((c) => CATEGORY_FORMATS[c]!.includes(fromParam)) : undefined) ??
+        CATEGORIES.find((c) => c.groups.includes(NAV.find((n) => n.href === activeHref)?.group ?? ''))?.id ??
+        '');
+  // The sidebar keeps to tools that work across formats; the category page splits by format.
+  const [openCats, setOpenCats] = useState<string[]>([]);
+  useEffect(() => setOpenCats(activeCat ? [activeCat] : []), [activeCat]);
+  const toggle = (set: typeof setOpenCats, id: string) => set((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]));
+  // Favourites and recent tools, kept in this browser only.
+  const favHrefs = useFavourites();
+  const recentHrefs = useRecent();
+  const navByHref = (h: string) => NAV.find((n) => n.href === h);
+  const mine = favHrefs.map(navByHref).filter((n): n is NavItem => !!n);
+  const recentNav = recentHrefs.filter((h) => !favHrefs.includes(h)).map(navByHref).filter((n): n is NavItem => !!n).slice(0, 4);
+  useEffect(() => {
+    if (view === 'home') return;
+    const href = NAV.find((n) => n.href === current)?.href ?? NAV.find((n) => n.view === view)?.href;
+    if (href) recordRecent(href);
+  }, [current, view]);
+  const railLink = (n: NavItem, key = 'nav') => (
+    <li key={`${key}:${n.href}`} className="rail__item">
+      <a
+        href={n.href}
+        className={`rail__link${activeHref === n.href ? ' is-active' : ''}`}
+        aria-current={activeHref === n.href ? 'page' : undefined}
+        onClick={(e) => {
+          e.preventDefault();
+          setNavOpen(false);
+          navigate(n.href);
+        }}
+      >
+        <span className="rail__icon" aria-hidden>
+          {n.icon}
+        </span>
+        {n.label}
+      </a>
+      {n.view !== 'home' ? <FavButton href={n.href} label={n.label} on={favHrefs.includes(n.href)} /> : null}
+    </li>
+  );
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
   return (
@@ -223,7 +291,7 @@ export function App() {
       <a href="#main" className="skip-link">
         Skip to content
       </a>
-      <div className="app">
+      <div className={`app${view === 'home' ? ' app--home' : ''}`}>
         <header className="topbar">
           <div className="topbar__left">
             <a href="/" className="topbar__brand" onClick={(e) => (e.preventDefault(), navigate('/'))} aria-label="FileLynx workspace home">
@@ -250,38 +318,47 @@ export function App() {
         </header>
 
         <nav id="rail" className={`rail${navOpen ? ' is-open' : ''}`} aria-label="Tools">
-          {groups.map((g) => (
-            <div key={g} className="rail__group">
-              <p className="rail__label">{g}</p>
-              <ul>
-                {NAV.filter((n) => n.group === g).map((n) => (
-                  <li key={n.href}>
-                    <a
-                      href={n.href}
-                      className={`rail__link${activeHref === n.href ? ' is-active' : ''}`}
-                      aria-current={activeHref === n.href ? 'page' : undefined}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setNavOpen(false);
-                        navigate(n.href);
-                      }}
-                    >
-                      <span className="rail__icon" aria-hidden>
-                        {n.icon}
-                      </span>
-                      {n.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+          <div className="rail__scroll">
+          {mine.length ? (
+            <div className="rail__group">
+              <p className="rail__label">Favourites</p>
+              <ul>{mine.map((n) => railLink(n))}</ul>
             </div>
-          ))}
+          ) : null}
+          {recentNav.length ? (
+            <div className="rail__group">
+              <p className="rail__label">Recent</p>
+              <ul>{recentNav.map((n) => railLink(n, 'recent'))}</ul>
+            </div>
+          ) : null}
+          <div className="rail__group">
+            <ul>{NAV.filter((n) => n.group === 'General').map((n) => railLink(n))}</ul>
+          </div>
+          {CATEGORIES.map((c) => {
+            const items = NAV.filter((n) => c.groups.includes(n.group));
+            if (!items.length) return null;
+            const isOpen = openCats.includes(c.id);
+            return (
+              <div key={c.id} className={`rail__cat${isOpen ? ' is-open' : ''}`}>
+                <button type="button" className="rail__cathead" aria-expanded={isOpen} aria-controls={`cat-${c.id}`} onClick={() => toggle(setOpenCats, c.id)}>
+                  <CategoryGlyph id={c.id} />
+                  <span>{c.title}</span>
+                  <ChevronDown className="rail__chev" aria-hidden />
+                </button>
+                <div id={`cat-${c.id}`} className="rail__catbody" hidden={!isOpen}>
+                  {items.length ? <ul>{items.map((n) => railLink(n, c.id))}</ul> : null}
+                </div>
+              </div>
+            );
+          })}
           <div className="rail__foot">
             <p>Files stay in this tab and are cleared when you close it. No account, no upload.</p>
             <a href={__PUBLIC_SITE_ORIGIN__} className="rail__site">
               filelynx.app
             </a>
           </div>
+          </div>
+          <Sponsor placement="sidebar" />
         </nav>
 
         <main id="main" className="main" tabIndex={-1}>
@@ -326,6 +403,8 @@ function paramsFor(href: string): URLSearchParams {
 function renderView(slot: Slot): ReactNode {
   const params = paramsFor(slot.href);
   switch (slot.view) {
+    case 'home':
+      return <HomeView tools={NAV.filter((n) => n.view !== 'home')} />;
     case 'convert':
       return <ConvertView params={params} />;
     case 'pdf-merge':
@@ -352,6 +431,10 @@ function renderView(slot: Slot): ReactNode {
       return <PdfPageNumbersView />;
     case 'pdf-crop':
       return <PdfCropView />;
+    case 'scan':
+      return <ScanView />;
+    case 'category':
+      return <CategoryView id={params.get('c') ?? ''} format={params.get('f')} tools={NAV} icons={FORMAT_ICONS} />;
     case 'pdf-sign':
       return <PdfSignView />;
     case 'barcode':

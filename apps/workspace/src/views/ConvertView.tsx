@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ClipPlayer, TimeField } from '../components/ClipPlayer';
+import { ImagePreview } from '../components/ImagePreview';
+import { handOff } from '../lib/handoff';
+import { navigate } from '../lib/router';
 import { Loader } from '../components/Loader';
 import { ArrowRight, ChevronDown, ChevronUp, FileArchive, Play, RotateCcw, Square, Trash2, X } from 'lucide-react';
 import { EDGES, formatBytes, getFormat } from '@filelynx/core';
@@ -254,6 +257,17 @@ export function ConvertView({ params }: { params: URLSearchParams }) {
   );
 }
 
+/** Outputs another tool makes, offered in the same list so nobody has to know where they live. */
+const OTHER_TOOLS = [
+  { value: 'tool:video-gif', label: 'GIF (opens GIF Studio: pick the clip, size and speed)', href: '/gif?mode=video' },
+  { value: 'tool:gif-edit', label: 'Edit the GIF (opens GIF Studio)', href: '/gif?mode=edit' },
+];
+function otherTools(id: string | undefined, category: string | undefined, animated: boolean) {
+  if (category === 'video') return OTHER_TOOLS.filter((t) => t.value === 'tool:video-gif');
+  if (id === 'gif' && animated) return OTHER_TOOLS.filter((t) => t.value === 'tool:gif-edit');
+  return [];
+}
+
 function QueueRow({ item, targets, target, selected, onSelect, first, last }: { item: QueueItem; targets: Target[]; target: Target | null; selected: boolean; onSelect: () => void; first: boolean; last: boolean }) {
   const active = item.state === 'processing' || item.state === 'validating';
   const dims = item.detection?.image && item.detection.image.width ? `${item.detection.image.width} × ${item.detection.image.height}` : null;
@@ -288,7 +302,13 @@ function QueueRow({ item, targets, target, selected, onSelect, first, last }: { 
                 aria-label={`Output format for ${item.name}`}
                 value={target?.id ?? ''}
                 disabled={active}
-                onChange={(e) => setOverride(item.id, e.target.value)}
+                onChange={(e) => {
+                  const tool = OTHER_TOOLS.find((t) => t.value === e.target.value);
+                  if (!tool) return setOverride(item.id, e.target.value);
+                  // Another tool does this one (video to GIF lives in GIF Studio): hand the file over.
+                  handOff([item.file]);
+                  navigate(tool.href);
+                }}
                 data-testid="target-select"
               >
                 {incompatible ? (
@@ -299,6 +319,11 @@ function QueueRow({ item, targets, target, selected, onSelect, first, last }: { 
                 {targets.map((t) => (
                   <option key={t.id} value={t.id}>
                     {targetLabel(t)}
+                  </option>
+                ))}
+                {otherTools(fmt?.id, fmt?.category, !!item.detection?.image?.animated).map((t) => (
+                  <option key={t.value} value={t.value}>
+                    {t.label}
                   </option>
                 ))}
               </select>
@@ -335,6 +360,7 @@ function QueueRow({ item, targets, target, selected, onSelect, first, last }: { 
       {/* The source preview is for choosing the clip: it closes once the file is queued or converting,
           and stays closed while its result (with its own player) is current. */}
       {selected && target?.final.optionsSchemaId === 'media' && !active && !item.requested && (item.state !== 'completed' || stale) ? <QueueMedia item={item} /> : null}
+      {selected && fmt?.category === 'image' && !active && !item.requested && (item.state !== 'completed' || stale) ? <ImagePreview file={item.file} animated={!!item.detection?.image?.animated} /> : null}
       {!selected && item.trim && (item.trim.start > 0.01 || item.trim.end < item.trim.duration - 0.05) ? (
         <p className="qrow__trimnote">
           Keeps {item.trim.start.toFixed(1)}–{item.trim.end.toFixed(1)} s of {item.trim.duration.toFixed(1)} s

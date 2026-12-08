@@ -44,7 +44,7 @@ export const PILLARS: Pillar[] = [
       { from: 'PDF', to: 'PDF', input: 'lease.pdf', output: 'lease-signed.pdf', note: 'Signature placed on page 4' },
       { from: 'DOCX', to: 'MD', input: 'brief.docx', output: 'brief.md', note: 'Headings, lists and tables kept' },
     ],
-    links: ['pdf-compress', 'pdf-sign', 'pdf-merge', 'pdf-split', 'pdf-organize', 'pdf-rotate', 'pdf-page-numbers', 'pdf-crop', 'pdf-watermark', 'pdf-metadata', 'jpg-to-pdf', 'pdf-to-jpg', 'pdf-to-text', 'docx-to-markdown', 'docx-to-html', 'markdown-to-html'],
+    links: ['pdf-compress', 'pdf-sign', 'pdf-merge', 'pdf-split', 'pdf-organize', 'pdf-rotate', 'pdf-page-numbers', 'pdf-crop', 'pdf-watermark', 'pdf-metadata', 'jpg-to-pdf', 'pdf-to-jpg', 'pdf-to-text', 'pdf-to-markdown', 'docx-to-markdown', 'docx-to-html', 'markdown-to-html'],
     coming: ['Unlock with your password', 'OCR', 'Fill forms', 'Edit PDF text', 'Certificate signatures'],
     workspacePath: '/pdf/merge',
   },

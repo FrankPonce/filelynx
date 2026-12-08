@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useHandoff } from '../lib/handoff';
 import { GIF_LIMITS, GifSession, GifTaskError, type GifInfo } from '@filelynx/engines-browser/gif';
 import { DropZone } from '../components/DropZone';
 import { Loader } from '../components/Loader';
@@ -104,6 +105,7 @@ export function GifStudioView({ params }: { params: URLSearchParams }) {
       fail(e);
     }
   };
+  useHandoff(onFiles);
 
   const extractVideo = async () => {
     if (!video || plan?.over) return;

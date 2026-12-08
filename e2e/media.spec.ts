@@ -34,7 +34,7 @@ function probe(bytes: Buffer, ext: string): Probe {
 }
 
 async function convert(page: Page, edge: ConversionEdge, setup?: (page: Page) => Promise<void>): Promise<{ name: string; bytes: Buffer }> {
-  await page.goto('/');
+  await page.goto('/convert');
   await page.getByTestId('file-input').setInputFiles(join(FIXTURES, edge.fixtureIds[0]!));
   const row = page.getByTestId('queue-row').first();
   await expect(row.getByTestId('target-select')).toBeVisible();
@@ -54,7 +54,7 @@ test('every media edge is covered', () => expect(cases.length).toBeGreaterThan(3
 for (const edge of cases) {
   test(`${edge.from} → ${edge.to} (${edge.id})`, async ({ page }) => {
     if (edge.capabilities.includes('encode:aac')) {
-      await page.goto('/');
+      await page.goto('/convert');
       const aac = await page.evaluate(async () => (await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 128_000 })).supported);
       // The workspace hides M4A where the browser cannot encode AAC (Linux Chrome, Firefox); nothing to test there.
       test.skip(!aac, 'This browser has no AAC encoder, so M4A output is not offered here.');

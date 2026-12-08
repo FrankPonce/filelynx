@@ -2,7 +2,7 @@
   "name": "filelynx",
   "private": true,
   "license": "PolyForm-Noncommercial-1.0.0",
-  "description": "FileLynx — the universal file transformation workspace. A Gravital Technologies product.",
+  "description": "FileLynx \u2014 the universal file transformation workspace. A Gravital Technologies product.",
   "packageManager": "pnpm@10.34.9",
   "engines": {
     "node": ">=22.12"
@@ -26,7 +26,7 @@
     "licenses": "node scripts/licenses.mjs",
     "og": "node scripts/og-image.mjs",
     "docs:matrix": "tsx scripts/conversion-matrix.ts",
-    "brand": "node scripts/trace-brand.mjs && node --experimental-strip-types scripts/brand-files.mts",
+    "brand": "node scripts/trace-brand.mjs && node --experimental-strip-types scripts/brand-files.mts && node scripts/brand-icons.mjs",
     "shots": "node scripts/shots.mjs"
   },
   "devDependencies": {

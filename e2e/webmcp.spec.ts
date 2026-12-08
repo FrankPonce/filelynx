@@ -29,7 +29,7 @@ async function call(page: Page, name: string, args: Record<string, unknown>): Pr
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/convert');
   const supported = await page.evaluate(() => 'modelContext' in document);
   test.skip(!supported, 'This browser has no WebMCP implementation');
 });

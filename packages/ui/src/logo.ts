@@ -22,13 +22,18 @@ export function lockupSvg(color = 'currentColor'): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LOCKUP_VIEWBOX}"><path d="${MARK_D}" fill="${color}" fill-rule="evenodd"/><path transform="translate(${WORDMARK_OFFSET_X} 0)" d="${WORDMARK_D}" fill="${color}" fill-rule="evenodd"/></svg>`;
 }
 
-/** Favicon: the mark, white on a black square, with a little breathing room. */
-export function faviconSvg(): string {
+/**
+ * Favicon: the mark on a transparent square, with a little breathing room. Black by default
+ * (search results draw favicons on a light circle); white in dark browser UI via
+ * prefers-color-scheme. `color` fixes one colour, for the PNG/ICO files.
+ */
+export function faviconSvg(color?: string): string {
   const { w, h } = dims(MARK_VIEWBOX);
-  const size = Math.ceil(Math.max(w, h) * 1.16);
+  const size = Math.ceil(Math.max(w, h) * 1.1);
   const dx = (size - w) / 2;
   const dy = (size - h) / 2;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><rect width="${size}" height="${size}" fill="#000"/><path transform="translate(${dx} ${dy})" d="${MARK_D}" fill="#fff" fill-rule="evenodd"/></svg>`;
+  const style = color ? '' : '<style>path{fill:#000}@media (prefers-color-scheme:dark){path{fill:#fff}}</style>';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">${style}<path transform="translate(${dx} ${dy})" d="${MARK_D}"${color ? ` fill="${color}"` : ''} fill-rule="evenodd"/></svg>`;
 }
 
 /**

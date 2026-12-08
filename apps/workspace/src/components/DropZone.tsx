@@ -8,6 +8,8 @@ interface Props {
   title?: string;
   hint?: ReactNode;
   compact?: boolean;
+  /** One horizontal strip (illustration, text, button): for pages where the drop zone is not the main content. */
+  strip?: boolean;
   /** Listen for clipboard paste on the whole document while mounted. */
   acceptPaste?: boolean;
   children?: ReactNode;
@@ -17,7 +19,7 @@ interface Props {
  * File intake: picker, drag-and-drop and clipboard paste. Keyboard users reach
  * the native picker through the visible button. Files never leave this origin.
  */
-export function DropZone({ onFiles, accept, multiple = true, title = 'Drop files here', hint, compact, acceptPaste = true, children }: Props) {
+export function DropZone({ onFiles, accept, multiple = true, title = 'Drop files here', hint, compact, strip, acceptPaste = true, children }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const depth = useRef(0);
@@ -48,7 +50,7 @@ export function DropZone({ onFiles, accept, multiple = true, title = 'Drop files
 
   return (
     <div
-      className={`dropzone${over ? ' is-over' : ''}${compact ? ' dropzone--compact' : ''}`}
+      className={`dropzone${over ? ' is-over' : ''}${compact ? ' dropzone--compact' : ''}${strip ? ' dropzone--strip' : ''}`}
       onDragEnter={(e) => {
         if (!e.dataTransfer.types.includes('Files')) return;
         e.preventDefault();
@@ -72,9 +74,13 @@ export function DropZone({ onFiles, accept, multiple = true, title = 'Drop files
       }}
     >
       <div className="dropzone__inner">
-        <span className="dropzone__icon" aria-hidden>
-          <Upload />
-        </span>
+        {compact ? (
+          <span className="dropzone__icon" aria-hidden>
+            <Upload />
+          </span>
+        ) : (
+          <DropArt />
+        )}
         <p className="dropzone__title" id={`${id}-title`}>
           {over ? 'Release to add' : title}
         </p>
@@ -101,5 +107,31 @@ export function DropZone({ onFiles, accept, multiple = true, title = 'Drop files
         />
       </div>
     </div>
+  );
+}
+
+/**
+ * Three pages with the logo's folded corner and a plus. They fan out when the pointer is over
+ * the zone or a file is dragged onto it (CSS, no JavaScript animation; still under reduced motion).
+ */
+function DropArt() {
+  const sheet = 'M0 0H27L38 11V50H0Z';
+  const fold = 'M27 0V11H38';
+  return (
+    <svg className="dropart" viewBox="0 0 128 84" aria-hidden>
+      <g className="dropart__sheet dropart__sheet--l" transform="translate(30 22)">
+        <path d={sheet} />
+        <path d={fold} className="dropart__fold" />
+      </g>
+      <g className="dropart__sheet dropart__sheet--r" transform="translate(60 22)">
+        <path d={sheet} />
+        <path d={fold} className="dropart__fold" />
+      </g>
+      <g className="dropart__sheet dropart__sheet--front" transform="translate(45 16)">
+        <path d={sheet} />
+        <path d={fold} className="dropart__fold" />
+        <path d="M19 22V40M10 31H28" className="dropart__plus" />
+      </g>
+    </svg>
   );
 }
